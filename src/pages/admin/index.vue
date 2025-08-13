@@ -75,16 +75,16 @@ const iconVariants = {
 
 
 <template>
-  <Motion :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition"
+  <Motion :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition as any"
     class="admin-layout">
     <el-container class="h-screen">
 
       <!-- 侧边栏 -->
       <Motion :animate="isCollapse ? sidebarWidthVariants.collapsed : sidebarWidthVariants.expanded"
-        :transition="sidebarWidthVariants.transition" class="el-aside-wrapper">
+        :transition="sidebarWidthVariants.transition as any" class="el-aside-wrapper">
         <el-aside class="el-aside h-full">
           <Motion :initial="sidebarVariants.initial" :animate="sidebarVariants.animate"
-            :transition="sidebarVariants.transition">
+            :transition="sidebarVariants.transition as any">
             <AdminNavbar :is-collapse="isCollapse" />
           </Motion>
         </el-aside>
@@ -94,10 +94,10 @@ const iconVariants = {
       <el-container class="main-content-transition">
         <!-- 头部 -->
         <el-header class="el-header border-b border-gray-200"
-          style="overflow: visible; position: relative; z-index: 50;">
+          style="overflow: visible; position: relative; z-index: 50;height: max-content;">
 
           <Motion :initial="headerVariants.initial" :animate="headerVariants.animate"
-            :transition="headerVariants.transition">
+            :transition="headerVariants.transition as any" class="h-full">
             <AdminHeader @toggle-sidebar="toggleSidebar" :is-collapse="isCollapse" />
           </Motion>
         </el-header>
@@ -107,7 +107,7 @@ const iconVariants = {
           <div class="p-6">
             <!-- 子路由内容 -->
             <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-              :transition="{ ...cardVariants.transition, delay: 0.2 }">
+              :transition="{ ...cardVariants.transition, delay: 0.2 } as any">
               <router-view />
             </Motion>
           </div>

@@ -168,7 +168,7 @@ function toggleFullscreen() {
 </script>
 
 <template>
-  <div class="admin-header flex items-center justify-between px-6 h-full relative">
+  <div class="admin-header flex items-center justify-between px-6 h-full relative mb-5">
     <!-- 左侧区域 -->
     <div class="flex items-center">
       <!-- 菜单切换按钮 -->
