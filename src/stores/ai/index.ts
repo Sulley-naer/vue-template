@@ -18,6 +18,7 @@ import {
   deleteAiChats
 } from '@/api/admin/ai'
 import { ElMessage } from 'element-plus'
+import router from '@/router'
 
 export const useAiStore = defineStore('ai', () => {
   // 状态
@@ -50,12 +51,20 @@ export const useAiStore = defineStore('ai', () => {
       if (response.code === 200) {
         if (params?.page === 1 || !params?.page) {
           chats.value = response.data.chats
-        } else {
+        }
+        else {
           chats.value.push(...response.data.chats)
         }
         total.value = response.data.total
         page.value = response.data.page
-      } else {
+      }
+      else if (response.code === 401) {
+          ElMessage.error('未授权，请登录后重试')
+          // 这里可以添加重定向到登录页面的逻辑
+          router.push('/auth/login')
+        return
+      }
+      else {
         ElMessage.error(response.msg || '获取聊天列表失败')
       }
     } catch (error) {

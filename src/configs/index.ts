@@ -166,9 +166,9 @@ const serverConfig = {
 
   FileUploadUrl,
 
-  VITE_APP_TITLE:import.meta.env.VITE_APP_TITLE,
+  VITE_APP_TITLE: import.meta.env.VITE_APP_TITLE,
 
-  VITE_APP_VERSION:import.meta.env.VITE_APP_VERSION,
+  VITE_APP_VERSION: import.meta.env.VITE_APP_VERSION,
 
 }
 export default serverConfig

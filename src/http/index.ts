@@ -1,5 +1,6 @@
 import axios from 'axios'
 import serverConfig from '@/configs'
+import router from '@/router'
 
 // 创建 axios 请求实例
 const serviceAxios = axios.create({
@@ -16,7 +17,7 @@ serviceAxios.interceptors.request.use(
     }
     // 设置请求头
     if (!config.headers['content-type']) { // 如果没有设置请求头
-      if (config.method === 'post'||config.method==='put') {
+      if (config.method === 'post' || config.method === 'put') {
         config.headers['content-type'] = 'application/json' // post 请求
       }
       else {
@@ -49,6 +50,7 @@ serviceAxios.interceptors.response.use(
           message = '参数不正确！'
           break
         case 401:
+          router.push("/auth/login")
           message = '您未登录，或者登录已经超时，请先登录！'
           break
         case 403:
