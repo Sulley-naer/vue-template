@@ -8,35 +8,17 @@ import ThemeSwitch from './btns/ThemeSwitch.vue'
 import MenuItems from './MenuItems.vue'
 import serverConfig, { defaultMenuItems } from '@/configs'
 import { useUserStore } from '@/stores/auth/user'
-import { svgToBase64 } from "utils/tools.ts";
-import { storeToRefs } from "pinia";
+import { storeToRefs } from "pinia"
 
 const { t } = useI18n()
 const expandedMenus = ref<Set<string>>(new Set())
 
 const store = useUserStore()
 
-const { userInfo } = storeToRefs(store)
+const { userInfo, getUserAvatar } = storeToRefs(store)
 
-//默认头像 适配无图片
-const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">
-    <circle cx="60" cy="60" r="58" fill="#e3f2fd" stroke="#90caf9" stroke-width="2"/>
-    <text
-      x="60"
-      y="70"
-      text-anchor="middle"
-      font-family="Arial, sans-serif"
-      font-size="48"
-      fill="#1976d2"
-      font-weight="bold"
-    >
-      ${(userInfo?.value?.username?.[0] || '?').toUpperCase()}
-    </text>
-  </svg>
-`
-
-const avatar = ref(`data:image/svg+xml;base64,${svgToBase64(svg)}`)
+// 使用store中的头像方法
+const avatar = getUserAvatar
 
 // 用户头像下拉菜单项
 const userMenuItems = ref([

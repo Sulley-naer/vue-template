@@ -4,9 +4,9 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/auth/user'
 import { storeToRefs } from 'pinia'
-import { svgToBase64 } from 'utils/tools.ts'
 import { adminMenuItems } from '@/configs'
 import type { AdminHeader } from '@/types/factory'
+import { useCommonStore } from '@/stores/common'
 
 interface Props {
   isCollapse: boolean
@@ -22,39 +22,16 @@ const router = useRouter()
 const route = useRoute()
 
 const store = useUserStore()
-const { userInfo } = storeToRefs(store)
+const { GlobalKeyWord } = storeToRefs(useCommonStore())
+const { userInfo, getUserAvatar } = storeToRefs(store)
 
-// 头像处理逻辑
-const avatar = computed(() => {
-  if (userInfo.value?.avatar) {
-    return userInfo.value.avatar
-  }
-
-  // 默认头像 适配无图片
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">
-      <circle cx="60" cy="60" r="58" fill="#e3f2fd" stroke="#90caf9" stroke-width="2"/>
-      <text
-        x="60"
-        y="70"
-        text-anchor="middle"
-        font-family="Arial, sans-serif"
-        font-size="48"
-        fill="#1976d2"
-        font-weight="bold"
-      >
-        ${(userInfo?.value?.username?.[0] || '?').toUpperCase()}
-      </text>
-    </svg>
-  `
-
-  return `data:image/svg+xml;base64,${svgToBase64(svg)}`
-})
+// 使用store中的头像方法
+const avatar = getUserAvatar
 
 // 动态面包屑数据
 const breadcrumbs = computed(() => {
   const currentPath = route.path
-  const breadcrumbItems = [{ label: '首页', path: '/admin/dashboard' }]
+  const breadcrumbItems = [{ label: '首页', path: '/' }]
 
   // 递归查找菜单项
   const findMenuItem = (items: AdminHeader[], path: string): AdminHeader | null => {
@@ -191,7 +168,7 @@ function toggleFullscreen() {
 </script>
 
 <template>
-  <div class="admin-header flex items-center justify-between px-6 h-full">
+  <div class="admin-header flex items-center justify-between px-6 h-full relative">
     <!-- 左侧区域 -->
     <div class="flex items-center">
       <!-- 菜单切换按钮 -->
@@ -213,7 +190,8 @@ function toggleFullscreen() {
     <!-- 右侧区域 -->
     <div class="flex items-center space-x-4">
       <!-- 搜索框 -->
-      <el-input placeholder="搜索菜单" size="small" style="width: 200px" prefix-icon="Search" clearable />
+      <el-input placeholder="搜索菜单" size="small" v-model="GlobalKeyWord" style="width: 200px" prefix-icon="Search"
+        clearable />
 
       <!-- 全屏按钮 -->
       <el-tooltip content="全屏" placement="bottom">
@@ -226,7 +204,7 @@ function toggleFullscreen() {
 
       <!-- 通知按钮 -->
       <el-tooltip content="通知" placement="bottom">
-        <el-badge :value="5" class="item" :offset="[-10, 10]">
+        <el-badge class="item" :offset="[-10, 10]" v-show="false">
           <el-button type="text" size="large">
             <el-icon size="18">
               <Bell />

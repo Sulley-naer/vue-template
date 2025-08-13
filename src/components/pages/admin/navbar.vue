@@ -61,9 +61,9 @@ onMounted(() => {
       </div>
 
       <div v-else class="flex items-center">
-        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-          <el-icon size="18" class="text-white">
-            <Platform />
+        <div class="w-8 h-8 flex items-center justify-center">
+          <el-icon size="23" class="text-white">
+            <Monitor />
           </el-icon>
         </div>
       </div>

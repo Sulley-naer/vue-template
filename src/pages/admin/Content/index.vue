@@ -124,46 +124,130 @@
     </div>
 
     <!-- 创建/编辑通知对话框 -->
-    <el-dialog v-model="showCreateDialog" :title="editingNotification ? '编辑通知' : '发布通知'" width="600px"
-      :close-on-click-modal="false" :close-on-press-escape="false" destroy-on-close>
-      <el-form ref="notificationFormRef" :model="notificationForm" :rules="formRules" label-width="80px"
-        label-position="left" size="default">
-        <el-form-item label="标题" prop="title">
-          <el-input v-model="notificationForm.title" placeholder="请输入通知标题" maxlength="100" show-word-limit clearable />
-        </el-form-item>
-
-        <el-form-item label="是否启用">
-          <el-switch v-model="notificationForm.is_active" active-text="启用" inactive-text="未启用" active-color="#13ce66"
-            inactive-color="#ff4949" />
-        </el-form-item>
-
-        <el-form-item label="通知所有人">
-          <el-switch v-model="notificationForm.notify_all" active-text="是" inactive-text="否" active-color="#13ce66"
-            inactive-color="#ff4949" />
-        </el-form-item>
-
-        <el-form-item label="内容" prop="content">
-          <el-input v-model="notificationForm.content" type="textarea" :rows="6" placeholder="请输入通知内容" maxlength="1000"
-            show-word-limit resize="vertical" />
-        </el-form-item>
-
-        <el-form-item label="邮件通知">
-          <el-switch v-model="notificationForm.email_notification" active-text="发送" inactive-text="不发送"
-            active-color="#13ce66" inactive-color="#ff4949" />
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <el-space>
-          <el-button @click="showCreateDialog = false">取消</el-button>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">
-            <el-icon v-if="!submitting">
+    <el-dialog
+      v-model="showCreateDialog"
+      :title="editingNotification ? '编辑通知' : '发布通知'"
+      width="650px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      destroy-on-close
+      class="notification-dialog"
+      align-center
+    >
+      <template #header="{ titleId, titleClass }">
+        <div class="dialog-header">
+          <div class="dialog-icon">
+            <el-icon size="24">
               <Edit v-if="editingNotification" />
               <Plus v-else />
             </el-icon>
-            {{ editingNotification ? '更新' : '发布' }}
+          </div>
+          <h3 :id="titleId" :class="titleClass" class="dialog-title">
+            {{ editingNotification ? '编辑通知' : '发布通知' }}
+          </h3>
+        </div>
+      </template>
+
+      <div class="dialog-content">
+        <el-form
+          ref="notificationFormRef"
+          :model="notificationForm"
+          :rules="formRules"
+          label-width="100px"
+          label-position="left"
+          size="default"
+          class="notification-form"
+        >
+          <div class="form-section">
+            <h4 class="section-title">基本信息</h4>
+            <el-form-item label="通知标题" prop="title" class="form-item">
+              <el-input
+                v-model="notificationForm.title"
+                placeholder="请输入通知标题"
+                maxlength="100"
+                show-word-limit
+                clearable
+                class="form-input"
+              />
+            </el-form-item>
+
+            <el-form-item label="通知内容" prop="content" class="form-item">
+              <el-input
+                v-model="notificationForm.content"
+                type="textarea"
+                :rows="6"
+                placeholder="请输入通知内容"
+                maxlength="1000"
+                show-word-limit
+                resize="vertical"
+                class="form-textarea"
+              />
+            </el-form-item>
+          </div>
+
+          <div class="form-section">
+            <h4 class="section-title">通知设置</h4>
+            <div class="switch-group">
+              <el-form-item label="是否启用" class="switch-item">
+                <el-switch
+                  v-model="notificationForm.is_active"
+                  active-text="启用"
+                  inactive-text="未启用"
+                  active-color="var(--el-color-success)"
+                  inactive-color="var(--el-color-info)"
+                  size="default"
+                />
+              </el-form-item>
+
+              <el-form-item label="通知所有人" class="switch-item">
+                <el-switch
+                  v-model="notificationForm.notify_all"
+                  active-text="是"
+                  inactive-text="否"
+                  active-color="var(--el-color-primary)"
+                  inactive-color="var(--el-color-info)"
+                  size="default"
+                />
+              </el-form-item>
+
+              <el-form-item label="邮件通知" class="switch-item">
+                <el-switch
+                  v-model="notificationForm.email_notification"
+                  active-text="发送"
+                  inactive-text="不发送"
+                  active-color="var(--el-color-warning)"
+                  inactive-color="var(--el-color-info)"
+                  size="default"
+                />
+              </el-form-item>
+            </div>
+          </div>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            size="large"
+            @click="showCreateDialog = false"
+            class="cancel-btn"
+          >
+            取消
           </el-button>
-        </el-space>
+          <el-button
+            type="primary"
+            size="large"
+            :loading="submitting"
+            @click="handleSubmit"
+            class="submit-btn"
+          >
+            <el-icon v-if="!submitting" class="btn-icon">
+              <Edit v-if="editingNotification" />
+              <Plus v-else />
+            </el-icon>
+            {{ editingNotification ? '更新通知' : '发布通知' }}
+          </el-button>
+        </div>
       </template>
     </el-dialog>
 
@@ -484,6 +568,182 @@ onMounted(() => {
   word-break: break-word;
 }
 
+/* 弹窗样式美化 */
+.notification-dialog {
+  --el-dialog-border-radius: 16px;
+  --el-dialog-box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.notification-dialog .el-dialog__header {
+  padding: 0;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  padding: 24px 24px 20px;
+  background: linear-gradient(135deg, var(--el-color-primary-light-9) 0%, var(--el-color-primary-light-8) 100%);
+  border-radius: 16px 16px 0 0;
+}
+
+.dialog-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background: var(--el-color-primary);
+  border-radius: 12px;
+  margin-right: 16px;
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+.dialog-icon .el-icon {
+  color: white;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  line-height: 1.2;
+}
+
+.dialog-content {
+  padding: 24px;
+  background: var(--el-bg-color-page);
+}
+
+.notification-form {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.form-section {
+  margin-bottom: 32px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--el-border-color-lighter);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.form-section:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.section-title {
+  margin: 0 0 20px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-left: 12px;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 16px;
+  background: var(--el-color-primary);
+  border-radius: 2px;
+}
+
+.form-item {
+  margin-bottom: 20px;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-input,
+.form-textarea {
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus-within,
+.form-textarea:focus-within {
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+}
+
+.switch-group {
+  display: grid;
+  gap: 16px;
+}
+
+.switch-item {
+  margin-bottom: 0;
+  padding: 16px;
+  background: var(--el-fill-color-lighter);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.switch-item:hover {
+  background: var(--el-fill-color-light);
+}
+
+.switch-item .el-form-item__label {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px 24px;
+  background: white;
+  border-radius: 0 0 16px 16px;
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.cancel-btn {
+  min-width: 100px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.cancel-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.submit-btn {
+  min-width: 120px;
+  border-radius: 8px;
+  font-weight: 500;
+  background: linear-gradient(135deg, var(--el-color-primary) 0%, var(--el-color-primary-dark-2) 100%);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+}
+
+.btn-icon {
+  margin-right: 6px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .content-management {
@@ -492,6 +752,46 @@ onMounted(() => {
 
   .stats-grid .el-col {
     margin-bottom: 16px;
+  }
+
+  .notification-dialog {
+    width: 95% !important;
+    margin: 0 auto;
+  }
+
+  .dialog-header {
+    padding: 20px 16px 16px;
+  }
+
+  .dialog-content {
+    padding: 16px;
+  }
+
+  .form-section {
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .dialog-footer {
+    padding: 16px;
+    flex-direction: column;
+  }
+
+  .cancel-btn,
+  .submit-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .dialog-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+
+  .dialog-icon {
+    margin-right: 0;
   }
 }
 </style>

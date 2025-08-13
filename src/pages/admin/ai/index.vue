@@ -6,7 +6,6 @@ import { storeToRefs } from 'pinia'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { AiChat, Emoji } from '@/types/factory'
 import { useUserStore } from '@/stores/auth/user'
-import { svgToBase64 } from 'utils/tools.ts'
 
 // AI Store
 const aiStore = useAiStore()
@@ -22,28 +21,10 @@ const {
 
 // User Store
 const userStore = useUserStore()
-const { userInfo } = storeToRefs(userStore)
+const { userInfo, getUserAvatar } = storeToRefs(userStore)
 
-// 用户头像
-const userAvatar = computed(() => {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">
-      <circle cx="60" cy="60" r="58" fill="#e3f2fd" stroke="#90caf9" stroke-width="2"/>
-      <text
-        x="60"
-        y="70"
-        text-anchor="middle"
-        font-family="Arial, sans-serif"
-        font-size="48"
-        fill="#1976d2"
-        font-weight="bold"
-      >
-        ${(userInfo?.value?.username?.[0] || '?').toUpperCase()}
-      </text>
-    </svg>
-  `
-  return `data:image/svg+xml;base64,${svgToBase64(svg)}`
-})
+// 使用store中的头像方法
+const userAvatar = getUserAvatar
 
 // 响应式数据
 const messageInput = ref('')
