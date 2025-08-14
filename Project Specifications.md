@@ -74,13 +74,13 @@ import.meta.env.VITE_API_BASE_URL
   - 组件文件放在 `components` > views|pages > 挂载组件名称 > 组件名称，相当于目录映射关系，方便查找
   - `common` 存放通用组件
 - `pages` - 自动路由页面所用组件目录，组件不能写内部component，规范写 components>pages>页面名称>组件名称
-- `pages>admin` 只能是后台管理的组件 它有特殊路由 不能顺便存放，其他则正常自动路由目录分类
 - `api` - API 接口定义
 - `stores` - Pinia 状态管理
 - `router` - 路由配置
 - `utils` - 工具函数
 - `assets` - 静态资源
 - `styles` - 样式文件
+- `pages>admin` 只能是后台管理的组件 它有特殊路由 不能顺便存放，其他则正常自动路由目录分类
 
 ## 🏷️ 命名规范（核心）
 
@@ -480,6 +480,13 @@ feat: 添加用户登录功能
 fix: 修复登录表单验证问题
 docs: 更新API文档
 ```
+
+## ai 提示
+
+1. 使用原型图生成页面时，将原型图的icon 优先替换 elementPlusIcon 或者再 components>icon 创建组件，不能使用 emoji
+2. 页面对接口时，如果后续接口参数发生更新，你同样也需要自己去查找定义类型接口，更新对应的参数类型，防止编辑器问题提示
+3. 管理端ui风格需要与 pages>admin>dashboard 一致,客户端ui风格需要与 pages>knowledge 也可以参考 pages>stats
+4. public>res.json 这文件通常是为了给ai看响应体类型，而不是数据通过这个文件来获取，数据是通过接口来获取的，方便ai查看
 
 ## 🚀 最佳实践（重要）
 
