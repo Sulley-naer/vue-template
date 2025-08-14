@@ -1,8 +1,7 @@
 <template>
   <div class="file-upload-container">
     <el-upload ref="uploadRef" class="upload-demo" :drag="drag" :action="action" :accept="accept" :disabled="disabled"
-      :auto-upload="false" :show-file-list="true" :before-upload="handleBeforeUpload" :on-change="handleChange"
-      :on-remove="handleRemove" :file-list="fileList">
+      :auto-upload="false" :show-file-list="true" :before-upload="handleBeforeUpload" v-model:file-list="fileList">
       <div class="upload-content">
         <div class="upload-icon">
           <el-icon class="el-icon--upload">
@@ -34,11 +33,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { UploadFilled } from '@element-plus/icons-vue'
-import type { UploadUserFile, UploadFile, ElUpload } from 'element-plus'
+import type { UploadUserFile, ElUpload } from 'element-plus'
 import serverConfig from '@/configs'
+import { uploadFile } from '@/api/common/file'
 
 // 定义属性
 interface Props {
@@ -83,15 +83,12 @@ const handleBeforeUpload = (rawFile: File) => {
   return false
 }
 
-const handleChange = (uploadFile: UploadFile, uploadFiles: UploadUserFile[]) => {
-  fileList.value = uploadFiles
-  emit('change', uploadFiles)
-}
+// 监听文件列表变化，触发 change 事件
+watch(fileList, (newFileList) => {
+  console.log('fileList', newFileList);
 
-const handleRemove = (uploadFile: UploadFile, uploadFiles: UploadUserFile[]) => {
-  fileList.value = uploadFiles
-  emit('change', uploadFiles)
-}
+  emit('change', newFileList)
+}, { deep: true })
 
 const submitUpload = async () => {
   if (fileList.value.length === 0) {
@@ -121,41 +118,25 @@ const submitUpload = async () => {
 
 const uploadSingleFile = (file: UploadUserFile): Promise<void> => {
   return new Promise((resolve, reject) => {
-    if (!file.raw) {
+    if (!(file.raw instanceof File)) {
       reject(new Error('文件数据不存在'))
       return
     }
 
-    const formData = new FormData()
-    formData.append('file', file.raw)
-
-    // 更新文件状态为上传中
-    file.status = 'uploading'
-
-    fetch(props.action, {
-      method: 'POST',
-      body: formData
-    })
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`)
-        }
-        return response.json()
-      })
+    uploadFile(file.raw, props.action)
       .then(data => {
-        // 更新文件状态为成功
         file.status = 'success'
         emit('success', data, file)
         resolve()
       })
       .catch(error => {
-        // 更新文件状态为失败
         file.status = 'fail'
         emit('error', error, file)
         reject(error)
       })
   })
 }
+
 
 const clearFiles = () => {
   fileList.value = []

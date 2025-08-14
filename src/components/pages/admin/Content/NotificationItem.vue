@@ -50,7 +50,6 @@
     <div class="card-content">
       <!-- 标题 -->
       <h3 class="notification-title">{{ data.title }}</h3>
-
       <!-- 内容 -->
       <p class="notification-content">{{ data.content }}</p>
 

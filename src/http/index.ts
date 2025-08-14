@@ -15,15 +15,39 @@ serviceAxios.interceptors.request.use(
     if (serverConfig.useTokenAuthorization) {
       config.headers.Authorization = localStorage.getItem('token') // 请求头携带 token
     }
-    // 设置请求头
-    if (!config.headers['content-type']) { // 如果没有设置请求头
-      if (config.method === 'post' || config.method === 'put') {
-        config.headers['content-type'] = 'application/json' // post 请求
+
+    // 处理 multipart/form-data
+    const contentType = config.headers['content-type'] || config.headers['Content-Type']
+    if (contentType === 'multipart/form-data') {
+      if (!(config.data instanceof FormData)) {
+        // 如果不是 FormData，转换为 FormData
+        const formData = new FormData()
+        if (config.data && typeof config.data === 'object') {
+          Object.keys(config.data).forEach(key => {
+            formData.append(key, config.data[key])
+          })
+        }
+        config.data = formData
       }
-      else {
-        config.headers['content-type'] = 'application/x-www-form-urlencoded' // 默认类型
+      // 删除 Content-Type 让浏览器自动设置边界
+      delete config.headers['content-type']
+      delete config.headers['Content-Type']
+    }
+    else if (!contentType) {
+      // 设置默认请求头
+      if (config.method === 'post' || config.method === 'put') {
+        config.headers['content-type'] = 'application/json'
+      } else {
+        config.headers['content-type'] = 'application/x-www-form-urlencoded'
       }
     }
+
+    // 如果是对象且Content-Type为application/json，序列化为JSON字符串
+    if (config.data && typeof config.data === 'object' && !(config.data instanceof FormData) &&
+      (config.headers['content-type'] === 'application/json' || config.headers['Content-Type'] === 'application/json')) {
+      config.data = JSON.stringify(config.data)
+    }
+
     return config
   },
   (error) => {
@@ -37,6 +61,10 @@ serviceAxios.interceptors.response.use(
     const data = res.data
     // 处理自己的业务逻辑，比如判断 token 是否过期等等
     // 代码块
+    if (data.code === 500) {
+      throw new Error("服务器处理异常")
+    }
+
     return data
   },
   (error) => {

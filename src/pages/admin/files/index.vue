@@ -59,10 +59,14 @@
                 <h4 class="file-title" :title="file.file_name">{{ file.file_name }}</h4>
                 <div class="file-actions">
                   <el-button size="small" text type="primary" @click.stop="viewFileDetail(file)">
-                    <el-icon><View /></el-icon>
+                    <el-icon>
+                      <View />
+                    </el-icon>
                   </el-button>
                   <el-button size="small" text type="danger" @click.stop="deleteFile(file)">
-                    <el-icon><Delete /></el-icon>
+                    <el-icon>
+                      <Delete />
+                    </el-icon>
                   </el-button>
                 </div>
               </div>
@@ -72,7 +76,8 @@
                 <span class="file-time">{{ formatTime(file.upload_time) }}</span>
               </div>
               <div class="file-type-badge">
-                <el-tag size="small" :type="getFileTypeColor(file.file_type)">{{ getFileTypeLabel(file.file_type) }}</el-tag>
+                <el-tag size="small" :type="getFileTypeColor(file.file_type)">{{ getFileTypeLabel(file.file_type)
+                  }}</el-tag>
               </div>
             </div>
           </div>
@@ -96,14 +101,8 @@
       @upload="handleFileUpload" @success="handleUploadSuccess" @error="handleUploadError" />
 
     <!-- 文件详情对话框 -->
-    <el-dialog
-      v-model="showDetailDialog"
-      :title="null"
-      width="700px"
-      :show-close="false"
-      class="file-detail-dialog"
-      align-center
-    >
+    <el-dialog v-model="showDetailDialog" :title="null" width="700px" :show-close="false" class="file-detail-dialog"
+      align-center>
       <div v-if="selectedFile" class="file-detail-container">
         <!-- 弹窗头部 -->
         <div class="detail-header">
@@ -123,14 +122,8 @@
               </div>
             </div>
           </div>
-          <el-button
-            type="info"
-            :icon="Delete"
-            circle
-            size="large"
-            @click="showDetailDialog = false"
-            class="close-btn"
-          />
+          <el-button type="info" :icon="Delete" circle size="large" @click="showDetailDialog = false"
+            class="close-btn" />
         </div>
 
         <!-- 文件预览区域 -->
@@ -138,16 +131,14 @@
           <!-- 图片预览 -->
           <div v-if="selectedFile.file_type === 'image'" class="image-preview-container">
             <div class="preview-wrapper">
-              <el-image
-                :src="getFileUrl(selectedFile.file_path)"
-                :preview-src-list="[getFileUrl(selectedFile.file_path)]"
-                fit="contain"
-                class="preview-image"
-                @click.stop
-              >
+              <el-image :src="getFileUrl(selectedFile.file_path)"
+                :preview-src-list="[getFileUrl(selectedFile.file_path)]" fit="contain" class="preview-image"
+                @click.stop>
                 <template #error>
                   <div class="image-error">
-                    <el-icon :size="48"><Picture /></el-icon>
+                    <el-icon :size="48">
+                      <Picture />
+                    </el-icon>
                     <p>图片加载失败</p>
                   </div>
                 </template>
@@ -158,12 +149,7 @@
           <!-- 视频预览 -->
           <div v-else-if="selectedFile.file_type === 'media'" class="video-preview-container">
             <div class="preview-wrapper">
-              <video
-                :src="getFileUrl(selectedFile.file_path)"
-                controls
-                preload="metadata"
-                class="preview-video"
-              >
+              <video :src="getFileUrl(selectedFile.file_path)" controls preload="metadata" class="preview-video">
                 您的浏览器不支持视频播放
               </video>
             </div>
@@ -224,25 +210,26 @@
     </el-dialog>
 
     <!-- 右键菜单 -->
-    <div
-      v-show="contextMenu.visible"
-      class="context-menu"
-      :style="{ left: contextMenu.x + 'px', top: contextMenu.y + 'px' }"
-      @click.stop
-      @contextmenu.prevent
-    >
+    <div v-show="contextMenu.visible" class="context-menu"
+      :style="{ left: contextMenu.x + 'px', top: contextMenu.y + 'px' }" @click.stop @contextmenu.prevent>
       <!-- 文件右键菜单 -->
       <div v-if="contextMenu.type === 'file'" class="menu-items">
         <div class="menu-item" @click="viewFileDetail(contextMenu.file!)">
-          <el-icon><View /></el-icon>
+          <el-icon>
+            <View />
+          </el-icon>
           <span>查看详情</span>
         </div>
         <div class="menu-item" @click="deleteFile(contextMenu.file!)">
-          <el-icon><Delete /></el-icon>
+          <el-icon>
+            <Delete />
+          </el-icon>
           <span>删除</span>
         </div>
         <div class="menu-item" @click="copyFileAddress(contextMenu.file!)">
-          <el-icon><CopyDocument /></el-icon>
+          <el-icon>
+            <CopyDocument />
+          </el-icon>
           <span>复制地址</span>
         </div>
       </div>
@@ -250,31 +237,45 @@
       <!-- 空白区域右键菜单 -->
       <div v-if="contextMenu.type === 'area'" class="menu-items">
         <div class="menu-item" @click="refreshFileList">
-          <el-icon><Refresh /></el-icon>
+          <el-icon>
+            <Refresh />
+          </el-icon>
           <span>刷新</span>
         </div>
         <div class="menu-item has-submenu" @mouseenter="showSortSubmenu = true" @mouseleave="showSortSubmenu = false">
-          <el-icon><Sort /></el-icon>
+          <el-icon>
+            <Sort />
+          </el-icon>
           <span>排序方式</span>
-          <el-icon class="arrow-icon"><ArrowRight /></el-icon>
+          <el-icon class="arrow-icon">
+            <ArrowRight />
+          </el-icon>
 
           <!-- 排序子菜单 -->
           <div v-show="showSortSubmenu" class="submenu">
             <div class="menu-item" @click="setSortBy('name')">
               <span>按名称</span>
-              <el-icon v-if="sortBy === 'name'"><Check /></el-icon>
+              <el-icon v-if="sortBy === 'name'">
+                <Check />
+              </el-icon>
             </div>
             <div class="menu-item" @click="setSortBy('size')">
               <span>按大小</span>
-              <el-icon v-if="sortBy === 'size'"><Check /></el-icon>
+              <el-icon v-if="sortBy === 'size'">
+                <Check />
+              </el-icon>
             </div>
             <div class="menu-item" @click="setSortBy('time')">
               <span>按时间</span>
-              <el-icon v-if="sortBy === 'time'"><Check /></el-icon>
+              <el-icon v-if="sortBy === 'time'">
+                <Check />
+              </el-icon>
             </div>
             <div class="menu-item" @click="setSortBy('type')">
               <span>按类型</span>
-              <el-icon v-if="sortBy === 'type'"><Check /></el-icon>
+              <el-icon v-if="sortBy === 'type'">
+                <Check />
+              </el-icon>
             </div>
           </div>
         </div>
@@ -477,7 +478,7 @@ const viewFileDetail = async (file: FileItem) => {
 const deleteFile = async (file: FileItem) => {
   // 隐藏右键菜单
   hideContextMenu()
-  
+
   try {
     await ElMessageBox.confirm(
       `确定要删除文件 "${file.file_name}" 吗？`,
@@ -1335,6 +1336,7 @@ onUnmounted(() => {
     opacity: 0;
     transform: scale(0.95) translateY(-5px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
