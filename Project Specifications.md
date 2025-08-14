@@ -364,6 +364,8 @@ export default router
 
 > [!TIP]
 > tailwind 写出来的组件 需要有稳定性 不需要做很多版样式 需要则用其他方式自行实现版本切换
+>
+> 首页相关的内容限制使用 daisyUI ，admin端相关只能使用 elementPlus 组件库
 
 <details>
 <summary>查看示例</summary>
