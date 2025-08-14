@@ -46,7 +46,9 @@
     "content": "Content Management",
     "articles": "Articles",
     "categories": "Categories",
-    "admin":"admin"
+    "admin":"admin",
+    "stats": "stats",
+    "knowledge": "Knowledge Base"
   },
   "form": {
     "username": "Username",

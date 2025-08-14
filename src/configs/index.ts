@@ -15,9 +15,22 @@ export const defaultMenuItems: MenuItem[] = [
     hide: true,
   },
   {
+    id: 'stats',
+    label: 'menu.stats',
+    href: '/stats',
+    icon: null,
+  },
+  {
+    id: 'knowledge',
+    label: 'menu.knowledge',
+    href: '/knowledge',
+    icon: null,
+  },
+  {
     id: 'system',
     label: 'menu.system',
     icon: null,
+    hide: true,
     children: [
       {
         id: 'user-management',

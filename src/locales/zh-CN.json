@@ -46,7 +46,9 @@
     "content": "内容管理",
     "articles": "文章管理",
     "categories": "分类管理",
-    "admin": "管理"
+    "admin": "管理",
+    "stats": "统计",
+    "knowledge": "知识库"
   },
   "form": {
     "username": "用户名",
