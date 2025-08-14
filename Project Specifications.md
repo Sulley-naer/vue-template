@@ -74,6 +74,7 @@ import.meta.env.VITE_API_BASE_URL
   - 组件文件放在 `components` > views|pages > 挂载组件名称 > 组件名称，相当于目录映射关系，方便查找
   - `common` 存放通用组件
 - `pages` - 自动路由页面所用组件目录，组件不能写内部component，规范写 components>pages>页面名称>组件名称
+- `pages>admin` 只能是后台管理的组件 它有特殊路由 不能顺便存放，其他则正常自动路由目录分类
 - `api` - API 接口定义
 - `stores` - Pinia 状态管理
 - `router` - 路由配置

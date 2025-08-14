@@ -582,7 +582,6 @@ onMounted(() => {
 .dialog-header {
   display: flex;
   align-items: center;
-  padding: 24px;
   background: var(--el-bg-color);
   border-radius: 12px 12px 0 0;
   border-bottom: 1px solid var(--el-border-color-light);
