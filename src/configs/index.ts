@@ -193,6 +193,6 @@ const serverConfig = {
 
   SERVER_PATH: import.meta.env.VITE_SERVER_PATH || '/api',
 
-  WEBSPCLET_PATH: import.meta.env.VITE_SERVER_PATH || '/api',
+  WEBSPCLET_PATH: import.meta.env.VITE_WEBSOCKET_PATH || '/api',
 }
 export default serverConfig
