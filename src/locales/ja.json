@@ -48,7 +48,8 @@
     "categories": "カテゴリ管理",
     "admin":"管理",
     "stats": "統計",
-    "knowledge": "ナレッジベース"
+    "knowledge": "ナレッジベース",
+    "templates": "テンプレート"
   },
   "form": {
     "username": "ユーザー名",

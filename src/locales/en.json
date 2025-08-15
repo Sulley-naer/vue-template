@@ -48,7 +48,8 @@
     "categories": "Categories",
     "admin":"admin",
     "stats": "stats",
-    "knowledge": "Knowledge Base"
+    "knowledge": "Knowledge Base",
+    "templates": "Templates"
   },
   "form": {
     "username": "Username",

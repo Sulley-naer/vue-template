@@ -48,7 +48,8 @@
     "categories": "分类管理",
     "admin": "管理",
     "stats": "统计",
-    "knowledge": "知识库"
+    "knowledge": "知识库",
+    "templates": "模板"
   },
   "form": {
     "username": "用户名",

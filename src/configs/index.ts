@@ -15,16 +15,24 @@ export const defaultMenuItems: MenuItem[] = [
     hide: true,
   },
   {
-    id: 'stats',
-    label: 'menu.stats',
-    href: '/stats',
+    id: 'templates',
+    label: 'menu.templates',
+    href: '/templates',
     icon: null,
-  },
-  {
-    id: 'knowledge',
-    label: 'menu.knowledge',
-    href: '/knowledge',
-    icon: null,
+    children: [
+      {
+        id: 'stats',
+        label: 'menu.stats',
+        href: '/stats',
+        icon: null,
+      },
+      {
+        id: 'knowledge',
+        label: 'menu.knowledge',
+        href: '/knowledge',
+        icon: null,
+      },
+    ]
   },
   {
     id: 'system',
@@ -183,5 +191,8 @@ const serverConfig = {
 
   VITE_APP_VERSION: import.meta.env.VITE_APP_VERSION,
 
+  SERVER_PATH: import.meta.env.VITE_SERVER_PATH || '/api',
+
+  WEBSPCLET_PATH: import.meta.env.VITE_SERVER_PATH || '/api',
 }
 export default serverConfig
