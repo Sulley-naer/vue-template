@@ -125,6 +125,9 @@ import.meta.env.VITE_API_BASE_URL
    - 样式类名
    - 样式动画
    - 样式媒体查询
+4. 动画相关
+   - Motion-vue 库
+    - Tailwind CSS
 
 ### 组件规范
 
@@ -208,6 +211,12 @@ export interface FormRules {
 ```
 
 </details>
+
+## I18n 多语言规范
+
+> [!TIP]
+> 在header和管理端Navbar等地方，是用了 i18n 国际化功能，
+> 使用处的文字必须添加对应的数据在locale文件夹不能出现未定义的文字
 
 ## 🌐 API 接口规范（重要）
 
