@@ -21,7 +21,6 @@
     // declare variables use?
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noUnusedImports": false,
 
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,

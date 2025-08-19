@@ -7,7 +7,6 @@
   ],
   "compilerOptions": {
     "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noUnusedImports": false
+    "noUnusedParameters": false
   }
 }
