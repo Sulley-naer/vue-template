@@ -5,6 +5,14 @@ import type { MenuItem } from '@/types/components/header'
 const FileUploadUrl: string = (import.meta.env.VITE_FILE_UPLOAD_URL as string)
   .startsWith("http") ? import.meta.env.VITE_FILE_UPLOAD_URL : window.location.protocol + "//" + window.location.host + "/api" + import.meta.env.VITE_FILE_UPLOAD_URL;
 
+let VITE_APP_LOGO
+
+try {
+  VITE_APP_LOGO = () => import(`@/components/icon/${import.meta.env.VITE_APP_LOGO}.vue`)
+} catch {
+  VITE_APP_LOGO = null
+}
+
 // 主菜单配置（用于Header组件）
 export const defaultMenuItems: MenuItem[] = [
   {
@@ -189,7 +197,7 @@ const serverConfig = {
 
   VITE_APP_TITLE: import.meta.env.VITE_APP_TITLE,
 
-  VITE_APP_VERSION: import.meta.env.VITE_APP_VERSION,
+  VITE_APP_LOGO: VITE_APP_LOGO ? VITE_APP_LOGO : () => null,
 
   SERVER_PATH: import.meta.env.VITE_SERVER_PATH || '/api',
 

@@ -12,6 +12,9 @@ import { storeToRefs } from "pinia"
 
 const { t } = useI18n()
 const expandedMenus = ref<Set<string>>(new Set())
+const icon = serverConfig.VITE_APP_LOGO
+
+console.log(icon());
 
 const store = useUserStore()
 
@@ -93,6 +96,7 @@ provide('toggleSubmenu', toggleSubmenu)
           <MenuItems :menu-items="menuItems" />
         </ul>
       </div>
+      <component :is="" class="w-10 h-10 mr-2" />
       <a href="/" class="btn btn-ghost text-xl">{{ serverConfig.VITE_APP_TITLE }}</a>
       <search />
     </div>
