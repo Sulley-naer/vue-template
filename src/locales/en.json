@@ -46,8 +46,9 @@
     "content": "Content Management",
     "articles": "Articles",
     "categories": "Categories",
-    "admin":"admin",
+    "admin": "admin",
     "stats": "stats",
+    "websocket": "websocket",
     "knowledge": "Knowledge Base",
     "templates": "Templates"
   },

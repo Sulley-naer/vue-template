@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Motion } from 'motion-v'
+import { Refresh } from '@element-plus/icons-vue'
+import { ref } from 'vue'
+const loading = ref(false)
 
 // 动画配置
 const cardVariants = {
@@ -47,7 +50,7 @@ const iconVariants = {
             <span class="text-lg font-medium">仪表板</span>
             <Motion :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
               :whileHover="{ scale: 1.05 }" :transition="{ duration: 0.3, delay: 0.5 }">
-              <el-button type="primary" size="small">刷新数据</el-button>
+              <el-button type="primary" :icon="Refresh" :loading="loading" circle @click="null" />
             </Motion>
           </div>
         </template>

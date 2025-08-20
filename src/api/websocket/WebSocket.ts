@@ -1,3 +1,6 @@
+import serverConfig from "@/configs"
+import { ElMessage } from "element-plus"
+
 // WebSocketClient.ts
 type WebSocketCallbacks = {
   onOpen?: () => void // 连接成功回调
@@ -23,7 +26,7 @@ export default class WebSocketClient {
   private manualClose = false // 是否手动关闭
 
   constructor(url: string, callbacks: WebSocketCallbacks = {}, options: WebSocketOptions = {}) {
-    this.url = url
+    this.url = serverConfig.WEBSOCKET_PATH + url
     this.callbacks = callbacks
 
     // 默认配置
@@ -49,6 +52,7 @@ export default class WebSocketClient {
       this.callbacks.onOpen?.()
       this.reconnectAttempts = 0 // 重连计数清零
       this.startHeartbeat()
+      ElMessage.success('WebSocket 连接成功')
     }
 
     this.ws.onmessage = (event: MessageEvent) => {
@@ -59,6 +63,7 @@ export default class WebSocketClient {
       this.callbacks.onClose?.(event)
       this.ws = null
       this.stopHeartbeat()
+      ElMessage.info('WebSocket 已断开')
 
       if (!this.manualClose) {
         this.tryReconnect()
@@ -67,6 +72,7 @@ export default class WebSocketClient {
 
     this.ws.onerror = (event: Event) => {
       this.callbacks.onError?.(event)
+      ElMessage.error('WebSocket 连接出错')
     }
   }
 

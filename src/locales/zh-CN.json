@@ -48,6 +48,7 @@
     "categories": "分类管理",
     "admin": "管理",
     "stats": "统计",
+    "websocket": "websocket",
     "knowledge": "知识库",
     "templates": "模板"
   },

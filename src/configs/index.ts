@@ -43,6 +43,12 @@ export const defaultMenuItems: MenuItem[] = [
         href: '/knowledge',
         icon: null,
       },
+      {
+        id: 'websocket',
+        label: 'menu.websocket',
+        href: '/websocket',
+        icon: null,
+      },
     ]
   },
   {
@@ -206,6 +212,6 @@ const serverConfig = {
 
   SERVER_PATH: import.meta.env.VITE_SERVER_PATH || '/api',
 
-  WEBSPCLET_PATH: import.meta.env.VITE_WEBSOCKET_PATH || '/api',
+  WEBSOCKET_PATH: import.meta.env.VITE_WEBSOCKET_PATH || '/api',
 }
 export default serverConfig

@@ -9,6 +9,7 @@ import MenuItems from './MenuItems.vue'
 import serverConfig, { defaultMenuItems } from '@/configs'
 import { useUserStore } from '@/stores/auth/user'
 import { storeToRefs } from "pinia"
+import { MAX_FILE_SIZE } from '../../types/apis/files';
 
 const { t } = useI18n()
 const expandedMenus = ref<Set<string>>(new Set())
@@ -96,7 +97,7 @@ provide('toggleSubmenu', toggleSubmenu)
           <MenuItems :menu-items="menuItems" />
         </ul>
       </div>
-      <component :is="icon" class="w-10 h-10 mr-2" style="width: 20px;margin-right: 0;" />
+      <component :is="icon" class="w-10 h-10" size="20px" />
       <a href="/" class="btn btn-ghost text-xl">{{ serverConfig.VITE_APP_TITLE }}</a>
       <search />
     </div>

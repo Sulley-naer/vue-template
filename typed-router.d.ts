@@ -31,6 +31,7 @@ declare module 'vue-router/auto-routes' {
     '/knowledge/': RouteRecordInfo<'/knowledge/', '/knowledge', Record<never, never>, Record<never, never>>,
     '/stats/': RouteRecordInfo<'/stats/', '/stats', Record<never, never>, Record<never, never>>,
     '/userInfo/': RouteRecordInfo<'/userInfo/', '/userInfo', Record<never, never>, Record<never, never>>,
+    '/websocket/': RouteRecordInfo<'/websocket/', '/websocket', Record<never, never>, Record<never, never>>,
   }
 
   /**
@@ -94,6 +95,10 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/userInfo/index.vue': {
       routes: '/userInfo/'
+      views: never
+    }
+    'src/pages/websocket/index.vue': {
+      routes: '/websocket/'
       views: never
     }
   }
