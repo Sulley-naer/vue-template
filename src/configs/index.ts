@@ -34,19 +34,25 @@ export const defaultMenuItems: MenuItem[] = [
       {
         id: 'stats',
         label: 'menu.stats',
-        href: '/stats',
+        href: '/templates/stats',
         icon: null,
       },
       {
         id: 'knowledge',
         label: 'menu.knowledge',
-        href: '/knowledge',
+        href: '/templates/knowledge',
         icon: null,
       },
       {
         id: 'websocket',
         label: 'menu.websocket',
-        href: '/websocket',
+        href: '/templates/websocket',
+        icon: null,
+      },
+      {
+        id: 'analytics',
+        label: 'menu.analytics',
+        href: '/templates/analytics',
         icon: null,
       },
     ]
@@ -194,7 +200,7 @@ export const adminMenuItems: AdminHeader[] = [
     title: '系统配置',
     icon: 'Tools',
     path: '/admin/systemConfig'
-  }
+  },
 ]
 
 const serverConfig = {

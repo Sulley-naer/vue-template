@@ -63,9 +63,16 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
 }
 
 function buildRoutes() {
-  const normalRoutes = flattenRoutes(routes.filter(r => r.path !== '/admin'))
+  const normalRoutes = flattenRoutes(
+    routes.filter(r => r.path !== '/admin' && r.path !== '/templates')
+  )
+
   const adminRoot = routes.find(r => r.path === '/admin')
   const adminChildren = adminRoot ? flattenRoutes(adminRoot.children || [], '') : []
+
+  // 母版组件注册 templates 根路由
+  const templatesRoot = routes.find(r => r.path === '/templates')
+  const templatesChildren = templatesRoot ? flattenRoutes(templatesRoot.children || [], '/templates/') : []
 
   return [
     ...normalRoutes,
@@ -74,6 +81,13 @@ function buildRoutes() {
       component: () => import('@/pages/admin/index.vue'),
       redirect: '/admin/dashboard',
       children: adminChildren
+    },
+    //母版组件存放特殊路径
+    {
+      path: '/templates',
+      // @ts-ignore canFind this component
+      component: () => import('@/pages/templates/index.vue'), // 可建一个 index.vue 当 layout
+      children: templatesChildren
     }
   ]
 }

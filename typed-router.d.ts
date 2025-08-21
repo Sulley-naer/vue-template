@@ -28,10 +28,12 @@ declare module 'vue-router/auto-routes' {
     '/admin/userManage/': RouteRecordInfo<'/admin/userManage/', '/admin/userManage', Record<never, never>, Record<never, never>>,
     '/auth/login/': RouteRecordInfo<'/auth/login/', '/auth/login', Record<never, never>, Record<never, never>>,
     '/auth/Register/': RouteRecordInfo<'/auth/Register/', '/auth/Register', Record<never, never>, Record<never, never>>,
-    '/knowledge/': RouteRecordInfo<'/knowledge/', '/knowledge', Record<never, never>, Record<never, never>>,
-    '/stats/': RouteRecordInfo<'/stats/', '/stats', Record<never, never>, Record<never, never>>,
+    '/templates/': RouteRecordInfo<'/templates/', '/templates', Record<never, never>, Record<never, never>>,
+    '/templates/analytics': RouteRecordInfo<'/templates/analytics', '/templates/analytics', Record<never, never>, Record<never, never>>,
+    '/templates/knowledge': RouteRecordInfo<'/templates/knowledge', '/templates/knowledge', Record<never, never>, Record<never, never>>,
+    '/templates/stats': RouteRecordInfo<'/templates/stats', '/templates/stats', Record<never, never>, Record<never, never>>,
+    '/templates/websocket': RouteRecordInfo<'/templates/websocket', '/templates/websocket', Record<never, never>, Record<never, never>>,
     '/userInfo/': RouteRecordInfo<'/userInfo/', '/userInfo', Record<never, never>, Record<never, never>>,
-    '/websocket/': RouteRecordInfo<'/websocket/', '/websocket', Record<never, never>, Record<never, never>>,
   }
 
   /**
@@ -85,20 +87,28 @@ declare module 'vue-router/auto-routes' {
       routes: '/auth/Register/'
       views: never
     }
-    'src/pages/knowledge/index.vue': {
-      routes: '/knowledge/'
+    'src/pages/templates/index.vue': {
+      routes: '/templates/'
       views: never
     }
-    'src/pages/stats/index.vue': {
-      routes: '/stats/'
+    'src/pages/templates/analytics.vue': {
+      routes: '/templates/analytics'
+      views: never
+    }
+    'src/pages/templates/knowledge.vue': {
+      routes: '/templates/knowledge'
+      views: never
+    }
+    'src/pages/templates/stats.vue': {
+      routes: '/templates/stats'
+      views: never
+    }
+    'src/pages/templates/websocket.vue': {
+      routes: '/templates/websocket'
       views: never
     }
     'src/pages/userInfo/index.vue': {
       routes: '/userInfo/'
-      views: never
-    }
-    'src/pages/websocket/index.vue': {
-      routes: '/websocket/'
       views: never
     }
   }
