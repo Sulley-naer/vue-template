@@ -503,7 +503,6 @@ const getWeeklyGrowth = () => {
 .analytics-page {
   width: 100%;
   min-height: 100vh;
-  background: #f5f7fa;
 }
 
 .analytics-container {

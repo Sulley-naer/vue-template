@@ -14,8 +14,6 @@ import { MAX_FILE_SIZE } from '../../types/apis/files';
 const { t } = useI18n()
 const expandedMenus = ref<Set<string>>(new Set())
 const icon = serverConfig.VITE_APP_LOGO
-// TODO修复icon不显示
-console.log(icon);
 
 const store = useUserStore()
 
