@@ -48,9 +48,10 @@
     "categories": "カテゴリ管理",
     "admin": "管理",
     "stats": "統計",
-    "websocket": "websocket",
+    "websocket": "WebSocket",
     "knowledge": "ナレッジベース",
-    "templates": "テンプレート"
+    "templates": "テンプレート",
+    "index": "インデックス"
   },
   "form": {
     "username": "ユーザー名",

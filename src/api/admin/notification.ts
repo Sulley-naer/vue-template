@@ -11,7 +11,9 @@ import type {
   NotificationSettings,
   DeleteNotificationReq,
   SendEmailNotificationReq,
-  SendEmailNotificationResponse
+  SendEmailNotificationResponse,
+  NotificationResendReq,
+  NotificationResendResponse
 } from '@/types/factory'
 
 // 通知管理API
@@ -19,7 +21,7 @@ export const notificationApi = {
 
   // 获取用户通知列表
   getUserNotificationList: (params: NotificationListReq): Promise<NotificationListResponse> => {
-    return serviceAxios.get('/hzadmin/admin/notification/list/', {
+    return serviceAxios.get('/hzadmin/client/notification/list/', {
       params, headers: {
         'Content-Type': 'application/json'
       } },
@@ -56,13 +58,19 @@ export const notificationApi = {
 
   // 标记通知已读
   markAsRead: (data: ReadNotificationReq): Promise<NotificationResponse> => {
-    return serviceAxios.post('/hzadmin/notification/read/', data)
+    return serviceAxios.post('/hzadmin/client/notification/read/', data)
   },
 
   // 发送邮件通知
   sendEmailNotification: (data: SendEmailNotificationReq): Promise<SendEmailNotificationResponse> => {
     return serviceAxios.post('/hzadmin/admin/notification/send_email/', data)
   },
+
+  // 重发通知
+  resendNotification: (data: NotificationResendReq): Promise<NotificationResendResponse> => {
+    return serviceAxios.post('/hzadmin/admin/notification/resend/', data)
+  },
+
 
   // 获取通知统计
   getNotificationStats: (): Promise<{ code: number; msg: string; data: NotificationStats }> => {

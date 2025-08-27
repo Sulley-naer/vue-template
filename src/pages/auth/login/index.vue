@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { getCaptCha, login } from '@/api/user'
+import { getCaptCha, login, getCurrentUserInfo } from '@/api/user'
 import type { LoginReq, LoginFormRules, CaptchaResponse, LoginResNoToken } from '@/types/apis/auth'
 import { Lock, Picture, User, UserFilled, Check, Refresh, RefreshLeft } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { onMounted, ref } from 'vue'
 import router from '@/router'
 import { useUserStore } from '@/stores/auth/user'
+// import throttle from 'lodash/throttle'; // 移除节流机制
+import serverConfig from '../../../configs/index';
 
 const store = useUserStore();
 const captchaImage = ref('')
 const loading = ref(false)
+const captchaLoading = ref(false) // 验证码加载状态
 const loginFormRef = ref()
 
 const loginForm = ref<LoginReq>({
@@ -35,8 +38,13 @@ const rules: LoginFormRules = {
   ],
 }
 
+// 移除节流机制，改为使用loading状态控制
+
 // 刷新验证码
 async function refreshCaptcha(): Promise<void> {
+  if (captchaLoading.value) return // 如果正在加载中，直接返回
+  
+  captchaLoading.value = true // 设置加载状态
   try {
     // 这里应该调用后端API获取验证码图片
     const response: CaptchaResponse = await getCaptCha()
@@ -63,6 +71,9 @@ async function refreshCaptcha(): Promise<void> {
       </svg>
     `)}`
   }
+  finally {
+    captchaLoading.value = false // 无论成功失败都要重置加载状态
+  }
 }
 
 // 登录处理
@@ -74,29 +85,33 @@ async function handleLogin(): Promise<void> {
     // 验证表单
     await loginFormRef.value.validate()
     loading.value = true
-    // 这里应该调用登录API
+
+    // 调用登录API
     const response: LoginResNoToken = await login(loginForm.value)
     if (response.code === 200 && response.data) {
-      // localStorage.setItem('token', response.data.token)
-      // localStorage.setItem('refreshToken', response.data.refreshToken)
-      // localStorage.setItem('userInfo', JSON.stringify(response.data.userInfo))
+      // 登录成功后获取用户详细信息
+      const userInfoResponse = await getCurrentUserInfo()
+      if (userInfoResponse.code === 200 && userInfoResponse.data) {
+        // 保存基本登录信息到store
+        store.setUserInfo(response.data)
 
-      store.setUserInfo(response.data)
-      ElMessage.success(response.msg || '登录成功！')
-      // 登录成功后跳转到首页
-      router.push('/')
+        // 根据用户的is_staff和is_superuser字段判断角色
+        const { is_staff, is_superuser } = userInfoResponse.data
+        if (is_staff || is_superuser) {
+          // 管理员跳转到管理端
+          router.push('/admin/dashboard')
+        } else {
+          // 普通用户跳转到用户端首页（统计分析页面）
+          router.push('/user/stats/')
+        }
+      } else {
+        ElMessage.error('获取用户信息失败')
+        throw new Error('获取用户信息失败')
+      }
     } else {
       ElMessage.error(response.msg || '登录失败！')
       throw new Error(response.msg || '登录失败')
     }
-
-    // 模拟登录请求
-    await new Promise(resolve => setTimeout(resolve, 1000))
-
-    ElMessage.success('登录成功！')
-    store.setUserInfo(response.data)
-    // 登录成功后跳转到首页
-    router.push('/')
   }
   catch (error) {
     if (error !== false) { // 不是表单验证错误
@@ -109,7 +124,7 @@ async function handleLogin(): Promise<void> {
   }
 }
 
-// 组件挂载时获取验证码
+// 组件挂载时获取验证码和读取记住的用户名
 onMounted(() => {
   refreshCaptcha()
   if (store.getUserInfo() != null) {
@@ -135,10 +150,10 @@ onMounted(() => {
           <div class="logo-section">
             <div class="logo-icon">
               <el-icon size="48">
-                <User />
+                <component :is="serverConfig.VITE_APP_LOGO" v-if="serverConfig.VITE_APP_LOGO" size="80px" />
               </el-icon>
             </div>
-            <h1 class="brand-title">HZSystem</h1>
+            <h1 class="brand-title">{{ serverConfig.VITE_APP_TITLE }}</h1>
           </div>
 
           <div class="welcome-text">
@@ -198,8 +213,10 @@ onMounted(() => {
                 <el-input v-model="loginForm.captcha_text" placeholder="请输入验证码" prefix-icon="Picture" maxlength="4"
                   clearable class="captcha-input" />
                 <div class="captcha-image-wrapper">
-                  <img v-if="captchaImage" :src="captchaImage" alt="验证码" class="captcha-image" @click="refreshCaptcha"
-                    title="点击刷新验证码" />
+                  <img v-if="captchaImage" :src="captchaImage" alt="验证码" class="captcha-image"
+                    :class="{ 'captcha-loading': captchaLoading }"
+                    @click="refreshCaptcha" 
+                    :title="captchaLoading ? '正在刷新...' : '点击刷新验证码'" />
                   <div v-else class="captcha-placeholder" @click="refreshCaptcha">
                     <el-icon>
                       <Picture />
@@ -239,7 +256,7 @@ onMounted(() => {
             </p>
 
             <!-- 第三方登录 -->
-            <div class="social-login">
+            <!-- <div class="social-login">
               <p class="social-title">第三方登录</p>
               <div class="social-buttons">
                 <button class="social-btn twitter">
@@ -271,7 +288,7 @@ onMounted(() => {
                   </svg>
                 </button>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -533,6 +550,17 @@ onMounted(() => {
   transform: scale(1.05);
 }
 
+.captcha-image.captcha-loading {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.captcha-image.captcha-loading:hover {
+  transform: none;
+  border-color: #e5e7eb;
+}
+
 .captcha-placeholder {
   width: 120px;
   height: 40px;
@@ -560,9 +588,35 @@ onMounted(() => {
   margin-bottom: 0.25rem;
 }
 
+/* 记住我样式 */
+.remember-me-container {
+  margin: 1.5rem 0 1rem 0;
+  display: flex;
+  align-items: center;
+}
+
+.remember-me-checkbox {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.remember-me-checkbox :deep(.el-checkbox__label) {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.remember-me-checkbox :deep(.el-checkbox__input.is-checked .el-checkbox__inner) {
+  background-color: #667eea;
+  border-color: #667eea;
+}
+
+.remember-me-checkbox :deep(.el-checkbox__inner:hover) {
+  border-color: #667eea;
+}
+
 /* 操作按钮 */
 .form-actions {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 
 .submit-btn {

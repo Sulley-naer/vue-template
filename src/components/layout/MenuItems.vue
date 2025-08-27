@@ -30,7 +30,7 @@ const toggleSubmenu = inject<(id: string) => void>('toggleSubmenu')!
           <component v-else-if="item.icon !== null" :is="item.icon" class="mr-2" />
           {{ item.label }}
         </summary>
-        <ul style="width: max-content; z-index: 10;">
+        <ul style="width: max-content;z-index: 999;">
           <template v-for="child in item.children" :key="child.id">
             <!-- 二级菜单无子项 -->
             <li v-if="!child.children" v-show="!child.hide">

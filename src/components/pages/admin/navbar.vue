@@ -56,16 +56,13 @@ onMounted(() => {
   <div class="admin-navbar h-full">
     <!-- Logo -->
     <div class="logo-container flex items-center justify-center h-16 border-b border-gray-100">
-      <div v-if="!isCollapse" class="flex items-center">
-        <span class="text-gray-800 text-lg font-semibold">{{ serverConfig.VITE_APP_TITLE }} Admin</span>
+      <div v-if="!isCollapse" class="flex items-center space-x-2">
+        <component :is="serverConfig.VITE_APP_LOGO" class="w-10 h-8" size="20px" />
+        <span class="text-gray-800 text-lg font-semibold">{{ serverConfig.VITE_APP_TITLE }}</span>
       </div>
 
       <div v-else class="flex items-center">
-        <div class="w-8 h-8 flex items-center justify-center">
-          <el-icon size="23" class="text-white">
-            <Monitor />
-          </el-icon>
-        </div>
+        <component :is="serverConfig.VITE_APP_LOGO" class="w-12 h-8" size="20px" />
       </div>
     </div>
 
@@ -111,7 +108,7 @@ onMounted(() => {
     <div v-if="!isCollapse" class="footer-info p-4 border-t border-gray-100">
       <div class="text-center text-gray-500 text-xs">
         <div class="font-medium">{{ serverConfig.VITE_APP_TITLE }} {{ serverConfig.VITE_APP_VERSION }}</div>
-        <div class="mt-1 text-gray-400">© 2024 HZ Tech</div>
+        <!-- <div class="mt-1 text-gray-400">© 2024 HZ Tech</div> -->
       </div>
     </div>
   </div>

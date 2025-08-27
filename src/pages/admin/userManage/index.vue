@@ -4,12 +4,14 @@ import { Motion } from 'motion-v'
 import { ElMessage } from 'element-plus'
 import { cloneDeep } from 'lodash-es'
 import type { User, UserQueryParams } from '@/types/components/admin'
-import Search from '@/components/icon/search.vue'
+import UserSearchForm from '@/components/pages/admin/userManage/UserSearchForm.vue'
+import UserTable from '@/components/pages/admin/userManage/UserTable.vue'
+import UserPagination from '@/components/pages/admin/userManage/UserPagination.vue'
+import EditUserDialog from '@/components/pages/admin/userManage/EditUserDialog.vue'
+import AddUserDialog from '@/components/pages/admin/userManage/AddUserDialog.vue'
 import {
   getUsersAPI,
-  addUserAPI,
   userDetailAPI,
-  editUserAPI,
   deleteUserAPI
 } from '@/api/admin/users'
 import { useUserStore } from '@/stores/auth/user'
@@ -28,8 +30,10 @@ const userStore = useUserStore()
 const loading = ref(false)
 const list = ref<User[]>([])
 const total = ref(0)
+const editDialogVisible = ref(false)
+const addDialogVisible = ref(false)
+const currentEditUser = ref<User | null>(null)
 const isAdd = ref(false)
-const editableData = reactive<Record<string | number, User>>({})
 
 // 查询参数
 const params = reactive<UserQueryParams>({
@@ -57,16 +61,22 @@ const getList = async () => {
 }
 
 // 搜索
-const search = () => {
+const handleSearch = (query: string) => {
+  params.query = query
   params.page = 1
   getList()
 }
 
 // 重置参数
-const resetParams = () => {
+const handleReset = () => {
   params.page = 1
   params.query = ''
   getList()
+}
+
+// 添加用户
+const handleAdd = () => {
+  addDialogVisible.value = true
 }
 
 // 查看用户详情
@@ -82,88 +92,28 @@ const detail = async (id: number) => {
 }
 
 // 编辑用户
-const edit = (id: number) => {
+const handleEdit = (id: number) => {
   const user = list.value.find(item => item.id === id)
   if (user) {
-    editableData[id] = cloneDeep(user)
+    currentEditUser.value = cloneDeep(user)
+    editDialogVisible.value = true
   }
 }
 
-// 添加用户
-const handleAdd = () => {
-  if (isAdd.value) return
-
-  const newUser: User = {
-    id: null,
-    username: '',
-    email: '',
-    is_active: false,
-    is_staff: false,
-    is_superuser: false
-  }
-
-  editableData[newUser.id as any] = cloneDeep(newUser)
-  isAdd.value = true
-  list.value.unshift(newUser)
+// 编辑成功回调
+const handleEditSuccess = () => {
+  getList()
 }
 
-// 取消编辑
-const clean = (id: number | null) => {
-  if (isAdd.value && id === null) {
-    list.value = list.value.filter(item => item.id !== null)
-    isAdd.value = false
-  }
-  delete editableData[id as any]
+// 添加成功回调
+const handleAddSuccess = () => {
+  getList()
 }
 
-// 表单验证
-const validateData = (data: User) => {
-  const errors: string[] = []
 
-  if (!data.username?.trim()) {
-    errors.push('用户名不能为空')
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailRegex.test(data.email)) {
-    errors.push('邮箱格式不正确')
-  }
-
-  return errors
-}
-
-// 保存用户
-const save = async (key: number | null) => {
-  try {
-    const dataToSave = editableData[key as any]
-    const errors = validateData(dataToSave)
-
-    if (errors.length > 0) {
-      ElMessage.error(errors[0])
-      return
-    }
-
-    let res
-    if (isAdd.value) {
-      res = await addUserAPI(dataToSave)
-    } else {
-      res = await editUserAPI(dataToSave)
-    }
-
-    ElMessage.success(res.message || '操作成功')
-
-    // 清除可编辑状态
-    delete editableData[key as any]
-    isAdd.value = false
-    getList()
-  } catch (error: any) {
-    console.error('保存失败:', error)
-    ElMessage.error(error.message || '操作失败')
-  }
-}
 
 // 删除用户
-const deleteRecord = async (id: number) => {
+const handleDelete = async (id: number) => {
   try {
     const res = await deleteUserAPI(id)
     ElMessage.success(res.msg || '删除成功')
@@ -181,7 +131,7 @@ const handleSizeChange = (size: number) => {
   getList()
 }
 
-const handleCurrentChange = (page: number) => {
+const handlePageChange = (page: number) => {
   params.page = page
   getList()
 }
@@ -200,164 +150,54 @@ onMounted(() => {
 <template>
   <!-- @vue-ignore -->
   <Motion :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition"
-    class="user-manage">
+    class="user-manage h-full overflow-y-auto">
     <el-card>
       <!-- 搜索和操作区域 -->
       <Motion :initial="{ opacity: 0, y: -20 }" :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.5, delay: 0.1 }">
-        <el-row :gutter="16" class="mb-4">
-          <el-col :span="6">
-            <el-input v-model="params.query" placeholder="请输入邮箱或用户名" clearable @keyup.enter="search">
-              <template #prefix>
-                <el-icon>
-                  <Search />
-                </el-icon>
-              </template>
-            </el-input>
-          </el-col>
-          <el-col :span="12">
-            <el-space>
-              <Motion :whileHover="{ scale: 1.05 }" :whileTap="{ scale: 0.95 }">
-                <el-button @click="resetParams">
-                  <el-icon>
-                    <Refresh />
-                  </el-icon>
-                  重置
-                </el-button>
-              </Motion>
-              <Motion :whileHover="{ scale: 1.05 }" :whileTap="{ scale: 0.95 }">
-                <el-button type="primary" @click="search">
-                  <Search size="12" />
-                  查询
-                </el-button>
-              </Motion>
-              <Motion :whileHover="{ scale: 1.05 }" :whileTap="{ scale: 0.95 }">
-                <el-button type="success" @click="handleAdd">
-                  <el-icon>
-                    <Plus />
-                  </el-icon>
-                  添加
-                </el-button>
-              </Motion>
-            </el-space>
-          </el-col>
-        </el-row>
+        <UserSearchForm 
+          :query="params.query"
+          :loading="loading"
+          @search="handleSearch"
+          @reset="handleReset"
+          @add="handleAdd"
+        />
       </Motion>
 
       <!-- 表格区域 -->
       <Motion :initial="{ opacity: 0, y: 20 }" :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.6, delay: 0.2 }">
-        <el-table :data="list" v-loading="loading" border stripe class="user-table" @row-click="handleRowClick">
-          <el-table-column label="序号" width="80" align="center">
-            <template #default="{ $index }">
-              {{ (params.page - 1) * params.page_size + $index + 1 }}
-            </template>
-          </el-table-column>
-
-          <el-table-column label="用户名" prop="username" min-width="120">
-            <template #default="{ row }">
-              <el-input v-if="editableData[row.id]" v-model="editableData[row.id].username" size="small" />
-              <el-link v-else type="primary" @click="detail(row.id)">
-                {{ row.username }}
-              </el-link>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="邮箱" prop="email" min-width="180">
-            <template #default="{ row }">
-              <el-input v-if="editableData[row.id]" v-model="editableData[row.id].email" size="small" />
-              <span v-else>{{ row.email }}</span>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="状态" prop="is_active" width="120" align="center">
-            <template #default="{ row }">
-              <el-switch v-if="editableData[row.id]" v-model="editableData[row.id].is_active" active-text="启用"
-                inactive-text="停用" size="small" />
-              <el-tag v-else :type="row.is_active ? 'success' : 'danger'" size="small">
-                {{ row.is_active ? '启用' : '停用' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="工作人员权限" prop="is_staff" width="140" align="center">
-            <template #default="{ row }">
-              <el-switch v-if="editableData[row.id]" v-model="editableData[row.id].is_staff" active-text="是"
-                inactive-text="否" size="small" />
-              <el-tag v-else :type="row.is_staff ? 'success' : 'info'" size="small">
-                {{ row.is_staff ? '是' : '否' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="超级管理员权限" prop="is_superuser" width="160" align="center">
-            <template #default="{ row }">
-              <el-switch v-if="editableData[row.id]" v-model="editableData[row.id].is_superuser" active-text="是"
-                inactive-text="否" size="small" />
-              <el-tag v-else :type="row.is_superuser ? 'warning' : 'info'" size="small">
-                {{ row.is_superuser ? '是' : '否' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-
-          <el-table-column label="操作" width="200" align="center" fixed="right">
-            <template #default="{ row }">
-              <el-space>
-                <template v-if="editableData[row.id]">
-                  <Motion :whileHover="{ scale: 1.1 }" :whileTap="{ scale: 0.9 }">
-                    <el-button type="primary" size="small" @click="save(row.id)">
-                      <el-icon>
-                        <Check />
-                      </el-icon>
-                      保存
-                    </el-button>
-                  </Motion>
-                  <Motion :whileHover="{ scale: 1.1 }" :whileTap="{ scale: 0.9 }">
-                    <el-button size="small" @click="clean(row.id)">
-                      <el-icon>
-                        <Close />
-                      </el-icon>
-                      取消
-                    </el-button>
-                  </Motion>
-                </template>
-                <template v-else>
-                  <Motion :whileHover="{ scale: 1.1 }" :whileTap="{ scale: 0.9 }">
-                    <el-button type="primary" size="small" :disabled="userId === row.id" @click="edit(row.id)">
-                      <el-icon>
-                        <Edit />
-                      </el-icon>
-                      编辑
-                    </el-button>
-                  </Motion>
-                  <Motion :whileHover="{ scale: 1.1 }" :whileTap="{ scale: 0.9 }">
-                    <el-popconfirm v-if="userId !== row.id && !isAdd && row.id !== editableData[row.id]?.id"
-                      title="确认删除吗?" confirm-button-text="确认" cancel-button-text="取消" @confirm="deleteRecord(row.id)">
-                      <template #reference>
-                        <el-button type="danger" size="small">
-                          <el-icon>
-                            <Delete />
-                          </el-icon>
-                          删除
-                        </el-button>
-                      </template>
-                    </el-popconfirm>
-                  </Motion>
-                </template>
-              </el-space>
-            </template>
-          </el-table-column>
-        </el-table>
+        <UserTable 
+          :user-list="list"
+          :loading="loading"
+          :current-page="params.page"
+          :page-size="params.page_size"
+          :current-user-id="userId"
+          @row-click="handleRowClick"
+          @edit="handleEdit"
+          @delete="handleDelete"
+        />
       </Motion>
 
       <!-- 分页区域 -->
       <Motion :initial="{ opacity: 0, y: 20 }" :animate="{ opacity: 1, y: 0 }"
-        :transition="{ duration: 0.5, delay: 0.3 }" class="mt-4 flex justify-end">
-        <el-pagination v-model:current-page="params.page" v-model:page-size="params.page_size" :total="total"
-          :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
-          @size-change="handleSizeChange" @current-change="handleCurrentChange" />
+        :transition="{ duration: 0.5, delay: 0.3 }">
+        <UserPagination 
+          :current-page="params.page"
+          :page-size="params.page_size"
+          :total="total"
+          :loading="loading"
+          @page-change="handlePageChange"
+          @size-change="handleSizeChange"
+        />
       </Motion>
     </el-card>
+
+    <!-- 编辑用户弹窗 -->
+    <EditUserDialog v-model:visible="editDialogVisible" :user-data="currentEditUser" @success="handleEditSuccess" />
+
+    <!-- 添加用户弹窗 -->
+    <AddUserDialog v-model:visible="addDialogVisible" @success="handleAddSuccess" />
   </Motion>
 </template>
 

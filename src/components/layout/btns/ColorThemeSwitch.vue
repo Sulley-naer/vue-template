@@ -5,45 +5,100 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 // 当前选中的主题色
-const currentColorTheme = ref('blue')
+const currentColorTheme = ref('light')
 
-// 主题色配置
+// DaisyUI主题色配置（精选常用主题）
 const colorThemes = computed(() => [
   {
-    name: 'blue',
-    primary: '#3b82f6',
-    secondary: '#64748b',
-    accent: '#ef4444',
+    name: 'light',
+    displayName: '浅色',
+    primary: '#570df8',
+    secondary: '#f000b8',
+    accent: '#37cdbe',
   },
   {
-    name: 'green',
-    primary: '#22c55e',
-    secondary: '#78716c',
-    accent: '#f59e0b',
+    name: 'dark',
+    displayName: '深色',
+    primary: '#661ae6',
+    secondary: '#d926aa',
+    accent: '#1fb2a5',
   },
   {
-    name: 'purple',
-    primary: '#a855f7',
-    secondary: '#6b7280',
-    accent: '#d946ef',
+    name: 'cupcake',
+    displayName: '纸杯蛋糕',
+    primary: '#65c3c8',
+    secondary: '#ef9fbc',
+    accent: '#eeaf3a',
   },
   {
-    name: 'orange',
-    primary: '#f97316',
-    secondary: '#737373',
-    accent: '#ef4444',
+    name: 'bumblebee',
+    displayName: '大黄蜂',
+    primary: '#e0a82e',
+    secondary: '#f9d72f',
+    accent: '#181830',
   },
   {
-    name: 'cyan',
-    primary: '#06b6d4',
-    secondary: '#64748b',
-    accent: '#14b8a6',
+    name: 'emerald',
+    displayName: '翡翠',
+    primary: '#66cc8a',
+    secondary: '#377cfb',
+    accent: '#ea5234',
   },
   {
-    name: 'pink',
-    primary: '#ec4899',
-    secondary: '#737373',
-    accent: '#f43f5e',
+    name: 'corporate',
+    displayName: '企业',
+    primary: '#4b6bfb',
+    secondary: '#7b92b2',
+    accent: '#67cba0',
+  },
+  {
+    name: 'synthwave',
+    displayName: '合成波',
+    primary: '#e779c1',
+    secondary: '#58c7f3',
+    accent: '#f3cc30',
+  },
+  {
+    name: 'retro',
+    displayName: '复古',
+    primary: '#ef9995',
+    secondary: '#a4cbb4',
+    accent: '#dc8850',
+  },
+  {
+    name: 'cyberpunk',
+    displayName: '赛博朋克',
+    primary: '#ff7598',
+    secondary: '#75d1f0',
+    accent: '#c7f59b',
+  },
+  {
+    name: 'valentine',
+    displayName: '情人节',
+    primary: '#e96d7b',
+    secondary: '#a991f7',
+    accent: '#88dbdd',
+  },
+  {
+    name: 'forest',
+    displayName: '森林',
+    primary: '#1eb854',
+    secondary: '#1fd65f',
+    accent: '#1db584',
+  },
+  {
+    name: 'luxury',
+    displayName: '奢华',
+    primary: '#ffffff',
+    secondary: '#152747',
+    accent: '#513448',
+  },
+  {
+    name: 'dracula',
+    displayName: '德古拉',
+    primary: '#ff79c6',
+    secondary: '#bd93f9',
+    accent: '#ffb86c',
   },
 ])
 
@@ -57,7 +112,7 @@ const currentThemeColor = computed(() => {
 function setColorTheme(themeName: string) {
   currentColorTheme.value = themeName
 
-  // 设置data-theme属性到html元素
+  // 使用DaisyUI的主题系统
   document.documentElement.setAttribute('data-theme', themeName)
 
   // 保存到localStorage
@@ -72,8 +127,8 @@ onMounted(() => {
     setColorTheme(savedTheme)
   }
   else {
-    // 默认使用蓝色主题
-    setColorTheme('blue')
+    // 默认使用浅色主题
+    setColorTheme('light')
   }
 })
 </script>
@@ -105,7 +160,7 @@ onMounted(() => {
           </div>
 
           <!-- 主题名称 -->
-          <span class="flex-1 text-left text-sm">{{ t(`colorTheme.${theme.name}`) }}</span>
+          <span class="flex-1 text-left text-sm">{{ theme.displayName }}</span>
 
           <!-- 选中状态 -->
           <div v-if="currentColorTheme === theme.name" class="w-2 h-2 bg-primary rounded-full" />

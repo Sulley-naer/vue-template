@@ -50,7 +50,8 @@
     "stats": "stats",
     "websocket": "websocket",
     "knowledge": "Knowledge Base",
-    "templates": "Templates"
+    "templates": "Templates",
+    "index": "index"
   },
   "form": {
     "username": "Username",

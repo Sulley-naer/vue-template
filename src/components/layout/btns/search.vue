@@ -8,7 +8,7 @@ function handleSearch() {
 }
 </script>
 
-<template>
+<!-- <template>
   <label class="input search-input">
     <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
       <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none" stroke="currentColor">
@@ -18,7 +18,7 @@ function handleSearch() {
     </svg>
     <input v-model="userStore.GlobalKeyWord" type="search" required placeholder="Search" @keyup.enter="handleSearch">
   </label>
-</template>
+</template> -->
 
 <style scoped>
 .search-input {

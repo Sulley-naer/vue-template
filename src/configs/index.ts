@@ -9,110 +9,77 @@ const FileUploadUrl: string = (import.meta.env.VITE_FILE_UPLOAD_URL as string)
 let VITE_APP_LOGO
 
 try {
-  VITE_APP_LOGO = defineAsyncComponent(() =>
-    import(`@/components/icon/${import.meta.env.VITE_APP_LOGO}.vue`)
-  )
-} catch {
+  const logoName = import.meta.env.VITE_APP_LOGO
+  if (logoName) {
+    VITE_APP_LOGO = defineAsyncComponent({
+      loader: () => import(`@/components/icon/${logoName}.vue`),
+      errorComponent: () => null,
+      loadingComponent: () => null,
+      onError: (error, _retry, fail, _attempts) => {
+        console.warn(`Failed to load logo component: ${logoName}`, error)
+        fail()
+      }
+    })
+  } else {
+    VITE_APP_LOGO = null
+  }
+} catch (error) {
+  console.warn('Error setting up logo component:', error)
   VITE_APP_LOGO = null
 }
 
 // 主菜单配置（用于Header组件）
 export const defaultMenuItems: MenuItem[] = [
   {
-    id: 'dashboard',
-    label: 'menu.dashboard',
-    href: '/dashboard',
+    id: 'index',
+    label: 'menu.index',
+    href: '/',
     icon: null,
-    hide: true,
+    hide: false,
+  },
+  {
+    id: 'knowledge',
+    label: '知识库',
+    href: '/user/knowledge',
+    icon: null,
   },
   {
     id: 'templates',
     label: 'menu.templates',
     href: '/templates',
-    icon: null,
     children: [
       {
-        id: 'stats',
-        label: 'menu.stats',
-        href: '/templates/stats',
-        icon: null,
-      },
-      {
-        id: 'knowledge',
-        label: 'menu.knowledge',
-        href: '/templates/knowledge',
-        icon: null,
-      },
-      {
-        id: 'websocket',
-        label: 'menu.websocket',
-        href: '/templates/websocket',
-        icon: null,
+        id: 'dashboard',
+        label: 'dashboard',
+        href: '/templates/dashboard'
       },
       {
         id: 'analytics',
-        label: 'menu.analytics',
-        href: '/templates/analytics',
-        icon: null,
+        label: 'analytics',
+        href: '/templates/analytics'
+      },
+      {
+        id: 'knowledge',
+        label: 'knowledge',
+        href: '/templates/knowledge'
+      },
+      {
+        id: 'stats',
+        label: 'stats',
+        href: '/templates/stats'
+      },
+      {
+        id: 'websocket',
+        label: 'websocket',
+        href: '/templates/websocket'
       },
     ]
   },
   {
-    id: 'system',
-    label: 'menu.system',
-    icon: null,
+    id: 'system_film',
+    label: 'menu.system_film',
+    href: '/user/system_film',
     hide: true,
-    children: [
-      {
-        id: 'user-management',
-        label: 'menu.userManagement',
-        href: '/system/users',
-      },
-      {
-        id: 'role-management',
-        label: 'menu.roleManagement',
-        href: '/system/roles',
-      },
-      {
-        id: 'permission',
-        label: 'menu.permission',
-        children: [
-          {
-            id: 'menu-permission',
-            label: 'menu.menuPermission',
-            href: '/system/permission/menu',
-          },
-          {
-            id: 'api-permission',
-            label: 'menu.apiPermission',
-            href: '/system/permission/api',
-            hide: true,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'content',
-    label: 'menu.content',
-    icon: null,
-    children: [
-      {
-        id: 'articles',
-        label: 'menu.articles',
-        href: '/content/articles',
-      },
-      {
-        id: 'categories',
-        label: 'menu.categories',
-        href: '/content/categories',
-      },
-    ],
-  },
-  {
-    id: 'settings',
-    label: 'menu.settings',
-    href: '/settings',
     icon: null,
   },
   {
@@ -126,85 +93,109 @@ export const defaultMenuItems: MenuItem[] = [
 // 管理后台菜单配置
 export const adminMenuItems: AdminHeader[] = [
   {
-    id: '1',
-    title: '仪表板',
-    icon: 'Odometer',
-    path: '/admin/dashboard',
+    id: "1",
+    title: "仪表板",
+    icon: "Odometer",
+    path: "/admin/dashboard",
   },
   {
-    id: '2',
-    title: '用户管理',
-    icon: 'User',
-    path: '/admin/userManage',
+    id: "2",
+    title: "系统监控",
+    icon: "Cpu",
+    path: "/admin/SystemMonitoring",
+  },
+  {
+    id: "3",
+    title: "用户管理",
+    icon: "User",
+    path: "/admin/userManage",
     // children: [
     //   { id: '2-1', title: '用户列表', icon: 'UserFilled', path: '/admin/userManage' },
     // ]
   },
   {
-    id: '3',
-    title: '内容管理',
-    icon: 'Document',
-    path: '/admin/content',
-    // children: [
-    //   { id: '3-1', title: '通知管理', icon: 'Bell', path: '/admin/content/' },
-    // ]
+    id: "4",
+    title: "通知管理",
+    icon: "Bell",
+    path: "/admin/notice",
   },
   {
-    id: '4',
-    title: '订单管理',
-    icon: 'ShoppingCart',
-    path: '/admin/orders',
+    id: "5",
+    title: "知识管理",
+    icon: "Document",
+    path: "/admin/knowledge",
+  },
+  {
+    id: "6",
+    title: "订单管理",
+    icon: "ShoppingCart",
+    path: "/admin/orders",
     hide: true,
     children: [
-      { id: '4-1', title: '订单列表', icon: 'List', path: '/admin/orders/list' },
-      { id: '4-2', title: '退款管理', icon: 'RefreshLeft', path: '/admin/orders/refunds' }
-    ]
-  },
-  {
-    id: '5',
-    title: '文件系统',
-    icon: 'FolderChecked',
-    path: '/admin/files',
-  },
-  {
-    id: '6',
-    title: 'AI 助手',
-    icon: 'ChatDotRound',
-    path: '/admin/ai',
-  },
-  {
-    id: '7',
-    title: '财务管理',
-    icon: 'Money',
-    path: '/admin/finance',
-    hide: true,
-    children: [
-      { id: '7-1', title: '收支明细', icon: 'Wallet', path: '/admin/finance/transactions' },
-      { id: '7-2', title: '财务报表', icon: 'DataAnalysis', path: '/admin/finance/reports' }
-    ]
+      {
+        id: "6-1",
+        title: "订单列表",
+        icon: "List",
+        path: "/admin/orders/list",
+      },
+      {
+        id: "6-2",
+        title: "退款管理",
+        icon: "RefreshLeft",
+        path: "/admin/orders/refunds",
+      },
+    ],
   },
   {
     id: '8',
-    title: '系统设置',
-    icon: 'Setting',
-    path: '/admin/settings',
-    hide: true,
-    children: [
-      { id: '8-1', title: '基础设置', icon: 'Tools', path: '/admin/settings/basic' },
-      { id: '8-2', title: '权限管理', icon: 'Key', path: '/admin/settings/permissions' },
-      { id: '8-3', title: '系统日志', icon: 'DocumentCopy', path: '/admin/settings/logs' }
-    ]
+    title: 'AI 助手',
+    icon: 'ChatDotRound',
+    path: '/admin/ai',
+    hide: true
   },
   {
-    id: '9',
-    title: '系统配置',
-    icon: 'Tools',
-    path: '/admin/systemConfig'
+    id: "10",
+    title: "系统设置",
+    icon: "Setting",
+    path: "/admin/settings",
+    hide: true,
+    children: [
+      {
+        id: "10-1",
+        title: "基础设置",
+        icon: "Tools",
+        path: "/admin/settings/basic",
+      },
+      {
+        id: "10-2",
+        title: "权限管理",
+        icon: "Key",
+        path: "/admin/settings/permissions",
+      },
+      {
+        id: "10-3",
+        title: "系统日志",
+        icon: "DocumentCopy",
+        path: "/admin/settings/logs",
+      },
+    ],
   },
-]
+  {
+    id: "11",
+    title: "操作日志",
+    icon: "DocumentCopy",
+    path: "/admin/log",
+  },
+  {
+    id: "12",
+    title: "系统配置",
+    icon: "Tools",
+    path: "/admin/systemConfig",
+  },
+];
 
 const serverConfig = {
-  baseURL: '/api', // 请求基础地址,可根据环境自定义
+  baseURL: import.meta.env.MODE === 'development' ? '/api' : (import.meta.env.VITE_SERVER_PATH || '/api'),
 
   useTokenAuthorization: false, // 是否开启 token 认证
 

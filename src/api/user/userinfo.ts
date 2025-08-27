@@ -1,16 +1,16 @@
-import type { 
-  UserDetailInfo, 
-  UpdateUserInfoRequest, 
-  UpdateUserInfoResponse, 
-  ChangePasswordRequest, 
-  ChangePasswordResponse 
+import type {
+  GetUserDetailInfoResponse,
+  UpdateUserInfoRequest,
+  UpdateUserInfoResponse,
+  ChangePasswordRequest,
+  ChangePasswordResponse
 } from '@/types/factory'
 import serviceAxios from '@/http'
 
 // 获取当前用户信息
-export function getUserDetailInfo(): Promise<{ code: number; msg: string; data: UserDetailInfo }> {
+export function getUserDetailInfo(): Promise<{ code: number; msg: string; data: GetUserDetailInfoResponse }> {
   return serviceAxios({
-    url: '/hzadmin/auth/userinfo/',
+    url: '/hzadmin/client/auth/userinfo/',
     method: 'get',
   })
 }
@@ -18,7 +18,7 @@ export function getUserDetailInfo(): Promise<{ code: number; msg: string; data: 
 // 更新用户信息
 export function updateUserInfo(data: UpdateUserInfoRequest): Promise<UpdateUserInfoResponse> {
   return serviceAxios({
-    url: '/hzadmin/auth/updateinfo/',
+    url: '/hzadmin/client/auth/update_userinfo/',
     method: 'post',
     data,
   })
@@ -27,7 +27,7 @@ export function updateUserInfo(data: UpdateUserInfoRequest): Promise<UpdateUserI
 // 修改密码
 export function changePassword(data: ChangePasswordRequest): Promise<ChangePasswordResponse> {
   return serviceAxios({
-    url: '/hzadmin/auth/changepassword/',
+    url: 'hzadmin/client/auth/changepassword/',
     method: 'post',
     data,
   })
@@ -37,9 +37,9 @@ export function changePassword(data: ChangePasswordRequest): Promise<ChangePassw
 export function uploadFile(file: File): Promise<{ code: number; msg: string; data: { upload_path: string } }> {
   const formData = new FormData()
   formData.append('file', file)
-  
+
   return serviceAxios({
-    url: '/hzadmin/public/upload_file/',
+    url: '/hzadmin/client/public/upload_file/',
     method: 'post',
     data: formData,
     headers: {

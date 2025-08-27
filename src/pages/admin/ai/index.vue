@@ -314,7 +314,7 @@ onMounted(async () => {
 
 <template>
   <div
-    class="h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-white to-blue-50 flex flex-col overflow-hidden">
+    class="h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-white to-blue-50 flex flex-col overflow-hidden">
     <!-- @vue-ignore 页面入场 -->
     <Motion :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition"
       class="flex-1 flex min-h-0 h-full">

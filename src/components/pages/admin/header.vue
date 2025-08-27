@@ -31,7 +31,7 @@ const avatar = getUserAvatar
 // 动态面包屑数据
 const breadcrumbs = computed(() => {
   const currentPath = route.path
-  const breadcrumbItems = [{ label: '首页', path: '/' }]
+  const breadcrumbItems: { label: string; path?: string }[] = [{ label: '首页', path: '/' }]
 
   // 递归查找菜单项
   const findMenuItem = (items: AdminHeader[], path: string): AdminHeader | null => {
@@ -76,7 +76,7 @@ const breadcrumbs = computed(() => {
       menuPath.forEach(item => {
         breadcrumbItems.push({
           label: item.title,
-          path: item.path
+          path: item.path as string
         })
       })
     } else {
@@ -85,7 +85,7 @@ const breadcrumbs = computed(() => {
       if (pathSegments.length > 1) {
         breadcrumbItems.push({
           label: pathSegments[pathSegments.length - 1],
-          path: currentPath
+          path: currentPath as string
         })
       }
     }
@@ -102,16 +102,7 @@ const userMenuItems = ref([
     icon: 'User',
     href: '/admin/profile',
     event: () => {
-      ElMessage.info('个人中心功能开发中')
-    }
-  },
-  {
-    command: 'settings',
-    label: '设置',
-    icon: 'Setting',
-    href: '/admin/settings',
-    event: () => {
-      ElMessage.info('设置功能开发中')
+      router.push('/admin/profile')
     }
   },
   {
@@ -134,8 +125,14 @@ function handleToggleSidebar() {
 // 用户下拉菜单命令处理
 function handleCommand(command: string) {
   const menuItem = userMenuItems.value.find(item => item.command === command)
-  if (menuItem && menuItem.event) {
-    menuItem.event()
+  if (menuItem) {
+    if (menuItem.event) {
+      // 如果有自定义事件处理函数，执行它
+      menuItem.event()
+    } else if (menuItem.href) {
+      // 如果有href属性，进行路由跳转
+      router.push(menuItem.href)
+    }
   }
 }
 
@@ -168,7 +165,7 @@ function toggleFullscreen() {
 </script>
 
 <template>
-  <div class="admin-header flex items-center justify-between px-6 h-full relative mb-5">
+  <div class="admin-header flex items-center justify-between pl-2 pr-6 h-full relative mb-5">
     <!-- 左侧区域 -->
     <div class="flex items-center">
       <!-- 菜单切换按钮 -->
@@ -190,8 +187,8 @@ function toggleFullscreen() {
     <!-- 右侧区域 -->
     <div class="flex items-center space-x-4">
       <!-- 搜索框 -->
-      <el-input placeholder="搜索菜单" size="small" v-model="GlobalKeyWord" style="width: 200px" prefix-icon="Search"
-        clearable />
+      <!-- <el-input placeholder="搜索菜单" size="small" v-model="GlobalKeyWord" style="width: 200px" prefix-icon="Search"
+        clearable /> -->
 
       <!-- 全屏按钮 -->
       <el-tooltip content="全屏" placement="bottom">

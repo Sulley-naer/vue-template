@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import { Motion } from 'motion-v'
 import EmailConfig from 'components/pages/admin/systemConfig/EmailConfig.vue'
-import CaptchaConfig from 'components/pages/admin/systemConfig/CaptchaConfig.vue'
 
 // 动画配置
 const pageVariants = {
@@ -20,11 +19,6 @@ const tabList = [
     key: 'emailConfig',
     label: '邮箱配置',
     icon: 'Message'
-  },
-  {
-    key: 'captchaConfig',
-    label: '验证码配置',
-    icon: 'Key'
   }
 ]
 
@@ -37,7 +31,7 @@ const handleTabChange = (tabKey: string) => {
 <template>
   <!-- @vue-ignore -->
   <Motion :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition"
-    class="system-config">
+    class="system-config h-full overflow-y-auto">
     <el-card>
       <!-- 标签页头部 -->
       <Motion :initial="{ opacity: 0, y: -20 }" :animate="{ opacity: 1, y: 0 }"
@@ -61,9 +55,6 @@ const handleTabChange = (tabKey: string) => {
         :transition="{ duration: 0.6, delay: 0.2 }" class="config-content">
         <!-- 邮箱配置 -->
         <EmailConfig v-if="activeTab === 'emailConfig'" />
-
-        <!-- 验证码配置 -->
-        <CaptchaConfig v-if="activeTab === 'captchaConfig'" />
       </Motion>
     </el-card>
   </Motion>

@@ -50,7 +50,8 @@
     "stats": "统计",
     "websocket": "websocket",
     "knowledge": "知识库",
-    "templates": "模板"
+    "templates": "模板",
+    "index": "首页"
   },
   "form": {
     "username": "用户名",
