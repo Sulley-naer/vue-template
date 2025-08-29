@@ -122,7 +122,7 @@ export const adminMenuItems: AdminHeader[] = [
   {
     id: "5",
     title: "知识管理",
-    icon: "Document",
+    icon: "Compass",
     path: "/admin/knowledge",
   },
   {
@@ -183,7 +183,7 @@ export const adminMenuItems: AdminHeader[] = [
   {
     id: "11",
     title: "操作日志",
-    icon: "DocumentCopy",
+    icon: "CollectionTag",
     path: "/admin/log",
   },
   {
