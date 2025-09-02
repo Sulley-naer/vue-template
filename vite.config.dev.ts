@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 // 开发环境配置
 export const devConfig: UserConfig = {
   server: {
-    port: 5174,
+    port: 5173,
     host: true,
     open: true,
     cors: true,

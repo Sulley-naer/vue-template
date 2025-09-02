@@ -26,7 +26,7 @@ export interface UserDetailInfo {
 
 // 用户信息类型
 export interface UserInfo {
-  user_id?: string | number
+  id?: string | number
   username?: string
   password?: string
   email?: string
@@ -40,6 +40,7 @@ export interface UserInfo {
 }
 
 export interface UserInfoNoToken {
+  id?: number
   username: string
   email?: string | null
   first_name?: string
@@ -51,7 +52,7 @@ export interface UserInfoNoToken {
   user_info?: UserDetailInfo
   ip?: string
   login_time?: Date
-  user_id: number
+  user_id?: number
 }
 
 // 登录请求参数类型
