@@ -4,9 +4,9 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/auth/user'
 import { storeToRefs } from 'pinia'
-import { adminMenuItems } from '@/configs'
 import type { AdminHeader } from '@/types/factory'
 import { useCommonStore } from '@/stores/common'
+import { adminMenuItems } from '@/configs/menuItems'
 
 interface Props {
   isCollapse: boolean

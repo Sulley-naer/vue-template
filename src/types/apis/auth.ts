@@ -22,6 +22,7 @@ export interface UserDetailInfo {
   address?: string
   birthday?: string
   gender?: 'male' | 'female' | 'other'
+  user_id?: number
 }
 
 // 用户信息类型
@@ -49,7 +50,7 @@ export interface UserInfoNoToken {
   avatar?: string | null
   phone?: string | null
   role?: string | null
-  user_info?: UserDetailInfo
+  user_info: UserDetailInfo
   ip?: string
   login_time?: Date
   user_id?: number

@@ -4,15 +4,15 @@ import { useI18n } from 'vue-i18n'
 import router from '@/router'
 import LanguageSwitch from './btns/LanguageSwitch.vue'
 import Search from './btns/search.vue'
-import ThemeSwitch from './btns/ThemeSwitch.vue'
 import NotificationBell from './btns/NotificationBell.vue'
 import MenuItems from './MenuItems.vue'
 import NotificationsPanel from '@/pages/user/notifications/index.vue'
-import serverConfig, { defaultMenuItems } from '@/configs'
+import serverConfig from '@/configs'
+import { defaultMenuItems } from '@/configs/menuItems'
 import { useUserStore } from '@/stores/auth/user'
 import { storeToRefs } from "pinia"
-import { MAX_FILE_SIZE } from '../../types/apis/files';
 import { getNotificationList } from '@/api/user/notification'
+import ThemeSwitch from './btns/ThemeSwitch.vue'
 
 const { t } = useI18n()
 const expandedMenus = ref<Set<string>>(new Set())
@@ -181,7 +181,10 @@ onUnmounted(() => {
     </div>
     <div class="navbar-end">
       <div class="flex items-center gap-2">
-
+        <!-- 语言切换 -->
+        <LanguageSwitch />
+        <!-- 主题切换 -->
+        <ThemeSwitch />
         <!-- 铃铛按钮组件 -->
         <NotificationBell v-if="userInfo?.username" :unread-count="unreadCount" @click="showNotify = true" />
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import serverConfig, { adminMenuItems } from '@/configs';
+import serverConfig from '@/configs';
+import { adminMenuItems } from '@/configs/menuItems';
 import { useUserStore } from '@/stores/auth/user';
 import type { AdminHeader } from '@/types/factory';
 import { storeToRefs } from 'pinia';
