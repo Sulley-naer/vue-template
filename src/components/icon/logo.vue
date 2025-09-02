@@ -38,13 +38,8 @@ const props = withDefaults(defineProps<Props>(), {
     color: '#2c2c2c'
 })
 
-import { useUserStore } from '@/stores/auth/user';
 // 计算宽高，保持原始视窗比例（796 x 446）
 import { computed } from 'vue'
-
-const store = useUserStore()
-
-console.log(store.userInfo?.user_id)
 
 const width = computed(() => props.size)
 
