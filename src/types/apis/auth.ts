@@ -74,6 +74,7 @@ export interface LoginResponse {
     refreshToken?: string
     userInfo: UserInfo
     expiresIn?: number
+    UserDetailInfo: UserDetailInfo
   }
 }
 
@@ -85,6 +86,7 @@ export interface LoginResNoToken {
     username: string,
     login_time: Date,
     ip: string
+    user_info: UserDetailInfo
   }
 }
 
