@@ -28,15 +28,13 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
 
   for (const r of list) {
     const seg = r.path ? `${r.path}` : ''
-    const fullBase = `${basePath}${seg ? `${seg}/` : ''}` // e.g. '' | 'dashboard/' | '/motion-demo/'
+    const fullBase = `${basePath}${seg ? `${seg}/` : ''}`
 
     if (r.component) {
-      // 保留当前有 component 的路由（作为父路由/布局）
       out.push({
         ...r,
         path: normalizePath(fullBase)
       })
-      // 若有 children，递归保留子路由（不会丢）
       if (r.children && r.children.length) {
         out.push(...flattenRoutes(r.children, fullBase))
       }
@@ -44,7 +42,6 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
     }
 
     if (r.children && r.children.length) {
-      // 若该目录没有 component，但存在 index child（空 path）并且 index 有 component -> 视为 fullBase 的组件
       const indexChild = r.children.find(c => c.path === '' && c.component)
       if (indexChild) {
         out.push({
@@ -52,12 +49,9 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
           path: normalizePath(fullBase)
         })
       }
-      // 处理其余子路由（排除 index）
       out.push(...flattenRoutes(r.children.filter(c => c.path !== ''), fullBase))
       continue
     }
-
-    // 没有 component 且无 children -> 忽略
   }
 
   return out
@@ -65,29 +59,35 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
 
 function buildRoutes() {
   const normalRoutes = flattenRoutes(
-    routes.filter(r => r.path !== '/admin' && r.path !== '/templates')
+    routes.filter(
+      r => r.path !== '/admin' && r.path !== '/templates' && r.path !== '/user'
+    )
   )
 
+  // 处理 admin
   const adminRoot = routes.find(r => r.path === '/admin')
   const adminChildren = adminRoot ? flattenRoutes(adminRoot.children || [], '') : []
 
-  // 母版组件注册 templates 根路由
+  // 处理 templates
   const templatesRoot = routes.find(r => r.path === '/templates')
   const templatesChildren = templatesRoot ? flattenRoutes(templatesRoot.children || [], '/templates/') : []
 
+  // 处理 user: 把 /user 下的子路由提到根路径
+  const userRoot = routes.find(r => r.path === '/user')
+  const userChildren = userRoot ? flattenRoutes(userRoot.children || [], '/') : []
+
   return [
     ...normalRoutes,
+    ...userChildren,
     {
       path: '/admin',
       component: import('@/pages/admin/index.vue'),
       redirect: '/admin/dashboard',
       children: adminChildren
     },
-    //母版组件存放特殊路径
     {
       path: '/templates',
-      // @ts-ignore canFind this component
-      component: () => import('@/pages/templates/index.vue'), // 可建一个 index.vue 当 layout
+      component: () => import('@/pages/templates/index.vue'),
       children: templatesChildren
     }
   ]
@@ -100,9 +100,7 @@ const router = createRouter({
 
 // 全局导航守卫 - 路由加载动画
 router.beforeEach((to, from, next) => {
-  // 只有在不同路由之间跳转时才显示加载动画
   if (to.path !== from.path) {
-    // 延迟获取 store，确保 Pinia 已初始化
     setTimeout(() => {
       const loadingStore = useLoadingStore()
       loadingStore.showLoading('页面加载中', true)
@@ -112,9 +110,7 @@ router.beforeEach((to, from, next) => {
 })
 
 router.afterEach((to, from) => {
-  // 路由跳转完成后隐藏加载动画
   if (to.path !== from.path) {
-    // 延迟隐藏，确保页面内容已加载
     setTimeout(() => {
       const loadingStore = useLoadingStore()
       loadingStore.hideLoading()
