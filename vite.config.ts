@@ -42,29 +42,30 @@ const baseConfig: UserConfig = {
           if (id.includes('node_modules/vue/')) return 'vue'
           if (id.includes('node_modules/vue-router/')) return 'vue-router'
           if (id.includes('node_modules/pinia')) return 'pinia'
-          
+
           // Element Plus 相关
           if (id.includes('node_modules/element-plus/')) return 'element-plus'
           if (id.includes('node_modules/@element-plus/')) return 'element-plus-icons'
-          
+
           // 工具库
           if (id.includes('node_modules/axios/')) return 'axios'
           if (id.includes('node_modules/lodash/')) return 'lodash'
           if (id.includes('node_modules/qs/')) return 'qs'
-          
+
           // 图表库
           if (id.includes('node_modules/echarts/')) return 'echarts'
           if (id.includes('node_modules/vue-echarts/')) return 'vue-echarts'
-          
+
           // 国际化
           if (id.includes('node_modules/vue-i18n/')) return 'vue-i18n'
-          
+
           // 样式和UI框架
           if (id.includes('node_modules/daisyui/')) return 'daisyui'
-          
+          if (id.includes('node_modules/jsrepo/')) return 'jsrepo'
+
           // 其他工具
           if (id.includes('node_modules/marked/')) return 'marked'
-          
+
           // 其他第三方库统一打包到vendor
           if (id.includes('node_modules/')) return 'vendor'
         },
