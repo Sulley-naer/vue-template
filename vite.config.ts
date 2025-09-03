@@ -51,6 +51,7 @@ const baseConfig: UserConfig = {
           if (id.includes('node_modules/axios/')) return 'axios'
           if (id.includes('node_modules/lodash/')) return 'lodash'
           if (id.includes('node_modules/qs/')) return 'qs'
+          if (id.includes('node_modules/matter-js/')) return 'matter-js'
 
           // 图表库
           if (id.includes('node_modules/echarts/')) return 'echarts'
