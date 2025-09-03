@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch, nextTick, useTemplateRef } from 'vue';
+import { onMounted, onUnmounted, watch, nextTick, useTemplateRef, computed } from 'vue';
+import { useThemeStore } from '@/stores/theme';
 
 interface FuzzyTextProps {
     text: string;
@@ -7,6 +8,7 @@ interface FuzzyTextProps {
     fontWeight?: string | number;
     fontFamily?: string;
     color?: string;
+    useThemeColor?: boolean;
     enableHover?: boolean;
     baseIntensity?: number;
     hoverIntensity?: number;
@@ -18,9 +20,59 @@ const props = withDefaults(defineProps<FuzzyTextProps>(), {
     fontWeight: 900,
     fontFamily: 'inherit',
     color: '#fff',
+    useThemeColor: false,
     enableHover: true,
     baseIntensity: 0.18,
     hoverIntensity: 0.5
+});
+
+const themeStore = useThemeStore();
+
+// Tailwind颜色映射
+const getTailwindColor = (hexColor: string): string => {
+    // 将主题色映射到对应的Tailwind颜色
+    const colorMap: Record<string, string> = {
+        '#570df8': 'rgb(87 13 248)', // light primary
+        '#661ae6': 'rgb(102 26 230)', // dark primary
+        '#65c3c8': 'rgb(101 195 200)', // cupcake primary
+        '#e0a82e': 'rgb(224 168 46)', // bumblebee primary
+        '#66cc8a': 'rgb(102 204 138)', // emerald primary
+        '#4b6bfb': 'rgb(75 107 251)', // corporate primary
+        '#e779c1': 'rgb(231 121 193)', // synthwave primary
+        '#ef9995': 'rgb(239 153 149)', // retro primary
+        '#ff7598': 'rgb(255 117 152)', // cyberpunk primary
+        '#e96d7b': 'rgb(233 109 123)', // valentine primary
+        '#f28c18': 'rgb(242 140 24)', // halloween primary
+        '#5c7f67': 'rgb(92 127 103)', // garden primary
+        '#1eb854': 'rgb(30 184 84)', // forest primary
+        '#09ecf3': 'rgb(9 236 243)', // aqua primary
+        '#0d0d0d': 'rgb(13 13 13)', // lofi primary
+        '#d1c1d7': 'rgb(209 193 215)', // pastel primary
+        '#6e0b75': 'rgb(110 11 117)', // fantasy primary
+        '#b8b8b8': 'rgb(184 184 184)', // wireframe primary
+        '#343232': 'rgb(52 50 50)', // black primary
+        '#ffffff': 'rgb(255 255 255)', // luxury primary
+        '#ff79c6': 'rgb(255 121 198)', // dracula primary
+        '#45aeee': 'rgb(69 174 238)', // cmyk primary
+        '#8c0327': 'rgb(140 3 39)', // autumn primary
+        '#1c4ed8': 'rgb(28 78 216)', // business primary
+        '#ff00ff': 'rgb(255 0 255)', // acid primary
+        '#519903': 'rgb(81 153 3)', // lemonade primary
+        '#38bdf8': 'rgb(56 189 248)', // night primary
+        '#db924b': 'rgb(219 146 75)', // coffee primary
+        '#047aed': 'rgb(4 122 237)', // winter primary
+    };
+
+    return colorMap[hexColor] || hexColor;
+};
+
+// 计算实际使用的颜色
+const actualColor = computed(() => {
+    if (props.useThemeColor) {
+        const themeColor = themeStore.currentThemeObject.colors.primary;
+        return getTailwindColor(themeColor);
+    }
+    return props.color;
 });
 
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvasRef');
@@ -150,7 +202,7 @@ const initCanvas = async () => {
     const xOffset = extraWidthBuffer / 2;
     offCtx.font = `${props.fontWeight} ${fontSizeStr} ${computedFontFamily}`;
     offCtx.textBaseline = 'alphabetic';
-    offCtx.fillStyle = props.color;
+    offCtx.fillStyle = actualColor.value;
     offCtx.fillText(text, xOffset - actualLeft, actualAscent);
 
     const horizontalMargin = 50;
@@ -250,9 +302,11 @@ watch(
         () => props.fontWeight,
         () => props.fontFamily,
         () => props.color,
+        () => props.useThemeColor,
         () => props.enableHover,
         () => props.baseIntensity,
-        () => props.hoverIntensity
+        () => props.hoverIntensity,
+        actualColor
     ],
     () => {
         isCancelled = true;

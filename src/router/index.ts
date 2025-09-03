@@ -89,6 +89,17 @@ function buildRoutes() {
       path: '/templates',
       component: () => import('@/pages/templates/index.vue'),
       children: templatesChildren
+    },
+    // 404 页面
+    {
+      path: '/404',
+      name: 'NotFound',
+      component: () => import('@/pages/404/index.vue')
+    },
+    // 兜底：所有未匹配的路由跳转到 404
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/404'
     }
   ]
 }

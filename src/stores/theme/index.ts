@@ -18,10 +18,10 @@ export interface Theme {
 
 export const useThemeStore = defineStore('theme', () => {
   const { t } = useI18n()
-  
+
   // 当前选中的主题
   const currentTheme = ref('light')
-  
+
   // 可用主题列表 - 使用计算属性支持国际化
   const themes = computed((): Theme[] => [
     { name: 'light', displayName: t('theme.light'), colors: { primary: '#570df8', secondary: '#f000b8', accent: '#37cdbe', neutral: '#3d4451', background: '#ffffff' } },
@@ -54,43 +54,43 @@ export const useThemeStore = defineStore('theme', () => {
     { name: 'coffee', displayName: t('theme.coffee'), colors: { primary: '#db924b', secondary: '#263e3f', accent: '#10576d', neutral: '#20161f', background: '#1f2937' } },
     { name: 'winter', displayName: t('theme.winter'), colors: { primary: '#047aed', secondary: '#463aa2', accent: '#c148ac', neutral: '#394e6a', background: '#ffffff' } },
   ])
-  
+
   // 获取当前主题对象
   const currentThemeObject = computed(() => {
     return themes.value.find(theme => theme.name === currentTheme.value) || themes.value[0]
   })
-  
+
   // 设置主题
   function setTheme(themeName: string) {
     currentTheme.value = themeName
     document.documentElement.setAttribute('data-theme', themeName)
     localStorage.setItem('theme', themeName)
   }
-  
+
   // 初始化主题 - 从 localStorage 或默认值读取
   function initTheme() {
     const savedTheme = localStorage.getItem('theme')
     const documentTheme = document.documentElement.getAttribute('data-theme')
     const theme = savedTheme || documentTheme || 'light'
-    
+
     currentTheme.value = theme
     document.documentElement.setAttribute('data-theme', theme)
   }
-  
+
   // 切换到下一个主题
   function nextTheme() {
     const currentIndex = themes.value.findIndex(theme => theme.name === currentTheme.value)
     const nextIndex = (currentIndex + 1) % themes.value.length
     setTheme(themes.value[nextIndex].name)
   }
-  
+
   // 切换到上一个主题
   function previousTheme() {
     const currentIndex = themes.value.findIndex(theme => theme.name === currentTheme.value)
     const previousIndex = currentIndex === 0 ? themes.value.length - 1 : currentIndex - 1
     setTheme(themes.value[previousIndex].name)
   }
-  
+
   return {
     currentTheme,
     themes,
