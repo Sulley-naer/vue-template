@@ -1,9 +1,9 @@
 <template>
-    <div class="relative w-full h-[95vh]">
+    <div class="relative w-full h-[92vh]">
         <!-- CurvedLoop 背景层 -->
-        <div class="absolute inset-0">
-            <CurvedLoop marquee-text="404 Not Found  " :speed="2" :curve-amount="400" direction="left"
-                :interactive="true" />
+        <div class="absolute inset-0 bottom-[2%]">
+            <FallingText text="The Page Is Not Found" :highlight-words="['404', 'Not Found']" trigger="hover"
+                :gravity="1" font-size="2rem" :mouse-constraint-stiffness="0.2" />
         </div>
         <!-- 404文字前景层，不阻止事件 -->
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -15,5 +15,5 @@
 
 <script setup lang="ts">
 import FuzzyText from "@/components/404/FuzzyText.vue";
-import CurvedLoop from "@/components/404/Squares.vue";
+import FallingText from "@/components/404/FallingText.vue";
 </script>
