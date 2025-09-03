@@ -84,6 +84,7 @@ declare module 'vue' {
     FileUpload: typeof import('./src/components/common/FileUpload/index.vue')['default']
     FileUploadModal: typeof import('./src/components/common/FileUploadModal/index.vue')['default']
     Footer: typeof import('./src/components/layout/Footer.vue')['default']
+    FuzzyText: typeof import('./src/components/404/FuzzyText.vue')['default']
     GlobalLoading: typeof import('./src/components/common/GlobalLoading.vue')['default']
     Header: typeof import('./src/components/layout/Header.vue')['default']
     LanguageSwitch: typeof import('./src/components/layout/btns/LanguageSwitch.vue')['default']

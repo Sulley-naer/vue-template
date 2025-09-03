@@ -1,57 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useThemeStore } from '@/stores/theme'
 
-const { t } = useI18n()
+// 使用主题状态管理
+const themeStore = useThemeStore()
 
-// 当前选中的主题
-const currentTheme = ref('light')
+// 从状态管理中解构响应式属性
+const { currentTheme, themes } = storeToRefs(themeStore)
 
-// 可用主题列表 - 使用计算属性支持国际化，每个主题对应不同的颜色方案
-const themes = computed(() => [
-  { name: 'light', displayName: t('theme.light'), colors: { primary: '#570df8', secondary: '#f000b8', accent: '#37cdbe', neutral: '#3d4451', background: '#ffffff' } },
-  { name: 'dark', displayName: t('theme.dark'), colors: { primary: '#661ae6', secondary: '#d926aa', accent: '#1fb2a5', neutral: '#2a2e37', background: '#1d232a' } },
-  { name: 'cupcake', displayName: t('theme.cupcake'), colors: { primary: '#65c3c8', secondary: '#ef9fbc', accent: '#eeaf3a', neutral: '#291334', background: '#faf7f5' } },
-  { name: 'bumblebee', displayName: t('theme.bumblebee'), colors: { primary: '#e0a82e', secondary: '#f9d72f', accent: '#181830', neutral: '#181830', background: '#fffbeb' } },
-  { name: 'emerald', displayName: t('theme.emerald'), colors: { primary: '#66cc8a', secondary: '#377cfb', accent: '#ea5234', neutral: '#333c4d', background: '#ffffff' } },
-  { name: 'corporate', displayName: t('theme.corporate'), colors: { primary: '#4b6bfb', secondary: '#7b92b2', accent: '#67cba0', neutral: '#181a2a', background: '#ffffff' } },
-  { name: 'synthwave', displayName: t('theme.synthwave'), colors: { primary: '#e779c1', secondary: '#58c7f3', accent: '#f3cc30', neutral: '#20134e', background: '#2d1b69' } },
-  { name: 'retro', displayName: t('theme.retro'), colors: { primary: '#ef9995', secondary: '#a4cbb4', accent: '#dc8850', neutral: '#7f1d1d', background: '#ede4d3' } },
-  { name: 'cyberpunk', displayName: t('theme.cyberpunk'), colors: { primary: '#ff7598', secondary: '#75d1f0', accent: '#c07eec', neutral: '#423a3a', background: '#ffee00' } },
-  { name: 'valentine', displayName: t('theme.valentine'), colors: { primary: '#e96d7b', secondary: '#a991f7', accent: '#88dbdd', neutral: '#af4670', background: '#f0d6e8' } },
-  { name: 'halloween', displayName: t('theme.halloween'), colors: { primary: '#f28c18', secondary: '#6d3a9c', accent: '#51a800', neutral: '#1b1d1d', background: '#1f2937' } },
-  { name: 'garden', displayName: t('theme.garden'), colors: { primary: '#5c7f67', secondary: '#ecf4e7', accent: '#fae5e5', neutral: '#5d5656', background: '#e9f4e6' } },
-  { name: 'forest', displayName: t('theme.forest'), colors: { primary: '#1eb854', secondary: '#1fd65f', accent: '#1db584', neutral: '#19362d', background: '#171212' } },
-  { name: 'aqua', displayName: t('theme.aqua'), colors: { primary: '#09ecf3', secondary: '#966fb3', accent: '#ffe999', neutral: '#3b8ac4', background: '#345da7' } },
-  { name: 'lofi', displayName: t('theme.lofi'), colors: { primary: '#0d0d0d', secondary: '#1a1a1a', accent: '#262626', neutral: '#0d0d0d', background: '#0f0f0f' } },
-  { name: 'pastel', displayName: t('theme.pastel'), colors: { primary: '#d1c1d7', secondary: '#f6cbd1', accent: '#b4e9d6', neutral: '#70acc7', background: '#ffffff' } },
-  { name: 'fantasy', displayName: t('theme.fantasy'), colors: { primary: '#6e0b75', secondary: '#007ebd', accent: '#f18c47', neutral: '#1f2937', background: '#f7f8fd' } },
-  { name: 'wireframe', displayName: t('theme.wireframe'), colors: { primary: '#b8b8b8', secondary: '#b8b8b8', accent: '#b8b8b8', neutral: '#b8b8b8', background: '#ffffff' } },
-  { name: 'black', displayName: t('theme.black'), colors: { primary: '#343232', secondary: '#343232', accent: '#343232', neutral: '#000000', background: '#000000' } },
-  { name: 'luxury', displayName: t('theme.luxury'), colors: { primary: '#ffffff', secondary: '#152747', accent: '#513448', neutral: '#0e1012', background: '#09090b' } },
-  { name: 'dracula', displayName: t('theme.dracula'), colors: { primary: '#ff79c6', secondary: '#bd93f9', accent: '#ffb86c', neutral: '#414558', background: '#282a36' } },
-  { name: 'cmyk', displayName: t('theme.cmyk'), colors: { primary: '#45aeee', secondary: '#e8488a', accent: '#ffc23c', neutral: '#2a2e37', background: '#ffffff' } },
-  { name: 'autumn', displayName: t('theme.autumn'), colors: { primary: '#8c0327', secondary: '#d85251', accent: '#ffb84d', neutral: '#a21caf', background: '#f1f1f1' } },
-  { name: 'business', displayName: t('theme.business'), colors: { primary: '#1c4ed8', secondary: '#7c2d12', accent: '#dc2626', neutral: '#1e293b', background: '#ffffff' } },
-  { name: 'acid', displayName: t('theme.acid'), colors: { primary: '#ff00ff', secondary: '#ffff00', accent: '#00ffff', neutral: '#1f1f1f', background: '#fafafa' } },
-  { name: 'lemonade', displayName: t('theme.lemonade'), colors: { primary: '#519903', secondary: '#e9e92f', accent: '#ff9900', neutral: '#1e1e1e', background: '#ffffff' } },
-  { name: 'night', displayName: t('theme.night'), colors: { primary: '#38bdf8', secondary: '#818cf8', accent: '#f471b5', neutral: '#1e293b', background: '#0f172a' } },
-  { name: 'coffee', displayName: t('theme.coffee'), colors: { primary: '#db924b', secondary: '#263e3f', accent: '#10576d', neutral: '#20161f', background: '#1f2937' } },
-  { name: 'winter', displayName: t('theme.winter'), colors: { primary: '#047aed', secondary: '#463aa2', accent: '#c148ac', neutral: '#394e6a', background: '#ffffff' } },
-])
-
-// 设置主题
-function setTheme(themeName: string) {
-  currentTheme.value = themeName
-  document.documentElement.setAttribute('data-theme', themeName)
-  localStorage.setItem('theme', themeName)
-}
-
-// 初始化主题 - 只读取当前状态，不重新设置
-function initTheme() {
-  const theme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('theme') || 'light'
-  currentTheme.value = theme
-}
+// 解构方法（方法不需要保持响应性）
+const { setTheme, initTheme } = themeStore
 
 // 组件挂载时初始化主题
 onMounted(() => {

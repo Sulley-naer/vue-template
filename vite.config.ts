@@ -14,8 +14,66 @@ import autoprefixer from 'autoprefixer';
 
 // 基础配置
 const baseConfig: UserConfig = {
+  build: {
+    rollupOptions: {
+      external: ['fsevents'],
+      output: {
+        // 配置输出目录结构
+        assetFileNames: (assetInfo) => {
+          const name = assetInfo.name || 'unknown'
+          const info = name.split('.')
+          let extType = info[info.length - 1]
+          if (/\.(mp4|webm|ogg|mp3|wav|flac|aac)(\?.*)?$/i.test(name)) {
+            extType = 'media'
+          } else if (/\.(png|jpe?g|gif|svg|ico|webp)(\?.*)?$/i.test(name)) {
+            extType = 'img'
+          } else if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(name)) {
+            extType = 'fonts'
+          } else if (/\.(css)(\?.*)?$/i.test(name)) {
+            extType = 'css'
+          }
+          return `${extType}/[name]-[hash][extname]`
+        },
+        chunkFileNames: 'js/[name]-[hash].js',
+        entryFileNames: 'js/[name]-[hash].js',
+        manualChunks: (id) => {
+          // Vue 核心框架
+          if (id.includes('vue') && !id.includes('node_modules')) return 'vue-core'
+          if (id.includes('node_modules/vue/')) return 'vue'
+          if (id.includes('node_modules/vue-router/')) return 'vue-router'
+          if (id.includes('node_modules/pinia')) return 'pinia'
+
+          // Element Plus 相关
+          if (id.includes('node_modules/element-plus/')) return 'element-plus'
+          if (id.includes('node_modules/@element-plus/')) return 'element-plus-icons'
+
+          // 工具库
+          if (id.includes('node_modules/axios/')) return 'axios'
+          if (id.includes('node_modules/lodash/')) return 'lodash'
+          if (id.includes('node_modules/qs/')) return 'qs'
+
+          // 图表库
+          if (id.includes('node_modules/echarts/')) return 'echarts'
+          if (id.includes('node_modules/vue-echarts/')) return 'vue-echarts'
+
+          // 国际化
+          if (id.includes('node_modules/vue-i18n/')) return 'vue-i18n'
+
+          // 样式和UI框架
+          if (id.includes('node_modules/daisyui/')) return 'daisyui'
+          if (id.includes('node_modules/jsrepo/')) return 'jsrepo'
+
+          // 其他工具
+          if (id.includes('node_modules/marked/')) return 'marked'
+
+          // 其他第三方库统一打包到vendor
+          if (id.includes('node_modules/')) return 'vendor'
+        },
+      },
+    },
+  },
   server: {
-    proxy: {
+     proxy: {
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
@@ -24,19 +82,7 @@ const baseConfig: UserConfig = {
     },
   },
   plugins: [
-    VueRouter({
-      routesFolder: 'src/pages',
-      dts: './typed-router.d.ts',
-    }),
-    vue(),
-    vueDevTools(),
-    AutoImport({
-      resolvers: [ElementPlusResolver()],
-      imports: ['vue', 'vue-router'],
-    }),
-    Components({
-      resolvers: [ElementPlusResolver()],
-    }),
+    // 插件配置将在 defineConfig 中动态设置
   ],
   resolve: {
     alias: {
@@ -47,8 +93,6 @@ const baseConfig: UserConfig = {
       'utils': resolve(__dirname, 'src/utils'),
       'assets': resolve(__dirname, 'src/assets'),
       'types': resolve(__dirname, 'src/types'),
-      'constants': resolve(__dirname, 'src/constants'),
-      'services': resolve(__dirname, 'src/services'),
       'icon': resolve(__dirname, 'src/components/icon/'),
     },
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.vue'],
@@ -65,8 +109,30 @@ export default defineConfig(({ command, mode }) => {
 
   console.log(backendUrl);
 
+  // 根据环境动态配置插件
+  const plugins = [
+    VueRouter({
+      routesFolder: 'src/pages',
+      dts: './typed-router.d.ts',
+    }),
+    vue(),
+    AutoImport({
+      resolvers: [ElementPlusResolver()],
+      imports: ['vue', 'vue-router'],
+    }),
+    Components({
+      resolvers: [ElementPlusResolver()],
+    }),
+  ]
+
+  // 只在开发环境添加 vueDevTools
+  if (mode === 'development') {
+    plugins.push(vueDevTools() as any)
+  }
+
   const envConfig = {
     ...devConfig,
+    plugins,
     server: {
       ...devConfig.server,
       proxy: {
