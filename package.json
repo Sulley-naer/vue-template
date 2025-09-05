@@ -16,7 +16,6 @@
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "@tailwindcss/postcss": "^4.1.11",
-    "@types/matter-js": "^0.20.0",
     "@types/node": "^24.2.0",
     "axios": "^1.11.0",
     "daisyui": "^5.0.50",
@@ -25,7 +24,6 @@
     "jsrepo": "^2.4.5",
     "lodash": "^4.17.21",
     "marked": "^16.2.0",
-    "matter-js": "^0.20.0",
     "motion-v": "^1.7.0",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.4.1",

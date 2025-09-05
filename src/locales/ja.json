@@ -54,6 +54,12 @@
     "templates": "テンプレート",
     "index": "インデックス"
   },
+  "404": {
+    "page_lost": "ページが見つかりません",
+    "page_not_exist": "お探しのページは見つかりませんでした",
+    "back_home": "ホームに戻る",
+    "back_prev": "前のページに戻る"
+  },
   "form": {
     "username": "ユーザー名",
     "password": "パスワード",

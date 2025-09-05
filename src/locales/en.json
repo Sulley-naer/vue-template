@@ -53,6 +53,12 @@
     "templates": "Templates",
     "index": "index"
   },
+  "404": {
+    "page_lost": "Page Lost",
+    "page_not_exist": "The page you're looking for doesn't exist",
+    "back_home": "Back to Home",
+    "back_prev": "Back to Previous"
+  },
   "form": {
     "username": "Username",
     "password": "Password",

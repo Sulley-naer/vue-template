@@ -327,4 +327,3 @@ watch(
 <template>
     <canvas ref="canvasRef" />
 </template>
-

@@ -54,6 +54,12 @@
     "templates": "模板",
     "index": "首页"
   },
+  "404": {
+    "page_lost": "页面走丢了",
+    "page_not_exist": "The page you're looking for doesn't exist",
+    "back_home": "回到首页",
+    "back_prev": "返回上页"
+  },
   "form": {
     "username": "用户名",
     "password": "密码",
