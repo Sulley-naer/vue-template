@@ -13,10 +13,15 @@ import router from '@/router'
 import pinia from '@/stores'
 import App from './App.vue'
 
+import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/dist/index.css'
 
 import './style.css'
 import './styles/themes.css'
+import { useDark, useToggle } from '@vueuse/core'
+
+const isDark = useDark()
+const toggleDark = useToggle(isDark)
 
 // 全局主题初始化函数
 function initGlobalTheme() {
@@ -28,6 +33,8 @@ function initGlobalTheme() {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const defaultTheme = prefersDark ? 'dark' : 'light'
     document.documentElement.setAttribute('data-theme', defaultTheme)
+    //让html标签加一个 class="dark"
+    prefersDark ? useToggle(true) : useToggle(false)
     localStorage.setItem('theme', defaultTheme)
   }
 }
