@@ -73,7 +73,7 @@ onMounted(() => {
     </div>
 
     <!-- 菜单 -->
-    <div class="menu-container flex-1 overflow-y-auto">
+    <div class="menu-container flex-1 overflow-y-auto mt-5">
       <el-menu :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="isCollapse"
         :unique-opened="true" background-color="#ffffff" text-color="#64748b" active-text-color="#3b82f6"
         class="border-none">
