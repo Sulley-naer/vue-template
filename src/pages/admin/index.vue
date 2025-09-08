@@ -126,10 +126,11 @@ const iconVariants = {
 }
 
 .el-aside-wrapper {
-  background-color: #ffffff;
+  background-color: var(--el-bg-color);
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
   position: relative;
   overflow: hidden;
+
   /* Prevent flexbox from shrinking the sidebar width on content overflow */
   flex: 0 0 auto;
 }
@@ -142,7 +143,8 @@ const iconVariants = {
 }
 
 .el-header {
-  background-color: #fff;
+  background-color: var(--el-bg-color);
+  border-bottom: 1px solid var(--el-border-color-light);
   padding: 0;
   height: 60px;
   line-height: 60px;
@@ -150,6 +152,7 @@ const iconVariants = {
 
 .el-main {
   padding: 0;
+  background-color: var(--el-bg-color-page);
   height: calc(100vh - 60px);
 }
 
@@ -158,7 +161,7 @@ const iconVariants = {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 统计卡片增强样式 */
+/* 卡片增强样式 */
 .cursor-pointer {
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -169,7 +172,6 @@ const iconVariants = {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 
-/* 响应式动画优化 */
 @media (prefers-reduced-motion: reduce) {
   .main-content-transition {
     transition: none;
@@ -180,15 +182,14 @@ const iconVariants = {
   }
 }
 
-/* 容器基础样式 */
 .el-container {
   position: relative;
 }
 
-/* 增强卡片视觉效果 */
 .el-card {
   border-radius: 12px;
   border: none;
+  background-color: var(--el-bg-color-overlay);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 

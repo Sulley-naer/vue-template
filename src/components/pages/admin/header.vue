@@ -199,6 +199,8 @@ function toggleFullscreen() {
         </el-button>
       </el-tooltip>
 
+      <SwitchDark />
+
       <!-- 通知按钮 -->
       <el-tooltip content="通知" placement="bottom">
         <el-badge class="item" :offset="[-10, 10]" v-show="false">
@@ -211,7 +213,7 @@ function toggleFullscreen() {
       </el-tooltip>
 
       <!-- 用户信息下拉菜单 -->
-      <el-dropdown @command="handleCommand" trigger="click">
+      <el-dropdown @command="handleCommand" trigger="click" class="ml-4">
         <div class="flex items-center cursor-pointer hover:bg-gray-50 px-2 py-1 rounded">
           <el-avatar :size="32" :src="avatar" class="mr-2" />
           <div class="text-sm">
@@ -241,10 +243,29 @@ function toggleFullscreen() {
 
 <style scoped>
 .admin-header {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-light);
+  background-color: var(--el-bg-color);
+  color: var(--el-text-color-primary);
 }
 
-.item {
-  margin-right: 8px;
+.flex.items-center.cursor-pointer {
+  /* hover 效果改为 token */
+  transition: background-color 0.2s;
+}
+
+.flex.items-center.cursor-pointer:hover {
+  background-color: var(--el-fill-color-light);
+}
+
+.font-medium {
+  color: var(--el-text-color-primary);
+}
+
+.text-gray-500 {
+  color: var(--el-text-color-secondary);
+}
+
+.text-gray-400 {
+  color: var(--el-text-color-placeholder);
 }
 </style>

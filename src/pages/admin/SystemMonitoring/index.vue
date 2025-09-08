@@ -242,6 +242,10 @@ onUnmounted(() => {
 <style scoped>
 .system-monitor-container {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f9fafb;
+  /* 浅色背景 */
+  color: #1f2937;
+  /* 浅色文字 */
 }
 
 .animate-spin {
@@ -256,5 +260,33 @@ onUnmounted(() => {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* 深色模式适配 */
+html.dark .system-monitor-container {
+  background-color: var(--el-bg-color);
+  /* 使用 Element Plus 背景色变量 */
+  color: var(--el-text-color-primary);
+  /* 使用 Element Plus 主文字颜色 */
+}
+
+html.dark .system-monitor-container h1,
+html.dark .system-monitor-container h3 {
+  color: var(--el-text-color-primary);
+}
+
+html.dark .system-monitor-container p,
+html.dark .system-monitor-container .text-xs {
+  color: var(--el-text-color-secondary);
+}
+
+html.dark .system-monitor-container .absolute {
+  background-color: rgba(30, 30, 30, 0.8);
+  /* 覆盖加载蒙层 */
+}
+
+html.dark .system-monitor-container .bg-white {
+  background-color: var(--el-bg-color-overlay);
+  /* 底部状态栏 */
 }
 </style>

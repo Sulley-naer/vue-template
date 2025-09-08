@@ -1,7 +1,8 @@
 <template>
   <div class="user-pagination-wrapper relative">
     <!-- 加载蒙层 -->
-    <div v-if="loading" class="absolute inset-0 bg-white bg-opacity-80 flex items-center justify-center z-10 rounded-lg">
+    <div v-if="loading"
+      class="absolute inset-0 bg-white bg-opacity-80 flex items-center justify-center z-10 rounded-lg">
       <div class="flex flex-col items-center">
         <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mb-2"></div>
         <span class="text-xs text-gray-600">数据更新中...</span>
@@ -15,18 +16,9 @@
       </div>
 
       <!-- 分页组件 -->
-      <el-pagination
-        v-model:current-page="currentPageValue"
-        v-model:page-size="pageSizeValue"
-        :page-sizes="[10, 20, 50, 100]"
-        :total="total"
-        :disabled="loading"
-        layout="sizes, prev, pager, next, jumper"
-        background
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-        class="pagination"
-      />
+      <el-pagination v-model:current-page="currentPageValue" v-model:page-size="pageSizeValue"
+        :page-sizes="[10, 20, 50, 100]" :total="total" :disabled="loading" layout="sizes, prev, pager, next, jumper"
+        background @size-change="handleSizeChange" @current-change="handleCurrentChange" class="pagination" />
     </div>
   </div>
 </template>
@@ -84,17 +76,19 @@ const handleSizeChange = (size: number) => {
 .user-pagination-wrapper {
   .pagination-container {
     padding: 16px 30px;
-    border-top: 1px solid #e5e7eb;
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-top: 1px solid var(--el-border-color-light);
+    background-color: var(--el-bg-color);
     border-radius: 0 0 8px 8px;
 
     .total-info {
       display: flex;
       align-items: center;
       gap: 4px;
+      color: var(--el-text-color-secondary);
 
       .font-semibold {
         font-weight: 600;
+        color: var(--el-color-primary);
       }
     }
 

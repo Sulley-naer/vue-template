@@ -155,41 +155,22 @@ onMounted(() => {
       <!-- 搜索和操作区域 -->
       <Motion :initial="{ opacity: 0, y: -20 }" :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.5, delay: 0.1 }">
-        <UserSearchForm 
-          :query="params.query"
-          :loading="loading"
-          @search="handleSearch"
-          @reset="handleReset"
-          @add="handleAdd"
-        />
+        <UserSearchForm :query="params.query" :loading="loading" @search="handleSearch" @reset="handleReset"
+          @add="handleAdd" />
       </Motion>
 
       <!-- 表格区域 -->
       <Motion :initial="{ opacity: 0, y: 20 }" :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.6, delay: 0.2 }">
-        <UserTable 
-          :user-list="list"
-          :loading="loading"
-          :current-page="params.page"
-          :page-size="params.page_size"
-          :current-user-id="userId"
-          @row-click="handleRowClick"
-          @edit="handleEdit"
-          @delete="handleDelete"
-        />
+        <UserTable :user-list="list" :loading="loading" :current-page="params.page" :page-size="params.page_size"
+          :current-user-id="userId" @row-click="handleRowClick" @edit="handleEdit" @delete="handleDelete" />
       </Motion>
 
       <!-- 分页区域 -->
       <Motion :initial="{ opacity: 0, y: 20 }" :animate="{ opacity: 1, y: 0 }"
         :transition="{ duration: 0.5, delay: 0.3 }">
-        <UserPagination 
-          :current-page="params.page"
-          :page-size="params.page_size"
-          :total="total"
-          :loading="loading"
-          @page-change="handlePageChange"
-          @size-change="handleSizeChange"
-        />
+        <UserPagination :current-page="params.page" :page-size="params.page_size" :total="total" :loading="loading"
+          @page-change="handlePageChange" @size-change="handleSizeChange" />
       </Motion>
     </el-card>
 
