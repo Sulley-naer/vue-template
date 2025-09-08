@@ -4,7 +4,7 @@
     <section class="pt-20 pb-12 flex items-center justify-center">
       <div class="max-w-4xl w-full px-4 text-center space-y-6">
         <RevealMotion :delay="0">
-          <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+          <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight  from-primary to-secondary">
             YOLO目标检测
           </h1>
         </RevealMotion>
