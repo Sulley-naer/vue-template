@@ -106,10 +106,12 @@ const iconVariants = {
         <el-main class="bg-gray-50 flex flex-col">
           <div class="flex-1 p-6 min-h-0 ">
             <!-- 子路由内容 -->
-            <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-              :transition="{ ...cardVariants.transition, delay: 0.2 } as any">
-              <router-view />
-            </Motion>
+            <Suspense>
+              <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
+                :transition="{ ...cardVariants.transition, delay: 0.2 } as any">
+                <router-view />
+              </Motion>
+            </Suspense>
           </div>
         </el-main>
       </el-container>

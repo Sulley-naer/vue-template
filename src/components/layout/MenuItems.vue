@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import type { MenuItem } from '@/types/components/header'
 import { inject, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 interface Props {
   menuItems: MenuItem[]
 }
 
 defineProps<Props>()
+const router = useRouter()
+
+// 导航方法
+const handleNavigation = (href: string) => {
+  router.push(href)
+}
 // 注入菜单状态管理函数
 const isMenuExpanded = inject<(id: string) => boolean>('isMenuExpanded')!
 const toggleSubmenu = inject<(id: string) => void>('toggleSubmenu')!
@@ -51,12 +58,11 @@ const handleChildClick = (parentId: string) => {
 <template>
   <template v-for="item in menuItems" :key="item.id">
     <!-- 无子菜单的项目 -->
-    <li v-if="!item.children" v-show="!item.hide">
-      <RouterLink :to="item.href as string" class="flex items-center">
-        <i v-if="typeof item.icon === 'string'" v-text="item.icon" class="mr-2" />
-        <component v-else-if="item.icon !== null" :is="item.icon" class="mr-2" />
-        {{ item.label }}
-      </RouterLink>
+    <li v-if="!item.children" v-show="!item.hide" @click="handleNavigation(item.href as string)"
+      class="flex items-center cursor-pointer px-3 py-1.5">
+      <i v-if="typeof item.icon === 'string'" v-text="item.icon" class="mr-2" />
+      <component v-else-if="item.icon !== null" :is="item.icon" class="mr-2" />
+      {{ item.label }}
     </li>
     <!-- 有子菜单的项目 -->
     <li v-else v-show="!item.hide" @mouseenter="handleMouseEnter(item.id)" @mouseleave="handleMouseLeave(item.id)">
@@ -70,22 +76,24 @@ const handleChildClick = (parentId: string) => {
           <ul v-show="isMenuExpanded(item.id)" style="width: max-content; z-index: 999;">
             <template v-for="child in item.children" :key="child.id">
               <!-- 二级菜单无子项 -->
-              <li v-if="!child.children" v-show="!child.hide">
-                <RouterLink :to="child.href as string" @click="handleChildClick(item.id)">{{ child.label }}</RouterLink>
+              <li v-if="!child.children" v-show="!child.hide"
+                @click="handleNavigation(child.href as string); handleChildClick(item.id)"
+                class="cursor-pointer px-3 py-1.5">
+                {{ child.label }}
               </li>
               <!-- 二级菜单有子项 -->
               <li v-else v-show="!child.hide" @mouseenter="handleMouseEnter(child.id)"
-                @mouseleave="handleMouseLeave(child.id)">
+                @mouseleave="handleMouseLeave(child.id)" class="px-3 py-1.5">
                 <details :open="isMenuExpanded(child.id)">
                   <summary @click.prevent="toggleSubmenu(child.id)">
                     {{ child.label }}
                   </summary>
                   <Transition name="submenu">
                     <ul v-show="isMenuExpanded(child.id)">
-                      <li v-for="grandchild in child.children" :key="grandchild.id" v-show="!grandchild.hide">
-                        <RouterLink :to="grandchild.href as string" @click="handleChildClick(child.id)">
-                          {{ grandchild.label }}
-                        </RouterLink>
+                      <li v-for="grandchild in child.children" :key="grandchild.id" v-show="!grandchild.hide"
+                        @click="handleNavigation(grandchild.href as string); handleChildClick(child.id)"
+                        class="cursor-pointer px-3 py-1.5">
+                        {{ grandchild.label }}
                       </li>
                     </ul>
                   </Transition>

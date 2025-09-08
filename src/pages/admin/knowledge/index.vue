@@ -1,3 +1,30 @@
+<template>
+  <div class="knowledge-admin-container h-full overflow-y-auto">
+    <!-- 顶部统计与操作 -->
+    <StatsCard :stats="stats" :loading="loading.list || loading.stats" @create="openCreateDialog"
+      @refresh="refreshAll" />
+
+    <!-- 筛选搜索区域 -->
+    <SearchFilter v-model:filters="filters" :categories="categories" @search="getList" @reset="resetFilters" />
+
+    <!-- 列表 -->
+    <ArticleList :articles="articles" :loading="loading.list" :total="total" :pagination="pagination"
+      :multiple-selection="multipleSelection" @selection-change="handleSelectionChange"
+      @size-change="(size) => { pagination.page_size = size; pagination.page = 1; getList() }"
+      @current-change="(page) => { pagination.page = page; getList() }" @edit="openEditDialog" @publish="handlePublish"
+      @unpublish="handleUnpublish" @delete="confirmDelete" @batch-delete="confirmBatchDelete"
+      @create="openCreateDialog" />
+
+    <!-- 创建文章对话框 -->
+    <CreateArticleDialog v-model="dialogs.create" :categories="categories" :loading="loading.create"
+      @submit="submitCreate" />
+
+    <!-- 编辑文章对话框 -->
+    <EditArticleDialog v-model="dialogs.edit" :editing-id="editingId" :detail-loading="loading.detail"
+      :update-loading="loading.update" @submit="submitEdit" @load-detail="loadEditDetail" />
+  </div>
+</template>
+
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -211,3 +238,73 @@ onMounted(async () => {
 })
 </script>
 
+
+<style scoped>
+.knowledge-admin-container {
+  padding: 16px;
+}
+
+.stats-header,
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stats-title,
+.list-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.stats-row {
+  margin-top: 4px;
+}
+
+.stat-card {
+  text-align: center;
+}
+
+.search-card {
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.search-form.el-form--inline {
+  display: flex;
+  align-items: center;
+}
+
+.search-form.el-form--inline .el-form-item {
+  margin-bottom: 0;
+}
+
+.list-card {
+  margin-top: 12px;
+}
+
+.title-cell {
+  display: flex;
+  align-items: center;
+}
+
+.title-text {
+  font-weight: 600;
+}
+
+.time-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-icon {
+  margin-right: 6px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+</style>

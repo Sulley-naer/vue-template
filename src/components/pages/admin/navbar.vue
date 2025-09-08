@@ -35,10 +35,13 @@ const defaultOpeneds = computed(() => {
 
 // 处理菜单点击
 function handleMenuClick(path: string) {
-  if (path && path !== route.path) {
-    router.push(path)
+  if (!path) return
+  const fullPath = router.resolve(path).fullPath
+  if (fullPath !== route.path) {
+    router.push(fullPath)
   }
 }
+
 
 // 监听路由变化更新
 watch(() => route.path, () => {
