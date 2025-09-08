@@ -62,7 +62,9 @@ onMounted(() => {
     <div class="logo-container flex items-center justify-center h-16 border-b border-gray-100">
       <div v-if="!isCollapse" class="flex items-center space-x-2">
         <component :is="serverConfig.VITE_APP_LOGO" class="w-10 h-8" size="20px" />
-        <span class="text-gray-800 text-lg font-semibold">{{ serverConfig.VITE_APP_TITLE }}</span>
+        <span class="text-lg font-semibold" style="color: var(--el-text-color-primary);">
+          {{ serverConfig.VITE_APP_TITLE }}
+        </span>
       </div>
 
       <div v-else class="flex items-center">

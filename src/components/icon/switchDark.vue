@@ -1,6 +1,6 @@
 <template>
   <el-tooltip :content="isDark ? '切换到亮色模式' : '切换到深色模式'" placement="bottom">
-    <el-button type="text" circle class="switch-dark-btn" @click="toggleDark()">
+    <el-button type="text" circle class="switch-dark-btn" @click="handleToggleDark">
       <el-icon size="22" class="theme-icon">
         <transition name="fade-rotate" mode="out-in">
           <component :is="isDark ? 'Moon' : 'Sunny'" :key="isDark" />
@@ -8,11 +8,16 @@
       </el-icon>
     </el-button>
   </el-tooltip>
+
+  <!-- 主题切换动画组件 -->
+  <!-- <ThemeTransition /> -->
 </template>
 
 <script setup lang="ts">
+import { nextTick } from 'vue'
 import { Sunny, Moon } from '@element-plus/icons-vue'
 import { useDark, useToggle } from '@vueuse/core'
+import ThemeTransition from '@/components/common/ThemeTransition.vue'
 
 // 是否深色模式
 const isDark = useDark({
@@ -25,6 +30,18 @@ const isDark = useDark({
 
 // 切换函数
 const toggleDark = useToggle(isDark)
+
+// 处理主题切换，添加页面动画效果
+const handleToggleDark = async () => {
+  // 添加页面切换动画类
+
+  // 切换主题
+  toggleDark()
+
+  // 等待下一个tick确保DOM更新
+  await nextTick()
+
+}
 </script>
 
 <style scoped>

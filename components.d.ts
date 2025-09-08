@@ -122,6 +122,7 @@ declare module 'vue' {
     SwitchDark: typeof import('./src/components/icon/switchDark.vue')['default']
     SystemStatus: typeof import('./src/components/pages/admin/SystemMonitoring/SystemStatus.vue')['default']
     ThemeSwitch: typeof import('./src/components/layout/btns/ThemeSwitch.vue')['default']
+    ThemeTransition: typeof import('./src/components/common/ThemeTransition.vue')['default']
     UserPagination: typeof import('./src/components/pages/admin/userManage/UserPagination.vue')['default']
     UserSearchForm: typeof import('./src/components/pages/admin/userManage/UserSearchForm.vue')['default']
     UserTable: typeof import('./src/components/pages/admin/userManage/UserTable.vue')['default']
