@@ -1,65 +1,16 @@
-<template>
-  <div class="knowledge-admin-container h-full overflow-y-auto">
-    <!-- 顶部统计与操作 -->
-    <StatsCard 
-      :stats="stats" 
-      :loading="loading.list || loading.stats" 
-      @create="openCreateDialog" 
-      @refresh="refreshAll" 
-    />
-
-    <!-- 筛选搜索区域 -->
-    <SearchFilter 
-      v-model:filters="filters" 
-      :categories="categories" 
-      @search="getList" 
-      @reset="resetFilters" 
-    />
-
-    <!-- 列表 -->
-    <ArticleList 
-      :articles="articles" 
-      :loading="loading.list" 
-      :total="total" 
-      :pagination="pagination" 
-      :multiple-selection="multipleSelection" 
-      @selection-change="handleSelectionChange" 
-      @size-change="(size) => { pagination.page_size = size; pagination.page = 1; getList() }" 
-      @current-change="(page) => { pagination.page = page; getList() }" 
-      @edit="openEditDialog" 
-      @publish="handlePublish" 
-      @unpublish="handleUnpublish" 
-      @delete="confirmDelete" 
-      @batch-delete="confirmBatchDelete" 
-      @create="openCreateDialog" 
-    />
-
-    <!-- 创建文章对话框 -->
-    <CreateArticleDialog 
-      v-model="dialogs.create" 
-      :categories="categories" 
-      :loading="loading.create" 
-      @submit="submitCreate" 
-    />
-
-    <!-- 编辑文章对话框 -->
-    <EditArticleDialog 
-      v-model="dialogs.edit" 
-      :editing-id="editingId" 
-      :detail-loading="loading.detail" 
-      :update-loading="loading.update" 
-      @submit="submitEdit" 
-      @load-detail="loadEditDetail" 
-    />
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getKnowledgeCategories } from '@/api/user/knowledge'
-import { adminGetArticles, adminGetArticleDetail, adminUpdateArticle, adminDeleteArticle, adminBatchDeleteArticles, adminPublishArticle, adminUnpublishArticle, adminCreateArticle, adminGetArticleStatistics } from '@/api/admin/knowledge'
-import type { KnowledgeCategory, KnowledgeArticle, AdminKnowledgeArticlesQuery, AdminArticleStatisticsResponse, AdminCreateArticlePayload, AdminUpdateArticlePayload } from '@/types/factory'
+import {
+  adminGetArticles, adminGetArticleDetail, adminUpdateArticle,
+  adminDeleteArticle, adminBatchDeleteArticles, adminPublishArticle,
+  adminUnpublishArticle, adminCreateArticle, adminGetArticleStatistics
+} from '@/api/admin/knowledge'
+import type {
+  KnowledgeCategory, KnowledgeArticle, AdminKnowledgeArticlesQuery,
+  AdminArticleStatisticsResponse, AdminCreateArticlePayload, AdminUpdateArticlePayload
+} from '@/types/factory'
 
 // 导入组件
 import StatsCard from '@/components/pages/admin/knowledge/StatsCard.vue'
@@ -76,8 +27,8 @@ const articles = ref<KnowledgeArticle[]>([])
 const total = ref(0)
 const pagination = reactive({ page: 1, page_size: 10 })
 
-// 过滤项
-const filters = reactive<AdminKnowledgeArticlesQuery>({
+// ✅ 过滤项（改成 ref）
+const filters = ref<AdminKnowledgeArticlesQuery>({
   query: '',
   category_id: undefined,
   status: undefined,
@@ -107,23 +58,19 @@ const editingId = ref<number | null>(null)
 const handleSelectionChange = (rows: KnowledgeArticle[]) => { multipleSelection.value = rows }
 
 const resetFilters = () => {
-  filters.query = ''
-  filters.category_id = undefined
-  filters.status = undefined
+  filters.value = { query: '', category_id: undefined, status: undefined }
   pagination.page = 1
   pagination.page_size = 10
   getList()
 }
 
-
-
 const getList = async () => {
   loading.list = true
   try {
     const params: AdminKnowledgeArticlesQuery = {
-      query: filters.query || undefined,
-      category_id: filters.category_id || undefined,
-      status: filters.status,
+      query: filters.value.query || undefined,
+      category_id: filters.value.category_id || undefined,
+      status: filters.value.status,
       page: pagination.page,
       page_size: pagination.page_size,
     }
@@ -239,7 +186,7 @@ const confirmDelete = (row: KnowledgeArticle) => {
       const res = await adminDeleteArticle(row.id)
       if (res.code === 200) { ElMessage.success('删除成功'); getList() } else { ElMessage.error(res.msg || '删除失败') }
     })
-    .catch(() => {})
+    .catch(() => { })
 }
 
 // 批量删除
@@ -251,7 +198,7 @@ const confirmBatchDelete = () => {
       const res = await adminBatchDeleteArticles({ article_ids: ids })
       if (res.code === 200) { ElMessage.success('批量删除成功'); getList() } else { ElMessage.error(res.msg || '批量删除失败') }
     })
-    .catch(() => {})
+    .catch(() => { })
 }
 
 onMounted(async () => {
@@ -264,31 +211,3 @@ onMounted(async () => {
 })
 </script>
 
-<style scoped>
-.knowledge-admin-container {
-  padding: 16px;
-}
-.stats-header, .list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.stats-title, .list-title {
-  font-size: 16px;
-  font-weight: 600;
-}
-.stats-row { margin-top: 4px; }
-.stat-card { text-align: center; }
-
-.search-card { margin-top: 12px; margin-bottom: 12px; }
-.search-form.el-form--inline { display: flex; align-items: center; }
-.search-form.el-form--inline .el-form-item { margin-bottom: 0; }
-.list-card { margin-top: 12px; }
-
-.title-cell { display: flex; align-items: center; }
-.title-text { font-weight: 600; }
-.time-cell { display: flex; align-items: center; justify-content: center; }
-.time-icon { margin-right: 6px; }
-
-.pagination-container { display: flex; justify-content: flex-end; margin-top: 12px; }
-</style>
