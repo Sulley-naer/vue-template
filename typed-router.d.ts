@@ -20,6 +20,7 @@ declare module 'vue-router/auto-routes' {
   export interface RouteNamedMap {
     '/': RouteRecordInfo<'/', '/', Record<never, never>, Record<never, never>>,
     '/404/': RouteRecordInfo<'/404/', '/404', Record<never, never>, Record<never, never>>,
+    '/about/': RouteRecordInfo<'/about/', '/about', Record<never, never>, Record<never, never>>,
     '/admin/': RouteRecordInfo<'/admin/', '/admin', Record<never, never>, Record<never, never>>,
     '/admin/ai/': RouteRecordInfo<'/admin/ai/', '/admin/ai', Record<never, never>, Record<never, never>>,
     '/admin/Content/': RouteRecordInfo<'/admin/Content/', '/admin/Content', Record<never, never>, Record<never, never>>,
@@ -46,6 +47,7 @@ declare module 'vue-router/auto-routes' {
     '/user/knowledge/': RouteRecordInfo<'/user/knowledge/', '/user/knowledge', Record<never, never>, Record<never, never>>,
     '/user/notifications/': RouteRecordInfo<'/user/notifications/', '/user/notifications', Record<never, never>, Record<never, never>>,
     '/user/system_film/': RouteRecordInfo<'/user/system_film/', '/user/system_film', Record<never, never>, Record<never, never>>,
+    '/user/Testing/': RouteRecordInfo<'/user/Testing/', '/user/Testing', Record<never, never>, Record<never, never>>,
     '/userInfo/': RouteRecordInfo<'/userInfo/', '/userInfo', Record<never, never>, Record<never, never>>,
   }
 
@@ -66,6 +68,10 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/404/index.vue': {
       routes: '/404/'
+      views: never
+    }
+    'src/pages/about/index.vue': {
+      routes: '/about/'
       views: never
     }
     'src/pages/admin/index.vue': {
@@ -170,6 +176,10 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/user/system_film/index.vue': {
       routes: '/user/system_film/'
+      views: never
+    }
+    'src/pages/user/Testing/index.vue': {
+      routes: '/user/Testing/'
       views: never
     }
     'src/pages/userInfo/index.vue': {
