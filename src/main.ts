@@ -34,7 +34,7 @@ function initGlobalTheme() {
     const defaultTheme = prefersDark ? 'dark' : 'light'
     document.documentElement.setAttribute('data-theme', defaultTheme)
     //让html标签加一个 class="dark"
-    prefersDark ? useToggle(true) : useToggle(false)
+    prefersDark ? toggleDark(true) : toggleDark(false)
     localStorage.setItem('theme', defaultTheme)
   }
 }
