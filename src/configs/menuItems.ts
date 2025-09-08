@@ -98,65 +98,16 @@ export const adminMenuItems: AdminHeader[] = [
     path: "/admin/knowledge",
   },
   {
-    id: "6",
-    title: "订单管理",
-    icon: "ShoppingCart",
-    path: "/admin/orders",
-    hide: true,
-    children: [
-      {
-        id: "6-1",
-        title: "订单列表",
-        icon: "List",
-        path: "/admin/orders/list",
-      },
-      {
-        id: "6-2",
-        title: "退款管理",
-        icon: "RefreshLeft",
-        path: "/admin/orders/refunds",
-      },
-    ],
-  },
-  {
-    id: '8',
-    title: 'AI 助手',
-    icon: 'ChatDotRound',
-    path: '/admin/ai',
-    hide: true
-  },
-  {
-    id: "10",
-    title: "系统设置",
-    icon: "Setting",
-    path: "/admin/settings",
-    hide: true,
-    children: [
-      {
-        id: "10-1",
-        title: "基础设置",
-        icon: "Tools",
-        path: "/admin/settings/basic",
-      },
-      {
-        id: "10-2",
-        title: "权限管理",
-        icon: "Key",
-        path: "/admin/settings/permissions",
-      },
-      {
-        id: "10-3",
-        title: "系统日志",
-        icon: "DocumentCopy",
-        path: "/admin/settings/logs",
-      },
-    ],
-  },
-  {
     id: "11",
     title: "操作日志",
     icon: "CollectionTag",
     path: "/admin/log",
+  },
+  {
+    id: "11",
+    title: "检测分类",
+    icon: "Menu",
+    path: "/admin/DetectionClassification",
   },
   {
     id: "12",

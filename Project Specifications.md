@@ -148,72 +148,70 @@ import.meta.env.VITE_API_BASE_URL
 ## 🔧 类型定义规范（重要）
 
 > [!TIP]
-> 自己创建的类型必须在 factory 导出出去，Provider 是给 factory 导入用的 pvd 导出文件夹内文件的定义类型
->
-> factory 是负责对外提供类型的，规范使用类型必须从 factory 导入，不能直接声明文件直接导入类型
->
-> 这样设计接口名称不能重复！这也是规范的一环，类型名称必须做到见名知意，重复会出现异常。
+> 根据使用端不同在,types>apis>admin|user|common 定义不同的接口类型
+> 定义的必须在 admin | user | common >index 导出,由 provider 统一导入导出
 
-### 组件类型定义
+### 类型定义
 
-> [!IMPORTANT]
-> 因为factory工厂模式设置，导出接口命名规范，所用组件名+ 类型名，比如：LoginRequest，必须避免命名重复问题
-
-<details>
+<details></details>
 <summary>查看示例</summary>
 
 ```typescript
-// types/apis/auth.ts
+//统一的返回类型 msg|code|data 嵌套,没有就不用使用泛型导出
+import { type Response } from "../../factory";
 
-// 请求参数类型
-export interface LoginRequest {
-  username: string
-  password: string
-  captcha: string
+// ---  分类列表接口 Get ---- \\
+export interface categories {
+  "id": number,
+  "name": string,
+  "category_type": category_type,
+  "description": string,
+  "handling_method": string,
+  "icon": string,
+  "color": string,
+  "created_at": string | Date,
+  "updated_at": string | Date
 }
 
-// 响应数据类型
-export interface LoginResponse {
-  success: boolean
-  message: string
+export enum category_type {
+  object = "object",
+  text = "text"
+}
+
+export interface GetCategoriesResponse extends Response<categories[]> {
   code: number
-  data?: {
-    token: string
-    refreshToken?: string
-    userInfo: UserInfo
-    expiresIn?: number
-  }
+  msg: string
+  data: categories[]
+
 }
 
-// 用户信息类型
-export interface UserInfo {
-  id: string | number
-  username: string
-  email: string
-  avatar?: string
-  roles: string[]
-  permissions: string[]
-}
-```
+// ---  新增分类接口 Post ---- \\
 
-### 表单验证类型
-
-```typescript
-// 表单验证规则类型
-export interface FormValidationRule {
-  required?: boolean
-  message?: string
-  trigger?: string | string[]
-  min?: number
-  max?: number
-  len?: number
-  pattern?: RegExp
-  validator?: (value: any) => boolean | string
+export interface PostCategoriesParams {
+  "name": string,
+  "category_type": category_type,
+  "description": string,
+  "handling_method": string,
+  "icon": string,
+  "color": string
 }
 
-// 表单规则集合类型
-export interface FormRules {
-  [key: string]: FormValidationRule[]
+export interface PostCategoriesResponse extends Response<categories> {
+  code: number
+  msg: string
+  data: categories
+}
+
+
+// --- 获取检测详情接口 Get ---- \\
+export interface GetCategoryDetailParams {
+  id: number | string
+}
+
+export interface GetCategoryDetailResponse extends Response<categories> {
+  code: number
+  msg: string
+  data: categories
 }
 ```
 
@@ -229,22 +227,26 @@ export interface FormRules {
 
 ### 接口定义
 
+> [!TIP]
+> 在types>apis>admin|user|common 定义不同的接口类型后使用
+> 导入对应的 参数体 和 返回体类型 只需要定义接口地址就完了
+
 <details>
 <summary>查看示例</summary>
 
 ```typescript
 // api/auth.ts
-import type { LoginRequest, LoginResponse } from '@/types/apis/auth'
-import { http } from '@/http'
+import type { LoginRequest, LoginResponse } from '@/types/factory'
+import serviceAxios  from '@/http'
 
 // 登录接口
 export const login = (data: LoginRequest): Promise<LoginResponse> => {
-  return http.post('/auth/login', data)
+  return serviceAxios.post('/auth/login', data)
 }
 
 // 获取用户信息
 export const getUserInfo = (): Promise<UserInfoResponse> => {
-  return http.get('/auth/user-info')
+  return serviceAxios.get('/auth/user-info')
 }
 ```
 

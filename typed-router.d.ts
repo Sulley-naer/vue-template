@@ -24,6 +24,7 @@ declare module 'vue-router/auto-routes' {
     '/admin/ai/': RouteRecordInfo<'/admin/ai/', '/admin/ai', Record<never, never>, Record<never, never>>,
     '/admin/Content/': RouteRecordInfo<'/admin/Content/', '/admin/Content', Record<never, never>, Record<never, never>>,
     '/admin/dashboard/': RouteRecordInfo<'/admin/dashboard/', '/admin/dashboard', Record<never, never>, Record<never, never>>,
+    '/admin/DetectionClassification/': RouteRecordInfo<'/admin/DetectionClassification/', '/admin/DetectionClassification', Record<never, never>, Record<never, never>>,
     '/admin/files/': RouteRecordInfo<'/admin/files/', '/admin/files', Record<never, never>, Record<never, never>>,
     '/admin/knowledge/': RouteRecordInfo<'/admin/knowledge/', '/admin/knowledge', Record<never, never>, Record<never, never>>,
     '/admin/log/': RouteRecordInfo<'/admin/log/', '/admin/log', Record<never, never>, Record<never, never>>,
@@ -81,6 +82,10 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/admin/dashboard/index.vue': {
       routes: '/admin/dashboard/'
+      views: never
+    }
+    'src/pages/admin/DetectionClassification/index.vue': {
+      routes: '/admin/DetectionClassification/'
       views: never
     }
     'src/pages/admin/files/index.vue': {

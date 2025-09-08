@@ -12,7 +12,6 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
 
-    "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "baseUrl": ".",
@@ -29,5 +28,5 @@
       "icon/*": ["src/components/icon/*"],
     },
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
 }
