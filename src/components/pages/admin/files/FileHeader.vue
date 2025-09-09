@@ -6,14 +6,8 @@
         <el-tag type="info" size="small">{{ fileStats.total }} 个文件</el-tag>
       </div>
       <div class="flex items-center space-x-3">
-        <el-select 
-          v-model="filters.fileType" 
-          placeholder="文件类型" 
-          clearable 
-          size="default" 
-          style="width: 120px"
-          @change="handleFilterChange"
-        >
+        <el-select v-model="filters.fileType" placeholder="文件类型" clearable size="default" style="width: 120px"
+          @change="handleFilterChange">
           <el-option label="图片" value="image" />
           <el-option label="文档" value="document" />
           <el-option label="视频" value="media" />

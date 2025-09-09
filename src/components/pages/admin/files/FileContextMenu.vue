@@ -1,36 +1,28 @@
 <template>
   <!-- 右键菜单 -->
-  <div 
-    v-show="visible" 
-    class="fixed z-50 bg-white rounded-lg shadow-xl border border-gray-200 py-2 min-w-40"
-    :style="{ left: x + 'px', top: y + 'px' }" 
-    @click.stop 
-    @contextmenu.prevent
-  >
+  <div v-show="visible" class="fixed z-50 bg-white rounded-lg shadow-xl border border-gray-200 py-2 min-w-40"
+    :style="{ left: x + 'px', top: y + 'px' }" @click.stop @contextmenu.prevent>
     <!-- 文件右键菜单 -->
     <div v-if="type === 'file'">
-      <div 
-        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-        @click="handleViewDetail"
-      >
+      <div
+        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+        @click="handleViewDetail">
         <el-icon>
           <View />
         </el-icon>
         <span>查看详情</span>
       </div>
-      <div 
-        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-        @click="handleDelete"
-      >
+      <div
+        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+        @click="handleDelete">
         <el-icon>
           <Delete />
         </el-icon>
         <span>删除</span>
       </div>
-      <div 
-        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-        @click="handleCopyAddress"
-      >
+      <div
+        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+        @click="handleCopyAddress">
         <el-icon>
           <CopyDocument />
         </el-icon>
@@ -40,20 +32,17 @@
 
     <!-- 空白区域右键菜单 -->
     <div v-if="type === 'area'">
-      <div 
-        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-        @click="handleRefresh"
-      >
+      <div
+        class="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+        @click="handleRefresh">
         <el-icon>
           <Refresh />
         </el-icon>
         <span>刷新</span>
       </div>
-      <div 
-        class="relative flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-        @mouseenter="showSortSubmenu = true" 
-        @mouseleave="showSortSubmenu = false"
-      >
+      <div
+        class="relative flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+        @mouseenter="showSortSubmenu = true" @mouseleave="showSortSubmenu = false">
         <div class="flex items-center gap-3">
           <el-icon>
             <Sort />
@@ -65,41 +54,35 @@
         </el-icon>
 
         <!-- 排序子菜单 -->
-        <div 
-          v-show="showSortSubmenu" 
-          class="absolute left-full top-0 ml-1 bg-white rounded-lg shadow-xl border border-gray-200 py-2 min-w-32"
-        >
-          <div 
-            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-            @click="handleSort('name')"
-          >
+        <div v-show="showSortSubmenu"
+          class="absolute left-full top-0 ml-1 bg-white rounded-lg shadow-xl border border-gray-200 py-2 min-w-32">
+          <div
+            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+            @click="handleSort('name')">
             <span>按名称</span>
             <el-icon v-if="sortBy === 'name'" class="text-blue-500">
               <Check />
             </el-icon>
           </div>
-          <div 
-            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-            @click="handleSort('size')"
-          >
+          <div
+            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+            @click="handleSort('size')">
             <span>按大小</span>
             <el-icon v-if="sortBy === 'size'" class="text-blue-500">
               <Check />
             </el-icon>
           </div>
-          <div 
-            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-            @click="handleSort('time')"
-          >
+          <div
+            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+            @click="handleSort('time')">
             <span>按时间</span>
             <el-icon v-if="sortBy === 'time'" class="text-blue-500">
               <Check />
             </el-icon>
           </div>
-          <div 
-            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors" 
-            @click="handleSort('type')"
-          >
+          <div
+            class="flex items-center justify-between px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer transition-colors"
+            @click="handleSort('type')">
             <span>按类型</span>
             <el-icon v-if="sortBy === 'type'" class="text-blue-500">
               <Check />

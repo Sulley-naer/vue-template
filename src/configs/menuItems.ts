@@ -119,10 +119,16 @@ export const adminMenuItems: AdminHeader[] = [
     path: "/admin/knowledge",
   },
   {
-    id: "11",
+    id: "10",
     title: "操作日志",
     icon: "CollectionTag",
     path: "/admin/log",
+  },
+  {
+    id: "12",
+    title: "文件管理",
+    icon: "files",
+    path: "/admin/files",
   },
   {
     id: "11",

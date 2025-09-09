@@ -1,20 +1,10 @@
 <template>
   <div class="bg-white p-5 rounded-xl shadow-lg" @contextmenu.prevent="handleAreaContextMenu">
     <div class="w-full" v-loading="loading">
-      <transition-group 
-        name="file-item" 
-        tag="div" 
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-1"
-      >
-        <FileItem
-          v-for="file in fileList"
-          :key="file.id"
-          :file="file"
-          @click="handleFileClick"
-          @contextmenu="handleFileContextMenu"
-          @view-detail="handleViewDetail"
-          @delete="handleDelete"
-        />
+      <transition-group name="file-item" tag="div"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-1">
+        <FileItem v-for="file in fileList" :key="file.id" :file="file" @click="handleFileClick"
+          @contextmenu="handleFileContextMenu" @view-detail="handleViewDetail" @delete="handleDelete" />
       </transition-group>
     </div>
 
@@ -23,15 +13,9 @@
 
     <!-- 分页 -->
     <div class="flex justify-center mt-6" v-if="fileStats.total > 0">
-      <el-pagination 
-        v-model:current-page="pagination.page" 
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]" 
-        :total="fileStats.total" 
-        layout="total, sizes, prev, pager, next, jumper"
-        @size-change="handleSizeChange" 
-        @current-change="handleCurrentChange" 
-      />
+      <el-pagination v-model:current-page="pagination.page" v-model:page-size="pagination.pageSize"
+        :page-sizes="[10, 20, 50, 100]" :total="fileStats.total" layout="total, sizes, prev, pager, next, jumper"
+        @size-change="handleSizeChange" @current-change="handleCurrentChange" />
     </div>
   </div>
 </template>
