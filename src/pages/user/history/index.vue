@@ -43,7 +43,8 @@
         <!-- 记录列表 -->
         <div v-else class="space-y-4">
           <RevealMotion v-for="(record, i) in records" :key="record.id" :delay="(i % 7) * 0.08">
-            <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl">
+            <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl cursor-pointer"
+              @click="showDetail(record)">
               <div class="card-body p-6">
                 <div class="flex justify-between items-start">
                   <div class="flex-1 min-w-0">
@@ -120,11 +121,131 @@
         </div>
       </div>
     </section>
+
+    <!-- 详情弹窗 -->
+    <!-- 详情弹窗 -->
+    <Motion v-if="showModal" is="div" :initial="{ opacity: 0 }" :animate="{ opacity: 1 }" :exit="{ opacity: 0 }" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-20 p-4" @click.self="closeModal" style="background-color: rgba(0, 0, 0, 0.2);">
+      <Motion 
+        :initial="{ scale: 0.9, y: 20, opacity: 0 }"
+        :animate="{ scale: 1, y: 0, opacity: 1 }"
+        :exit="{ scale: 0.9, y: 20, opacity: 0 }"
+        :transition="{ duration: 0.3 }"
+        @motion-complete="onModalComplete"
+        class="bg-base-100 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold">检测详情</h2>
+            <button @click="closeModal" class="btn btn-sm btn-circle btn-ghost">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div v-if="selectedRecord" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 class="text-lg font-semibold mb-2">原始图片</h3>
+                <div class="relative bg-base-200 rounded-lg overflow-hidden">
+                  <img v-if="getImageUrl(selectedRecord.original_file)" :src="getImageUrl(selectedRecord.original_file)"
+                    :alt="selectedRecord.category_name ? selectedRecord.category_name + ' 原始图片' : '原始图片'"
+                    class="w-full h-auto object-contain absolute inset-0 opacity-0 pointer-events-none"
+                    ref="originalImage" @load="onOriginalImageLoad">
+                  <canvas ref="originalCanvas" class="w-full"></canvas>
+                  <div v-if="!getImageUrl(selectedRecord.original_file)"
+                    class="w-full h-64 flex items-center justify-center text-base-content/50">
+                    暂无原始图片
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold mb-2">检测结果</h3>
+                <div class="relative bg-base-200 rounded-lg overflow-hidden">
+                  <img v-if="getImageUrl(selectedRecord.result_image)" :src="getImageUrl(selectedRecord.result_image)"
+                    :alt="selectedRecord.category_name ? selectedRecord.category_name + ' 检测结果' : '检测结果'"
+                    class="w-full h-auto object-contain">
+                  <div v-else class="w-full h-64 flex items-center justify-center text-base-content/50">
+                    暂无检测结果图片
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <h3 class="text-lg font-semibold mb-3">检测信息</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <div class="flex justify-between">
+                    <span class="opacity-70">检测类型:</span>
+                    <span>{{ selectedRecord.detection_type === 'image' ? '图片' : selectedRecord.detection_type ===
+                      'video' ? '视频' : '未知' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">检测时间:</span>
+                    <span>{{ new Date(selectedRecord.created_at).toLocaleString() }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">置信度:</span>
+                    <span>{{ (selectedRecord.confidence * 100).toFixed(2) }}%</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">处理耗时:</span>
+                    <span>{{ selectedRecord.processing_time.toFixed(2) }}ms</span>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <div class="flex justify-between">
+                    <span class="opacity-70">检测类别:</span>
+                    <span>{{ selectedRecord.category_name || '未识别' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">检测物品:</span>
+                    <span>{{ selectedRecord.item_name || '未知物品' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">模型设备:</span>
+                    <span>{{ selectedRecord.detection_data?.model_info?.device || 'N/A' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">检测结果:</span>
+                    <span>{{ selectedRecord.detection_data?.success ? '成功' : '失败' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="selectedRecord.detection_data?.detections?.length > 0" class="mt-6">
+              <h3 class="text-lg font-semibold mb-3">检测详情</h3>
+              <div class="overflow-x-auto">
+                <table class="table table-zebra">
+                  <thead>
+                    <tr>
+                      <th>类别</th>
+                      <th>置信度</th>
+                      <th>位置 (x1, y1, x2, y2)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(detection, index) in selectedRecord.detection_data.detections" :key="index">
+                      <td>{{ detection.class_name }}</td>
+                      <td>{{ (detection.confidence * 100).toFixed(2) }}%</td>
+                      <td>({{ detection.bbox.x1.toFixed(2) }}, {{ detection.bbox.y1.toFixed(2) }}, {{
+                        detection.bbox.x2.toFixed(2) }}, {{ detection.bbox.y2.toFixed(2) }})</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Motion>
+    </Motion>
   </div>
 </template>
 
 <script setup lang="ts">
-import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed } from "vue";
+import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed, watch, nextTick } from "vue";
 import { Motion } from "motion-v";
 import { getDetectionRecords } from '@/api/user/history'
 import type { DetectionRecord, Pagination } from '@/types/apis/user/history_T'
@@ -193,12 +314,114 @@ const currentPage = ref(1);
 const records = ref<DetectionRecord[]>([]);
 const pagination = ref<Pagination | null>(null);
 
+// 弹窗相关
+const showModal = ref(false);
+const isClosing = ref(false);
+const selectedRecord = ref<DetectionRecord | null>(null);
+const originalCanvas = ref<HTMLCanvasElement | null>(null);
+const originalImage = ref<HTMLImageElement | null>(null);
+
 // 获取完整图片URL的函数
 const getImageUrl = (imagePath: string | null) => {
   if (!imagePath) return
   if (imagePath.startsWith('http')) return imagePath
   return `${serverPath}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`
 }
+
+// 显示详情弹窗
+const showDetail = (record: DetectionRecord) => {
+  selectedRecord.value = record;
+  showModal.value = true;
+}
+
+// 关闭弹窗
+const closeModal = () => {
+  isClosing.value = true;
+  showModal.value = false;
+}
+
+// 动画完成回调
+const onModalComplete = () => {
+  if (isClosing.value) {
+    isClosing.value = false;
+    selectedRecord.value = null;
+  }
+}
+
+// 原始图片加载完成后的处理
+const onOriginalImageLoad = () => {
+  // 等待DOM更新后再绘制
+  nextTick(() => {
+    drawDetectionsOnCanvas();
+  });
+}
+
+// 在Canvas上绘制检测框
+const drawDetectionsOnCanvas = async () => {
+  if (!selectedRecord.value || !originalCanvas.value || !originalImage.value) return;
+
+  const canvas = originalCanvas.value;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const img = originalImage.value;
+  if (!img.complete || !getImageUrl(selectedRecord.value.original_file)) return;
+
+  // 设置Canvas尺寸
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+
+  // 绘制原始图片
+  ctx.drawImage(img, 0, 0);
+
+  // 绘制检测框
+  const detections = selectedRecord.value.detection_data?.detections || [];
+  if (detections.length === 0) return;
+
+  // 设置绘制样式
+  ctx.lineWidth = 2;
+  ctx.font = '14px Arial';
+  ctx.textBaseline = 'top';
+
+  detections.forEach((detection) => {
+    const { bbox, class_name, confidence } = detection;
+
+    // 为每个类别设置不同的颜色
+    const colors = [
+      '#FF0000', '#00FF00', '#0000FF', '#FFFF00',
+      '#FF00FF', '#00FFFF', '#FFA500', '#800080'
+    ];
+    const colorIndex = detection.class_id % colors.length;
+    ctx.strokeStyle = colors[colorIndex];
+    ctx.fillStyle = colors[colorIndex];
+
+    // 绘制边界框
+    const width = bbox.x2 - bbox.x1;
+    const height = bbox.y2 - bbox.y1;
+    ctx.strokeRect(bbox.x1, bbox.y1, width, height);
+
+    // 绘制标签背景
+    const label = `${class_name} ${(confidence * 100).toFixed(1)}%`;
+    const textMetrics = ctx.measureText(label);
+    const textWidth = textMetrics.width;
+    const textHeight = 14;
+
+    // 绘制标签背景矩形
+    ctx.fillRect(bbox.x1, bbox.y1 - textHeight - 4, textWidth + 4, textHeight + 4);
+
+    // 绘制标签文字
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(label, bbox.x1 + 2, bbox.y1 - textHeight - 2);
+  });
+}
+
+// 监听弹窗显示状态，绘制Canvas
+watch(showModal, async (newVal) => {
+  if (newVal && selectedRecord.value) {
+    // 等待DOM更新后再绘制
+    await nextTick();
+  }
+});
 
 // 加载记录数据
 const loadRecords = async (page: number = 1, append: boolean = false) => {

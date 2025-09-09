@@ -10,6 +10,39 @@ export interface Pagination {
   has_previous: boolean
 }
 
+// 检测框信息
+export interface Bbox {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+// 检测结果详情
+export interface DetectionDetail {
+  id: number
+  class_id: number
+  class_name: string
+  confidence: number
+  bbox: Bbox
+}
+
+// 模型信息
+export interface ModelInfo {
+  device: string
+  confidence_threshold: number
+  iou_threshold: number
+}
+
+// 检测数据
+export interface DetectionData {
+  success: boolean
+  detections: DetectionDetail[]
+  processing_time: number
+  image_size: [number, number] // [width, height]
+  model_info: ModelInfo
+}
+
 export interface DetectionRecord {
   id: number
   user_name: string
@@ -24,7 +57,7 @@ export interface DetectionRecord {
   processing_time: number
   is_correct: boolean | null
   user_feedback: string
-  detection_data: any
+  detection_data: DetectionData
   created_at: string
   user: number
 }
