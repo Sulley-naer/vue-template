@@ -3,13 +3,13 @@
     <!-- Hero：历史记录标题 -->
     <section class="pt-24 pb-16 flex items-center justify-center">
       <div class="max-w-4xl w-full px-4 text-center space-y-6">
-        <RevealMotion :delay="0">
+        <RevealMotion :delay="1">
           <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">
             检测历史
           </h1>
         </RevealMotion>
 
-        <RevealMotion :delay="0.1">
+        <RevealMotion :delay="1.1">
           <p class="text-lg md:text-xl opacity-70">
             查看您的所有检测记录
           </p>
@@ -27,7 +27,7 @@
 
         <!-- 空状态 -->
         <div v-else-if="records.length === 0" class="text-center py-16">
-          <RevealMotion :delay="0">
+          <RevealMotion :delay="1">
             <div class="opacity-50">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor">
@@ -42,7 +42,7 @@
 
         <!-- 记录列表 -->
         <div v-else class="space-y-4">
-          <RevealMotion v-for="(record, i) in records" :key="record.id" :delay="i * 0.05">
+          <RevealMotion v-for="(record, i) in records" :key="record.id" :delay="(i % 7) * 0.08">
             <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl">
               <div class="card-body p-6">
                 <div class="flex justify-between items-start">
@@ -56,7 +56,8 @@
                         'badge-primary': record.detection_type === 'video',
                         'badge-ghost': !record.detection_type
                       }">
-                        {{ record.detection_type === 'image' ? '图片' : record.detection_type === 'video' ? '视频' : '未知' }}
+                        {{ record.detection_type === 'image' ? '图片' : record.detection_type === 'video' ? '视频' : '未知'
+                        }}
                       </div>
                     </div>
                     <div class="flex flex-wrap gap-4 text-sm opacity-70">
@@ -89,7 +90,8 @@
                   <div class="flex-shrink-0 ml-4">
                     <div class="avatar" v-if="getImageUrl(record.original_file)">
                       <div class="w-16 h-16 rounded-lg">
-                        <img :src="getImageUrl(record.original_file)" :alt="record.category_name" class="object-cover" />
+                        <img :src="getImageUrl(record.original_file)"
+                          :alt="record.category_name ? record.category_name + ' 图片' : '检测图片'" class="object-cover" />
                       </div>
                     </div>
                     <div v-else class="w-16 h-16 rounded-lg bg-base-200 flex items-center justify-center">
@@ -104,6 +106,17 @@
               </div>
             </div>
           </RevealMotion>
+
+          <!-- 加载更多指示器 -->
+          <div v-if="loadingMore" class="flex justify-center py-6">
+            <span class="loading loading-spinner loading-md"></span>
+            <span class="ml-2">正在加载更多数据...</span>
+          </div>
+
+          <!-- 没有更多数据提示 -->
+          <div v-else-if="noMoreData" class="text-center py-6 text-base-content/50">
+            没有更多数据了
+          </div>
         </div>
       </div>
     </section>
@@ -114,7 +127,7 @@
 import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed } from "vue";
 import { Motion } from "motion-v";
 import { getDetectionRecords } from '@/api/user/history'
-import type { DetectionRecord } from '@/types/apis/user/history_T'
+import type { DetectionRecord, Pagination } from '@/types/apis/user/history_T'
 
 // 获取服务器路径
 const serverPath = import.meta.env.VITE_SERVER_PATH || ''
@@ -172,35 +185,86 @@ const RevealMotion = defineComponent<RevealProps>({
 
 // 响应式数据
 const loading = ref(false);
+const loadingMore = ref(false);
+const noMoreData = ref(false);
+const currentPage = ref(1);
 
 // API数据
 const records = ref<DetectionRecord[]>([]);
+const pagination = ref<Pagination | null>(null);
 
 // 获取完整图片URL的函数
 const getImageUrl = (imagePath: string | null) => {
-  if (!imagePath) return null
+  if (!imagePath) return
   if (imagePath.startsWith('http')) return imagePath
   return `${serverPath}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`
 }
 
 // 加载记录数据
-const loadRecords = async () => {
+const loadRecords = async (page: number = 1, append: boolean = false) => {
   try {
-    loading.value = true
-    const response = await getDetectionRecords()
+    if (page === 1) {
+      loading.value = true;
+    } else {
+      loadingMore.value = true;
+    }
+
+    const response = await getDetectionRecords({ page, page_size: 10 });
     if (response.code === 200) {
-      records.value = response.data
+      if (append) {
+        // 追加数据到现有记录中
+        records.value = [...records.value, ...response.data.records];
+      } else {
+        // 替换现有记录
+        records.value = response.data.records;
+      }
+
+      // 更新分页信息
+      pagination.value = response.data.pagination;
+      currentPage.value = response.data.pagination.current_page;
+
+      // 检查是否还有更多数据
+      noMoreData.value = !response.data.pagination.has_next;
     }
   } catch (error) {
     console.error('加载记录失败:', error)
   } finally {
-    loading.value = false
+    loading.value = false;
+    loadingMore.value = false;
+  }
+}
+
+// 加载更多记录
+const loadMoreRecords = async () => {
+  if (loading.value || loadingMore.value || noMoreData.value || !pagination.value?.has_next) {
+    return;
+  }
+
+  const nextPage = currentPage.value + 1;
+  await loadRecords(nextPage, true);
+}
+
+// 检查是否滚动到底部
+const checkScrollBottom = () => {
+  const scrollPosition = window.innerHeight + window.scrollY;
+  const pageHeight = document.documentElement.scrollHeight - 100; // 提前100px触发
+
+  if (scrollPosition >= pageHeight) {
+    loadMoreRecords();
   }
 }
 
 // 页面初始化
 onMounted(async () => {
   await loadRecords();
+
+  // 添加滚动事件监听器
+  window.addEventListener('scroll', checkScrollBottom);
+});
+
+// 组件销毁前移除事件监听器
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', checkScrollBottom);
 });
 </script>
 
@@ -211,3 +275,4 @@ body {
   scroll-behavior: smooth;
 }
 </style>
+
