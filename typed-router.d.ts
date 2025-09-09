@@ -23,10 +23,11 @@ declare module 'vue-router/auto-routes' {
     '/about/': RouteRecordInfo<'/about/', '/about', Record<never, never>, Record<never, never>>,
     '/admin/': RouteRecordInfo<'/admin/', '/admin', Record<never, never>, Record<never, never>>,
     '/admin/ai/': RouteRecordInfo<'/admin/ai/', '/admin/ai', Record<never, never>, Record<never, never>>,
+    '/admin/Classification/': RouteRecordInfo<'/admin/Classification/', '/admin/Classification', Record<never, never>, Record<never, never>>,
     '/admin/Content/': RouteRecordInfo<'/admin/Content/', '/admin/Content', Record<never, never>, Record<never, never>>,
     '/admin/dashboard/': RouteRecordInfo<'/admin/dashboard/', '/admin/dashboard', Record<never, never>, Record<never, never>>,
-    '/admin/DetectionClassification/': RouteRecordInfo<'/admin/DetectionClassification/', '/admin/DetectionClassification', Record<never, never>, Record<never, never>>,
     '/admin/files/': RouteRecordInfo<'/admin/files/', '/admin/files', Record<never, never>, Record<never, never>>,
+    '/admin/history/': RouteRecordInfo<'/admin/history/', '/admin/history', Record<never, never>, Record<never, never>>,
     '/admin/knowledge/': RouteRecordInfo<'/admin/knowledge/', '/admin/knowledge', Record<never, never>, Record<never, never>>,
     '/admin/log/': RouteRecordInfo<'/admin/log/', '/admin/log', Record<never, never>, Record<never, never>>,
     '/admin/notice/': RouteRecordInfo<'/admin/notice/', '/admin/notice', Record<never, never>, Record<never, never>>,
@@ -82,6 +83,10 @@ declare module 'vue-router/auto-routes' {
       routes: '/admin/ai/'
       views: never
     }
+    'src/pages/admin/Classification/index.vue': {
+      routes: '/admin/Classification/'
+      views: never
+    }
     'src/pages/admin/Content/index.vue': {
       routes: '/admin/Content/'
       views: never
@@ -90,12 +95,12 @@ declare module 'vue-router/auto-routes' {
       routes: '/admin/dashboard/'
       views: never
     }
-    'src/pages/admin/DetectionClassification/index.vue': {
-      routes: '/admin/DetectionClassification/'
-      views: never
-    }
     'src/pages/admin/files/index.vue': {
       routes: '/admin/files/'
+      views: never
+    }
+    'src/pages/admin/history/index.vue': {
+      routes: '/admin/history/'
       views: never
     }
     'src/pages/admin/knowledge/index.vue': {

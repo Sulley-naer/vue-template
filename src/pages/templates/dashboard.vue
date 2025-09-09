@@ -234,4 +234,67 @@ const iconVariants = {
 .el-card:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 }
+
+/* 保持原本颜色 */
+.bg-blue-50 {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.bg-green-50 {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+
+.bg-yellow-50 {
+  background-color: #fefce8;
+  color: #ca8a04;
+}
+
+.bg-purple-50 {
+  background-color: #f5f3ff;
+  color: #7c3aed;
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .bg-blue-50 {
+    background-color: #1e3a8a33;
+    /* 深色半透明背景 */
+    color: #93c5fd;
+    /* 蓝色偏亮文字 */
+  }
+
+  .bg-green-50 {
+    background-color: #065f4633;
+    color: #6ee7b7;
+  }
+
+  .bg-yellow-50 {
+    background-color: #78350f33;
+    color: #fde68a;
+  }
+
+  .bg-purple-50 {
+    background-color: #5b21b633;
+    color: #c4b5fd;
+  }
+
+  /* 图标颜色也调暗色模式适配 */
+  .text-blue-500 {
+    color: #60a5fa;
+  }
+
+  .text-green-500 {
+    color: #34d399;
+  }
+
+  .text-yellow-500 {
+    color: #facc15;
+  }
+
+  .text-purple-500 {
+    color: #a78bfa;
+  }
+}
 </style>
