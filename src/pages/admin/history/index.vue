@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import type { DetectionRecord, Pagination } from '@/types/factory' // 导入类型
+import { DataLine, Delete, Edit, Refresh } from '@element-plus/icons-vue'
 import { Motion } from 'motion-v'
-import { Refresh, Edit, Delete, DataLine } from '@element-plus/icons-vue'
-import { getDetectionRecords, deleteDetectionRecord } from '@/api/admin/history' // 导入真实接口请求
-import type { GetDetectionRecordsResponse, DetectionRecord, Pagination } from '@/types/factory' // 导入类型
+import { onMounted, ref } from 'vue'
+import { deleteDetectionRecord, getDetectionRecords } from '@/api/admin/history' // 导入真实接口请求
 import serverConfig from '@/configs'
 
 // 数据
@@ -25,11 +25,11 @@ const modalData = ref<any>(null) // 用来存储弹窗数据
 const cardVariants = {
   initial: { opacity: 0, y: 30, scale: 0.95 },
   animate: { opacity: 1, y: 0, scale: 1 },
-  transition: { duration: 0.4, ease: ['easeOut'] }
+  transition: { duration: 0.4, ease: ['easeOut'] },
 }
 
 // 获取检测记录列表
-const fetchDetectionRecords = async (page: number = 1) => {
+async function fetchDetectionRecords(page: number = 1) {
   loading.value = true
   try {
     const params = {
@@ -43,42 +43,45 @@ const fetchDetectionRecords = async (page: number = 1) => {
     const response = await getDetectionRecords(params)
     detectionRecords.value = response.data.records // 设置检测记录
     pagination.value = response.data.pagination // 更新分页信息
-  } catch (error) {
+  }
+  catch (error) {
     console.error('获取检测记录失败', error)
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
 
 // 查看详情
-const viewDetails = (record: DetectionRecord) => {
+function viewDetails(record: DetectionRecord) {
   modalData.value = record
   showModal.value = true
 }
 
 // 编辑记录
-const editRecord = (id: number) => {
+function editRecord(id: number) {
   console.log('编辑记录 ID:', id)
 }
 
 // 删除记录
-const deleteRecord = async (id: string) => {
+async function deleteRecord(id: string) {
   try {
     await deleteDetectionRecord({ id }) // 调用删除接口
     // 删除成功后重新获取检测记录列表
     fetchDetectionRecords(pagination.value.current_page)
-  } catch (error) {
+  }
+  catch (error) {
     console.error('删除检测记录失败', error)
   }
 }
 
 // 分页处理
-const handlePageChange = (page: number) => {
+function handlePageChange(page: number) {
   pagination.value.current_page = page
   fetchDetectionRecords(page)
 }
 
-const handlePageSizeChange = (size: number) => {
+function handlePageSizeChange(size: number) {
   pagination.value.page_size = size
   fetchDetectionRecords(1) // 修改每页数量时，返回第一页
 }
@@ -91,16 +94,22 @@ onMounted(() => {
 
 <template>
   <div class="dashboard">
-    <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-      :transition="{ ...cardVariants.transition, delay: 0.3 } as any">
+    <Motion
+      :initial="cardVariants.initial" :animate="cardVariants.animate"
+      :transition="{ ...cardVariants.transition, delay: 0.3 } as any"
+    >
       <el-card class="mb-6">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="text-lg font-medium">检测记录</span>
-            <Motion :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
-              :transition="{ duration: 0.3, delay: 0.5 }">
-              <el-button type="primary" :icon="Refresh" :loading="loading" circle
-                @click="fetchDetectionRecords(pagination.current_page)" />
+            <Motion
+              :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
+              :transition="{ duration: 0.3, delay: 0.5 }"
+            >
+              <el-button
+                type="primary" :icon="Refresh" :loading="loading" circle
+                @click="fetchDetectionRecords(pagination.current_page)"
+              />
             </Motion>
           </div>
         </template>
@@ -114,9 +123,9 @@ onMounted(() => {
           <el-table-column label="置信度" prop="confidence" />
           <el-table-column label="操作" width="180">
             <template #default="{ row }">
-              <el-button type="text" size="small" @click="viewDetails(row)" :icon="DataLine" />
-              <el-button type="text" size="small" @click="editRecord(row.id)" :icon="Edit" />
-              <el-button type="text" size="small" @click="deleteRecord(row.id)" :icon="Delete" />
+              <el-button type="text" size="small" :icon="DataLine" @click="viewDetails(row)" />
+              <el-button type="text" size="small" :icon="Edit" @click="editRecord(row.id)" />
+              <el-button type="text" size="small" :icon="Delete" @click="deleteRecord(row.id)" />
             </template>
           </el-table-column>
         </el-table>
@@ -125,10 +134,12 @@ onMounted(() => {
 
     <!-- 分页 -->
     <div class="flex justify-center mt-6">
-      <el-pagination v-if="pagination.total_count > 0" :current-page="pagination.current_page"
+      <el-pagination
+        v-if="pagination.total_count > 0" :current-page="pagination.current_page"
         :page-size="pagination.page_size" :page-sizes="[10, 20, 50, 100]" :total="pagination.total_count" background
         layout="total, sizes, prev, pager, next, jumper" @current-change="handlePageChange"
-        @size-change="handlePageSizeChange" />
+        @size-change="handlePageSizeChange"
+      />
     </div>
 
     <!-- 查看详情弹窗 -->
@@ -153,29 +164,45 @@ onMounted(() => {
           </div>
           <div class="flex flex-col md:col-span-2 space-y-1">
             <span class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">用户反馈</span>
-            <p :style="{ color: 'var(--el-text-color-regular)', backgroundColor: 'var(--el-fill-color-lighter)' }"
-              class="p-3 rounded-lg mt-1">{{ modalData.user_feedback }}</p>
+            <p
+              :style="{ color: 'var(--el-text-color-regular)', backgroundColor: 'var(--el-fill-color-lighter)' }"
+              class="p-3 rounded-lg mt-1"
+            >
+              {{ modalData.user_feedback }}
+            </p>
           </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t"
-          :style="{ borderColor: 'var(--el-border-color-light)' }">
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t"
+          :style="{ borderColor: 'var(--el-border-color-light)' }"
+        >
           <div v-if="modalData.original_file" class="space-y-2">
-            <p class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">原始文件</p>
-            <img :src="serverConfig.SERVER_PATH + modalData.original_file" alt="原始文件"
+            <p class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">
+              原始文件
+            </p>
+            <img
+              :src="serverConfig.SERVER_PATH + modalData.original_file" alt="原始文件"
               class="w-full h-auto rounded-lg shadow-md object-contain max-h-96 border"
-              :style="{ borderColor: 'var(--el-border-color-light)' }" />
+              :style="{ borderColor: 'var(--el-border-color-light)' }"
+            >
           </div>
           <div v-if="modalData.result_image" class="space-y-2">
-            <p class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">结果图片</p>
-            <img :src="serverConfig.SERVER_PATH + modalData.result_image" alt="结果图片"
+            <p class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">
+              结果图片
+            </p>
+            <img
+              :src="serverConfig.SERVER_PATH + modalData.result_image" alt="结果图片"
               class="w-full h-auto rounded-lg shadow-md object-contain max-h-96 border"
-              :style="{ borderColor: 'var(--el-border-color-light)' }" />
+              :style="{ borderColor: 'var(--el-border-color-light)' }"
+            >
           </div>
         </div>
       </div>
       <template #footer>
         <div class="dialog-footer px-4 pb-4">
-          <el-button type="primary" @click="showModal = false" class="w-full sm:w-auto px-8">关闭</el-button>
+          <el-button type="primary" class="w-full sm:w-auto px-8" @click="showModal = false">
+            关闭
+          </el-button>
         </div>
       </template>
     </el-dialog>

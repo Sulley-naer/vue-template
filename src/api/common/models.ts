@@ -30,7 +30,7 @@ export interface YoloModelsResponse {
 export function getYoloModels(): Promise<YoloModelsResponse> {
   return serviceAxios({
     url: '/yolo/models/',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -39,7 +39,7 @@ export function getYoloModels(): Promise<YoloModelsResponse> {
 export function getYoloModelDetail(id: number): Promise<YoloModel> {
   return serviceAxios({
     url: `/yolo/models/${id}/`,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -90,6 +90,6 @@ export interface DatasetResponse {
 export function getDataset(): Promise<DatasetResponse> {
   return serviceAxios({
     url: '/detection/dataset/',
-    method: 'get'
+    method: 'get',
   })
 }

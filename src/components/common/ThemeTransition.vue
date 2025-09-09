@@ -1,16 +1,6 @@
-<template>
-  <Teleport to="body">
-    <Transition name="theme-transition" appear>
-      <!-- 待集成 -->
-      <div />
-    </Transition>
-  </Teleport>
-</template>
-
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { Sunny, Moon } from '@element-plus/icons-vue'
 import { useDark } from '@vueuse/core'
+import { ref, watch } from 'vue'
 
 const isDark = useDark()
 const isTransitioning = ref(false)
@@ -25,5 +15,14 @@ watch(isDark, () => {
   }, 800)
 })
 </script>
+
+<template>
+  <Teleport to="body">
+    <Transition name="theme-transition" appear>
+      <!-- 待集成 -->
+      <div />
+    </Transition>
+  </Teleport>
+</template>
 
 <style scoped></style>

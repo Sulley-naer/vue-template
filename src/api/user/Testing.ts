@@ -1,8 +1,6 @@
 import type {
-  ImageDetectionRequest,
-  VideoDetectionRequest,
   ImageDetectionResponse,
-  VideoDetectionResponse
+  VideoDetectionResponse,
 } from '@/types/apis/user/Testing_T'
 import serviceAxios from '@/http'
 
@@ -16,8 +14,8 @@ export function detectImage(data: FormData): Promise<ImageDetectionResponse> {
     method: 'post',
     data,
     headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+      'Content-Type': 'multipart/form-data',
+    },
   })
 }
 
@@ -29,7 +27,7 @@ export function detectVideo(data: FormData): Promise<VideoDetectionResponse> {
     method: 'post',
     data,
     headers: {
-      'Content-Type': 'multipart/form-data'
-    }
+      'Content-Type': 'multipart/form-data',
+    },
   })
 }

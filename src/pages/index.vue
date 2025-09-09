@@ -1,3 +1,82 @@
+<script setup lang="ts">
+import { Motion } from 'motion-v'
+/**
+ * 动画说明：
+ * - 使用你指定的 motion-v：import { Motion } from 'motion-v'
+ * - RevealMotion 组件内部用 IntersectionObserver 监听进入视口
+ * - 初始：opacity 0 + y 16；进入：opacity 1 + y 0
+ */
+import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
+
+const footerText = import.meta.env.VITE_APP_FOOTER || '版权所有 © 2025 HZSYSTEM'
+
+interface RevealProps { delay?: number }
+const RevealMotion = defineComponent<RevealProps>({
+  name: 'RevealMotion',
+  props: { delay: { type: Number, default: 0 } },
+  setup(props, { slots }) {
+    const el = ref<HTMLElement | null>(null)
+    const inView = ref(false)
+    let io: IntersectionObserver | null = null
+
+    // 使用 computed 来确保响应式更新
+    const animateProps = computed(() => {
+      return inView.value
+        ? { opacity: 1, y: 0, transition: { duration: 0.6, delay: props.delay } }
+        : { opacity: 0, y: 16 }
+    })
+
+    onMounted(() => {
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              inView.value = true
+              // 只动画一次，注释掉下一行可反复触发
+              io?.unobserve(e.target)
+            }
+          })
+        },
+        { threshold: 0.15 },
+      )
+      if (el.value)
+        io.observe(el.value)
+    })
+
+    onBeforeUnmount(() => io?.disconnect())
+
+    return () =>
+      h(
+        'div',
+        {
+          ref: el,
+        },
+        [
+          h(
+            // Motion 组件：用 initial + animate
+            Motion as any,
+            {
+              initial: { opacity: 0, y: 16 },
+              animate: animateProps.value,
+            },
+            slots,
+          ),
+        ],
+      )
+  },
+})
+
+// 文案内容：保持中性，便于替换
+const features = [
+  { title: '极简设计', desc: '去除干扰，聚焦信息与层次。' },
+  { title: '响应布局', desc: '桌面/移动端一致的体验。' },
+  { title: '即插即用', desc: '替换文字与链接即可上线。' },
+  { title: '轻量动画', desc: '只在需要处出现的动效。' },
+  { title: 'DaisyUI 组件', desc: '开箱即用的优雅样式。' },
+  { title: 'Tailwind 原子化', desc: '一致、可维护的样式体系。' },
+]
+</script>
+
 <template>
   <div class="h-[90vh] bg-base-100 text-base-content flex flex-col overflow-hidden">
     <!-- 主要内容区域 -->
@@ -30,8 +109,12 @@
           <RevealMotion v-for="(f, i) in features" :key="i" :delay="i * 0.08">
             <div class="card bg-base-200 shadow-sm hover:shadow-md transition rounded-xl">
               <div class="card-body p-4">
-                <h3 class="card-title text-sm">{{ f.title }}</h3>
-                <p class="opacity-70 text-xs">{{ f.desc }}</p>
+                <h3 class="card-title text-sm">
+                  {{ f.title }}
+                </h3>
+                <p class="opacity-70 text-xs">
+                  {{ f.desc }}
+                </p>
               </div>
             </div>
           </RevealMotion>
@@ -46,89 +129,10 @@
   </div>
 </template>
 
-<script setup lang="ts">
-/**
- * 动画说明：
- * - 使用你指定的 motion-v：import { Motion } from 'motion-v'
- * - RevealMotion 组件内部用 IntersectionObserver 监听进入视口
- * - 初始：opacity 0 + y 16；进入：opacity 1 + y 0
- */
-import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed } from "vue";
-import { Motion } from "motion-v";
-
-const footerText = import.meta.env.VITE_APP_FOOTER || "版权所有 © 2025 HZSYSTEM";
-
-type RevealProps = { delay?: number };
-const RevealMotion = defineComponent<RevealProps>({
-  name: "RevealMotion",
-  props: { delay: { type: Number, default: 0 } },
-  setup(props, { slots }) {
-    const el = ref<HTMLElement | null>(null);
-    const inView = ref(false);
-    let io: IntersectionObserver | null = null;
-
-    // 使用 computed 来确保响应式更新
-    const animateProps = computed(() => {
-      return inView.value
-        ? { opacity: 1, y: 0, transition: { duration: 0.6, delay: props.delay } }
-        : { opacity: 0, y: 16 };
-    });
-
-    onMounted(() => {
-      io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              inView.value = true;
-              // 只动画一次，注释掉下一行可反复触发
-              io?.unobserve(e.target);
-            }
-          });
-        },
-        { threshold: 0.15 }
-      );
-      if (el.value) io.observe(el.value);
-    });
-
-    onBeforeUnmount(() => io?.disconnect());
-
-    return () =>
-      h(
-        "div",
-        {
-          ref: el,
-        },
-        [
-          h(
-            // Motion 组件：用 initial + animate
-            Motion as any,
-            {
-              initial: { opacity: 0, y: 16 },
-              animate: animateProps.value,
-            },
-            slots
-          )
-        ]
-      );
-  },
-});
-
-// 文案内容：保持中性，便于替换
-const features = [
-  { title: "极简设计", desc: "去除干扰，聚焦信息与层次。" },
-  { title: "响应布局", desc: "桌面/移动端一致的体验。" },
-  { title: "即插即用", desc: "替换文字与链接即可上线。" },
-  { title: "轻量动画", desc: "只在需要处出现的动效。" },
-  { title: "DaisyUI 组件", desc: "开箱即用的优雅样式。" },
-  { title: "Tailwind 原子化", desc: "一致、可维护的样式体系。" },
-];
-</script>
-
 <style scoped>
 /* 禁用滚动 */
 html,
 body {
   overflow: hidden;
 }
-
 </style>

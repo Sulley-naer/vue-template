@@ -1,50 +1,41 @@
-// api/categories.ts
-import serviceAxios from '@/http'
 import type {
+  DeleteCategoryParams,
+  DeleteCategoryResponse,
   GetCategoriesResponse,
-  PostCategoriesParams,
-  PostCategoriesResponse,
   GetCategoryDetailParams,
   GetCategoryDetailResponse,
+  PostCategoriesParams,
+  PostCategoriesResponse,
   UpdateCategoryParams,
   UpdateCategoryResponse,
-  DeleteCategoryParams,
-  DeleteCategoryResponse
 } from '@/types/factory'
+// api/categories.ts
+import serviceAxios from '@/http'
 
 // 获取检测分类列表
-export const getCategories = (params?: {
+export function getCategories(params?: {
   search?: string
   category_type?: string
-}): Promise<GetCategoriesResponse> => {
+}): Promise<GetCategoriesResponse> {
   return serviceAxios.get('/detection/categories/', { params })
 }
 
 // 创建检测分类
-export const createCategory = (
-  data: PostCategoriesParams
-): Promise<PostCategoriesResponse> => {
+export function createCategory(data: PostCategoriesParams): Promise<PostCategoriesResponse> {
   return serviceAxios.post('/detection/categories/', data)
 }
 
 // 获取检测分类详情
-export const getCategoryDetail = (
-  params: GetCategoryDetailParams
-): Promise<GetCategoryDetailResponse> => {
+export function getCategoryDetail(params: GetCategoryDetailParams): Promise<GetCategoryDetailResponse> {
   return serviceAxios.get(`/detection/categories/${params.id}/`)
 }
 
 // 更新检测分类
-export const updateCategory = (
-  id: number | string,
-  data: UpdateCategoryParams
-): Promise<UpdateCategoryResponse> => {
+export function updateCategory(id: number | string, data: UpdateCategoryParams): Promise<UpdateCategoryResponse> {
   return serviceAxios.put(`/detection/categories/${id}/`, data)
 }
 
 // 删除检测分类
-export const deleteCategory = (
-  params: DeleteCategoryParams
-): Promise<DeleteCategoryResponse> => {
+export function deleteCategory(params: DeleteCategoryParams): Promise<DeleteCategoryResponse> {
   return serviceAxios.delete(`/detection/categories/${params.id}/`)
 }

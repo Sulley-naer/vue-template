@@ -1,59 +1,22 @@
-<template>
-  <div class="h-full overflow-y-auto p-5 min-h-screen" :class="containerClass">
-    <!-- 头部操作区 -->
-    <FileHeader :file-stats="fileStats" :filters="filters" @update:filters="filters = $event"
-      @upload="showUploadDialog = true" />
-
-    <!-- 文件列表区域 -->
-    <FileList ref="fileListRef" :loading="loading.list" :file-list="fileList" :pagination="pagination"
-      :file-stats="fileStats" @file-click="handleFileClick" @file-context-menu="handleFileContextMenu"
-      @area-context-menu="handleAreaContextMenu" @view-detail="viewFileDetail" @delete-file="deleteFile"
-      @size-change="handleSizeChange" @current-change="handleCurrentChange" />
-
-    <!-- 上传弹窗 -->
-    <FileUploadModal v-model:visible="showUploadDialog" :max-file-size="10 * 1024 * 1024"
-      accepted-types=".jpg,.jpeg,.png,.doc,.docx,.rar,.zip,.7z,.pptx,.pdf,.mp3,.mp4,.avi" :multiple="true"
-      @upload="handleFileUpload" @success="handleUploadSuccess" @error="handleUploadError" />
-
-    <!-- 文件详情对话框 -->
-    <FileDetailDialog v-model="showDetailDialog" :file="selectedFile" @download="downloadFile"
-      @delete="deleteFileFromDetail" />
-
-    <!-- 右键菜单 -->
-    <FileContextMenu :visible="contextMenu.visible" :x="contextMenu.x" :y="contextMenu.y" :type="contextMenu.type"
-      :file="contextMenu.file" :sort-by="sortBy" @hide="hideContextMenu" @view-detail="viewFileDetail"
-      @delete="deleteFile" @copy-address="copyFileAddress" @refresh="refreshFileList" @sort="setSortBy" />
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, watch, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { uploadFile } from '@/api/common/file'
-import { getUploadUrl } from '@/api/admin/files'
+import type { FileItem } from '@/types/factory'
 import {
-  Upload,
-  View,
-  Delete,
   Document,
+  Files,
+  Headset,
   Picture,
   VideoPlay,
-  Headset,
-  Files,
-  CopyDocument,
-  Refresh,
-  Sort,
-  ArrowRight,
-  Check
 } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { deleteUserFiles, getUploadUrl, getUserFileDetail, getUserFiles } from '@/api/admin/files'
 
-import { getUserFiles, getUserFileDetail, deleteUserFiles } from '@/api/admin/files'
-import type { FileItem, } from '@/types/factory'
+import { uploadFile } from '@/api/common/file'
 import FileUploadModal from '@/components/common/FileUploadModal/index.vue'
+import FileContextMenu from '@/components/pages/admin/files/FileContextMenu.vue'
+import FileDetailDialog from '@/components/pages/admin/files/FileDetailDialog.vue'
 import FileHeader from '@/components/pages/admin/files/FileHeader.vue'
 import FileList from '@/components/pages/admin/files/FileList.vue'
-import FileDetailDialog from '@/components/pages/admin/files/FileDetailDialog.vue'
-import FileContextMenu from '@/components/pages/admin/files/FileContextMenu.vue'
 import { useThemeStore } from '@/stores/theme'
 
 // 使用主题存储
@@ -66,7 +29,7 @@ const fileListRef = ref()
 const loading = reactive({
   list: false,
   upload: false,
-  detail: false
+  detail: false,
 })
 
 // 计算容器类名，根据主题动态切换背景
@@ -78,15 +41,15 @@ const containerClass = computed(() => {
 
 const pagination = reactive({
   page: 1,
-  pageSize: 20
+  pageSize: 20,
 })
 
 const filters = reactive({
-  fileType: ''
+  fileType: '',
 })
 
 const fileStats = reactive({
-  total: 0
+  total: 0,
 })
 
 const fileList = ref<FileItem[]>([])
@@ -102,19 +65,19 @@ const contextMenu = reactive({
   x: 0,
   y: 0,
   type: '' as 'file' | 'area',
-  file: null as FileItem | null
+  file: null as FileItem | null,
 })
 
 // 计算属性
 
 // 方法
-const loadFileList = async () => {
+async function loadFileList() {
   loading.list = true
   try {
     const params = {
       page: pagination.page,
       page_size: pagination.pageSize,
-      ...(filters.fileType && { file_type: filters.fileType })
+      ...(filters.fileType && { file_type: filters.fileType }),
     }
 
     const response = await getUserFiles(params)
@@ -140,19 +103,21 @@ const loadFileList = async () => {
 
     fileList.value = files
     fileStats.total = response.data.total
-  } catch (error) {
+  }
+  catch (error) {
     ElMessage.error('获取文件列表失败')
-  } finally {
+  }
+  finally {
     loading.list = false
   }
 }
 
-const handleFileClick = (file: FileItem) => {
+function handleFileClick(file: FileItem) {
   selectedFile.value = file
 }
 
 // 右键菜单相关方法
-const handleFileContextMenu = (event: MouseEvent, file: FileItem) => {
+function handleFileContextMenu(event: MouseEvent, file: FileItem) {
   event.stopPropagation()
 
   // 先隐藏现有菜单，然后在新位置显示
@@ -169,7 +134,7 @@ const handleFileContextMenu = (event: MouseEvent, file: FileItem) => {
   }, 10)
 }
 
-const handleAreaContextMenu = (event: MouseEvent) => {
+function handleAreaContextMenu(event: MouseEvent) {
   // 检查是否点击在文件项上
   const target = event.target as HTMLElement
   if (target.closest('.file-item')) {
@@ -190,35 +155,36 @@ const handleAreaContextMenu = (event: MouseEvent) => {
   }, 10)
 }
 
-const hideContextMenu = () => {
+function hideContextMenu() {
   contextMenu.visible = false
   showSortSubmenu.value = false
 }
 
-const copyFileAddress = async (file: FileItem) => {
+async function copyFileAddress(file: FileItem) {
   try {
     const fileUrl = getFileUrl(file.file_path)
     await navigator.clipboard.writeText(fileUrl)
     ElMessage.success('文件地址已复制到剪贴板')
-  } catch (error) {
+  }
+  catch (error) {
     ElMessage.error('复制失败')
   }
   hideContextMenu()
 }
 
-const refreshFileList = () => {
+function refreshFileList() {
   loadFileList()
   hideContextMenu()
 }
 
-const setSortBy = (sort: string) => {
+function setSortBy(sort: string) {
   sortBy.value = sort
   // 这里可以添加排序逻辑
   loadFileList()
   hideContextMenu()
 }
 
-const viewFileDetail = async (file: FileItem) => {
+async function viewFileDetail(file: FileItem) {
   // 隐藏右键菜单
   hideContextMenu()
 
@@ -227,14 +193,16 @@ const viewFileDetail = async (file: FileItem) => {
     const response = await getUserFileDetail(file.id)
     selectedFile.value = response.data
     showDetailDialog.value = true
-  } catch (error) {
+  }
+  catch (error) {
     ElMessage.error('获取文件详情失败')
-  } finally {
+  }
+  finally {
     loading.detail = false
   }
 }
 
-const deleteFile = async (file: FileItem) => {
+async function deleteFile(file: FileItem) {
   // 隐藏右键菜单
   hideContextMenu()
 
@@ -245,21 +213,22 @@ const deleteFile = async (file: FileItem) => {
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
-      }
+        type: 'warning',
+      },
     )
 
     await deleteUserFiles({ file_ids: [file.id] })
     ElMessage.success('删除成功')
     await loadFileList()
-  } catch (error) {
+  }
+  catch (error) {
     if (error !== 'cancel') {
       ElMessage.error('删除失败')
     }
   }
 }
 
-const handleFileUpload = async (files: File[]) => {
+async function handleFileUpload(files: File[]) {
   loading.upload = true
   try {
     const uploadUrl = getUploadUrl()
@@ -269,86 +238,89 @@ const handleFileUpload = async (files: File[]) => {
     handleUploadSuccess()
 
     showUploadDialog.value = false
-  } catch (error) {
+  }
+  catch (error) {
     ElMessage.error('上传失败')
-  } finally {
+  }
+  finally {
     loading.upload = false
   }
 }
 
-const handleUploadSuccess = (response?: any) => {
+function handleUploadSuccess(response?: any) {
   setTimeout(async () => {
     await loadFileList()
   }, 2000)
   showUploadDialog.value = false
 }
 
-const handleUploadError = (error: Error) => {
-  ElMessage.error('上传失败')
+function handleUploadError(error: Error) {
+  ElMessage.error('上传失败'+ error.message)
 }
 
-
-
-const handleSizeChange = (size: number) => {
+function handleSizeChange(size: number) {
   pagination.pageSize = size
   pagination.page = 1
   loadFileList()
 }
 
-const handleCurrentChange = (page: number) => {
+function handleCurrentChange(page: number) {
   pagination.page = page
   loadFileList()
 }
 
-const getFileIcon = (fileType: string) => {
+function getFileIcon(fileType: string) {
   const iconMap: Record<string, any> = {
     image: Picture,
     document: Document,
     media: VideoPlay,
     audio: Headset,
-    default: Files
+    default: Files,
   }
   return iconMap[fileType] || iconMap.default
 }
 
-const getFileTypeLabel = (fileType: string) => {
+function getFileTypeLabel(fileType: string) {
   const labelMap: Record<string, string> = {
     image: '图片',
     document: '文档',
     media: '视频',
     audio: '音频',
-    default: '文件'
+    default: '文件',
   }
   return labelMap[fileType] || labelMap.default
 }
 
-const getFileTypeColor = (fileType: string) => {
+function getFileTypeColor(fileType: string) {
   const colorMap: Record<string, string> = {
     image: 'success',
     document: 'info',
     media: 'warning',
     audio: 'danger',
-    default: ''
+    default: '',
   }
   return colorMap[fileType] || colorMap.default
 }
 
-const formatFileSize = (size: number): string => {
-  if (size < 1024) return `${size} B`
-  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`
-  if (size < 1024 * 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`
+function formatFileSize(size: number): string {
+  if (size < 1024)
+    return `${size} B`
+  if (size < 1024 * 1024)
+    return `${(size / 1024).toFixed(1)} KB`
+  if (size < 1024 * 1024 * 1024)
+    return `${(size / (1024 * 1024)).toFixed(1)} MB`
   return `${(size / (1024 * 1024 * 1024)).toFixed(1)} GB`
 }
 
-const formatTime = (time: string): string => {
+function formatTime(time: string): string {
   return new Date(time).toLocaleString('zh-CN')
 }
 
-const getFileUrl = (filePath: string): string => {
+function getFileUrl(filePath: string): string {
   return `${import.meta.env.VITE_SERVER_PATH}/${filePath}`
 }
 
-const downloadFile = (file: FileItem) => {
+function downloadFile(file: FileItem) {
   const url = getFileUrl(file.file_path)
   const link = document.createElement('a')
   link.href = url
@@ -359,7 +331,7 @@ const downloadFile = (file: FileItem) => {
   document.body.removeChild(link)
 }
 
-const deleteFileFromDetail = async (file: FileItem) => {
+async function deleteFileFromDetail(file: FileItem) {
   try {
     await ElMessageBox.confirm(
       `确定要删除文件 "${file.file_name}" 吗？`,
@@ -367,15 +339,16 @@ const deleteFileFromDetail = async (file: FileItem) => {
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
-      }
+        type: 'warning',
+      },
     )
 
     await deleteUserFiles({ file_ids: [file.id] })
     ElMessage.success('删除成功')
     showDetailDialog.value = false
     await loadFileList()
-  } catch (error) {
+  }
+  catch (error) {
     if (error !== 'cancel') {
       ElMessage.error('删除失败')
     }
@@ -388,11 +361,11 @@ watch(
   () => {
     pagination.page = 1 // 重置到第一页
     loadFileList()
-  }
+  },
 )
 
 // 全局右键事件处理函数
-const handleGlobalContextMenu = (e: MouseEvent) => {
+function handleGlobalContextMenu(e: MouseEvent) {
   // 只在文件管理页面阻止默认右键菜单
   const fileManagerContainer = document.querySelector('.file-manager-container')
   if (fileManagerContainer && fileManagerContainer.contains(e.target as Node)) {
@@ -413,6 +386,44 @@ onUnmounted(() => {
   document.removeEventListener('contextmenu', handleGlobalContextMenu)
 })
 </script>
+
+<template>
+  <div class="h-full overflow-y-auto p-5 min-h-screen" :class="containerClass">
+    <!-- 头部操作区 -->
+    <FileHeader
+      :file-stats="fileStats" :filters="filters" @update:filters="filters = $event"
+      @upload="showUploadDialog = true"
+    />
+
+    <!-- 文件列表区域 -->
+    <FileList
+      ref="fileListRef" :loading="loading.list" :file-list="fileList" :pagination="pagination"
+      :file-stats="fileStats" @file-click="handleFileClick" @file-context-menu="handleFileContextMenu"
+      @area-context-menu="handleAreaContextMenu" @view-detail="viewFileDetail" @delete-file="deleteFile"
+      @size-change="handleSizeChange" @current-change="handleCurrentChange"
+    />
+
+    <!-- 上传弹窗 -->
+    <FileUploadModal
+      v-model:visible="showUploadDialog" :max-file-size="10 * 1024 * 1024"
+      accepted-types=".jpg,.jpeg,.png,.doc,.docx,.rar,.zip,.7z,.pptx,.pdf,.mp3,.mp4,.avi" :multiple="true"
+      @upload="handleFileUpload" @success="handleUploadSuccess" @error="handleUploadError"
+    />
+
+    <!-- 文件详情对话框 -->
+    <FileDetailDialog
+      v-model="showDetailDialog" :file="selectedFile" @download="downloadFile"
+      @delete="deleteFileFromDetail"
+    />
+
+    <!-- 右键菜单 -->
+    <FileContextMenu
+      :visible="contextMenu.visible" :x="contextMenu.x" :y="contextMenu.y" :type="contextMenu.type"
+      :file="contextMenu.file" :sort-by="sortBy" @hide="hideContextMenu" @view-detail="viewFileDetail"
+      @delete="deleteFile" @copy-address="copyFileAddress" @refresh="refreshFileList" @sort="setSortBy"
+    />
+  </div>
+</template>
 
 <style scoped>
 /* 文件项过渡动画 */

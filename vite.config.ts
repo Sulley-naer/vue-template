@@ -8,10 +8,8 @@ import VueRouter from 'unplugin-vue-router/vite'
 import { defineConfig, loadEnv, mergeConfig } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { devConfig } from './vite.config.dev'
+
 import { prodConfig } from './vite.config.prod'
-
-import autoprefixer from 'autoprefixer';
-
 
 // 基础配置
 const baseConfig: UserConfig = {
@@ -26,11 +24,14 @@ const baseConfig: UserConfig = {
           let extType = info[info.length - 1]
           if (/\.(mp4|webm|ogg|mp3|wav|flac|aac)(\?.*)?$/i.test(name)) {
             extType = 'media'
-          } else if (/\.(png|jpe?g|gif|svg|ico|webp)(\?.*)?$/i.test(name)) {
+          }
+          else if (/\.(png|jpe?g|gif|svg|ico|webp)(\?.*)?$/i.test(name)) {
             extType = 'img'
-          } else if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(name)) {
+          }
+          else if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(name)) {
             extType = 'fonts'
-          } else if (/\.(css)(\?.*)?$/i.test(name)) {
+          }
+          else if (/\.(css)(\?.*)?$/i.test(name)) {
             extType = 'css'
           }
           return `${extType}/[name]-[hash][extname]`
@@ -39,43 +40,60 @@ const baseConfig: UserConfig = {
         entryFileNames: 'js/[name]-[hash].js',
         manualChunks: (id) => {
           // Vue 核心框架
-          if (id.includes('vue') && !id.includes('node_modules')) return 'vue-core'
-          if (id.includes('node_modules/vue/')) return 'vue'
-          if (id.includes('node_modules/vue-router/')) return 'vue-router'
-          if (id.includes('node_modules/pinia')) return 'pinia'
+          if (id.includes('vue') && !id.includes('node_modules'))
+            return 'vue-core'
+          if (id.includes('node_modules/vue/'))
+            return 'vue'
+          if (id.includes('node_modules/vue-router/'))
+            return 'vue-router'
+          if (id.includes('node_modules/pinia'))
+            return 'pinia'
 
           // Element Plus 相关
-          if (id.includes('node_modules/element-plus/')) return 'element-plus'
-          if (id.includes('node_modules/@element-plus/')) return 'element-plus-icons'
+          if (id.includes('node_modules/element-plus/'))
+            return 'element-plus'
+          if (id.includes('node_modules/@element-plus/'))
+            return 'element-plus-icons'
 
           // 工具库
-          if (id.includes('node_modules/axios/')) return 'axios'
-          if (id.includes('node_modules/lodash/')) return 'lodash'
-          if (id.includes('node_modules/qs/')) return 'qs'
-          if (id.includes('node_modules/matter-js/')) return 'matter-js'
+          if (id.includes('node_modules/axios/'))
+            return 'axios'
+          if (id.includes('node_modules/lodash/'))
+            return 'lodash'
+          if (id.includes('node_modules/qs/'))
+            return 'qs'
+          if (id.includes('node_modules/matter-js/'))
+            return 'matter-js'
 
           // 图表库
-          if (id.includes('node_modules/echarts/')) return 'echarts'
-          if (id.includes('node_modules/vue-echarts/')) return 'vue-echarts'
+          if (id.includes('node_modules/echarts/'))
+            return 'echarts'
+          if (id.includes('node_modules/vue-echarts/'))
+            return 'vue-echarts'
 
           // 国际化
-          if (id.includes('node_modules/vue-i18n/')) return 'vue-i18n'
+          if (id.includes('node_modules/vue-i18n/'))
+            return 'vue-i18n'
 
           // 样式和UI框架
-          if (id.includes('node_modules/daisyui/')) return 'daisyui'
-          if (id.includes('node_modules/jsrepo/')) return 'jsrepo'
+          if (id.includes('node_modules/daisyui/'))
+            return 'daisyui'
+          if (id.includes('node_modules/jsrepo/'))
+            return 'jsrepo'
 
           // 其他工具
-          if (id.includes('node_modules/marked/')) return 'marked'
+          if (id.includes('node_modules/marked/'))
+            return 'marked'
 
           // 其他第三方库统一打包到vendor
-          if (id.includes('node_modules/')) return 'vendor'
+          if (id.includes('node_modules/'))
+            return 'vendor'
         },
       },
     },
   },
   server: {
-     proxy: {
+    proxy: {
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
@@ -109,7 +127,7 @@ export default defineConfig(({ command, mode }) => {
   // 从环境变量获取后端地址
   const backendUrl = env.VITE_SERVER_PATH || 'localhost:8000'
 
-  console.log(backendUrl);
+  console.log(backendUrl)
 
   // 根据环境动态配置插件
   const plugins = [

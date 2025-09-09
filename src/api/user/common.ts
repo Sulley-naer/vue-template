@@ -1,5 +1,5 @@
-import serviceAxios from '@/http'
 import type { detectionResponse, PostDetectionBody } from '@/types/apis/user/common'
+import serviceAxios from '@/http'
 
 export function getDetection(): Promise<detectionResponse> {
   return serviceAxios({

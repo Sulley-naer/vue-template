@@ -1,14 +1,38 @@
+<script setup>
+defineProps({
+  memoryInfo: {
+    type: Object,
+    default: () => ({}),
+  },
+  loading: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+function formatBytes(bytes) {
+  if (bytes === 0)
+    return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`
+}
+</script>
+
 <template>
   <div class="memory-card">
     <!-- 加载蒙层 -->
     <div v-if="loading" class="loading-mask">
       <div class="loading-content">
-        <div class="spinner"></div>
+        <div class="spinner" />
         <span>数据更新中...</span>
       </div>
     </div>
 
-    <h3 class="card-title">内存监控</h3>
+    <h3 class="card-title">
+      内存监控
+    </h3>
     <div class="card-body">
       <div>
         <div class="progress-header">
@@ -16,43 +40,30 @@
           <span>{{ memoryInfo.memory?.percent || 0 }}%</span>
         </div>
         <div class="progress-bar">
-          <div class="progress-fill" :style="{ width: (memoryInfo.memory?.percent || 0) + '%' }"></div>
+          <div class="progress-fill" :style="{ width: `${memoryInfo.memory?.percent || 0}%` }" />
         </div>
       </div>
       <div class="info-grid">
         <div>
-          <p class="label">总内存</p>
-          <p class="value">{{ formatBytes(memoryInfo.memory?.total || 0) }}</p>
+          <p class="label">
+            总内存
+          </p>
+          <p class="value">
+            {{ formatBytes(memoryInfo.memory?.total || 0) }}
+          </p>
         </div>
         <div>
-          <p class="label">已使用</p>
-          <p class="value">{{ formatBytes(memoryInfo.memory?.used || 0) }}</p>
+          <p class="label">
+            已使用
+          </p>
+          <p class="value">
+            {{ formatBytes(memoryInfo.memory?.used || 0) }}
+          </p>
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<script setup>
-defineProps({
-  memoryInfo: {
-    type: Object,
-    default: () => ({})
-  },
-  loading: {
-    type: Boolean,
-    default: false
-  }
-})
-
-const formatBytes = (bytes) => {
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-}
-</script>
 
 <style scoped>
 .memory-card {

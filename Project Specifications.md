@@ -157,25 +157,25 @@ import.meta.env.VITE_API_BASE_URL
 <summary>查看示例</summary>
 
 ```typescript
-//统一的返回类型 msg|code|data 嵌套,没有就不用使用泛型导出
-import { type Response } from "../../factory";
+// 统一的返回类型 msg|code|data 嵌套,没有就不用使用泛型导出
+import type { Response } from '../../factory'
 
 // ---  分类列表接口 Get ---- \\
 export interface categories {
-  "id": number,
-  "name": string,
-  "category_type": category_type,
-  "description": string,
-  "handling_method": string,
-  "icon": string,
-  "color": string,
-  "created_at": string | Date,
-  "updated_at": string | Date
+  id: number
+  name: string
+  category_type: category_type
+  description: string
+  handling_method: string
+  icon: string
+  color: string
+  created_at: string | Date
+  updated_at: string | Date
 }
 
 export enum category_type {
-  object = "object",
-  text = "text"
+  object = 'object',
+  text = 'text'
 }
 
 export interface GetCategoriesResponse extends Response<categories[]> {
@@ -188,12 +188,12 @@ export interface GetCategoriesResponse extends Response<categories[]> {
 // ---  新增分类接口 Post ---- \\
 
 export interface PostCategoriesParams {
-  "name": string,
-  "category_type": category_type,
-  "description": string,
-  "handling_method": string,
-  "icon": string,
-  "color": string
+  name: string
+  category_type: category_type
+  description: string
+  handling_method: string
+  icon: string
+  color: string
 }
 
 export interface PostCategoriesResponse extends Response<categories> {
@@ -201,7 +201,6 @@ export interface PostCategoriesResponse extends Response<categories> {
   msg: string
   data: categories
 }
-
 
 // --- 获取检测详情接口 Get ---- \\
 export interface GetCategoryDetailParams {
@@ -237,15 +236,15 @@ export interface GetCategoryDetailResponse extends Response<categories> {
 ```typescript
 // api/auth.ts
 import type { LoginRequest, LoginResponse } from '@/types/factory'
-import serviceAxios  from '@/http'
+import serviceAxios from '@/http'
 
 // 登录接口
-export const login = (data: LoginRequest): Promise<LoginResponse> => {
+export function login(data: LoginRequest): Promise<LoginResponse> {
   return serviceAxios.post('/auth/login', data)
 }
 
 // 获取用户信息
-export const getUserInfo = (): Promise<UserInfoResponse> => {
+export function getUserInfo(): Promise<UserInfoResponse> {
   return serviceAxios.get('/auth/user-info')
 }
 ```
@@ -258,9 +257,9 @@ export const getUserInfo = (): Promise<UserInfoResponse> => {
 <summary>查看示例</summary>
 
 ```typescript
+import type { AxiosResponse } from 'axios'
 // http/index.ts
 import axios from 'axios'
-import type { AxiosResponse } from 'axios'
 
 // 创建 axios 实例
 const http = axios.create({
@@ -281,7 +280,7 @@ http.interceptors.request.use(
     }
     return config
   },
-  (error) => Promise.reject(error)
+  error => Promise.reject(error)
 )
 
 // 响应拦截器
@@ -316,9 +315,9 @@ export { http }
 <summary>查看示例</summary>
 
 ```typescript
+import type { RouteRecordRaw } from 'vue-router'
 // router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
   {

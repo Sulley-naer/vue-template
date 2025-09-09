@@ -1,6 +1,6 @@
 import type {
   DetectionRecordsRequest,
-  DetectionRecordsResponse
+  DetectionRecordsResponse,
 } from '@/types/apis/user/history_T'
 import serviceAxios from '@/http'
 
@@ -13,9 +13,9 @@ export function getDetectionRecords(params?: DetectionRecordsRequest): Promise<D
   const defaultParams = {
     page: params?.page || 1,
     page_size: params?.page_size || 10,
-    ...params
-  };
-  
+    ...params,
+  }
+
   return serviceAxios({
     url: '/detection/records/',
     method: 'get',

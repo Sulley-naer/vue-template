@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
+import { onMounted } from 'vue'
 import { useThemeStore } from '@/stores/theme'
 
 // 使用主题状态管理

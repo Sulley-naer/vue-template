@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { ElConfigProvider } from 'element-plus'
-import { useElementPlusLocale } from '@/composables/useElementPlusLocale'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { computed, nextTick, watch } from 'vue'
-import Layout from './components/layout/index.vue'
 import GlobalLoading from '@/components/common/GlobalLoading.vue'
 import RequestLoading from '@/components/common/RequestLoading.vue'
+import { useElementPlusLocale } from '@/composables/useElementPlusLocale'
 import { useLoadingStore } from '@/stores/common/loading'
 import { useRequestLoadingStore } from '@/stores/common/requestLoading'
+import Layout from './components/layout/index.vue'
 
 // 获取 Element Plus 国际化配置
 const { elementPlusLocale } = useElementPlusLocale()
+// 获取加载状态
+const loadingStore = useLoadingStore()
+const requestLoadingStore = useRequestLoadingStore()
 
 // 获取当前路由
 const route = useRoute()
@@ -21,12 +24,10 @@ const isAdminPage = computed(() => {
 })
 
 const reqShosw = computed(() => {
-  return (requestLoadingStore.isLoading && !route.path.startsWith('/admin'))
+  return (
+    requestLoadingStore.isLoading && !route.path.startsWith('/admin')
+  )
 })
-
-// 获取加载状态
-const loadingStore = useLoadingStore()
-const requestLoadingStore = useRequestLoadingStore()
 </script>
 
 <template>
@@ -44,7 +45,6 @@ const requestLoadingStore = useRequestLoadingStore()
 
     <!-- TODO 查看生产环境vif是否异常 网络请求加载动画 -->
     <RequestLoading v-if="reqShosw" />
-
   </ElConfigProvider>
 </template>
 

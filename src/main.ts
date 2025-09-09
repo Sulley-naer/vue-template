@@ -1,24 +1,24 @@
 // 导入Element Plus图标
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import { useDark, useToggle } from '@vueuse/core'
 // 导入Element Plus
 import ElementPlus from 'element-plus'
+
 import { createApp } from 'vue'
 
 // 导入i18n配置
 import i18n, { setupI18n } from '@/i18n'
-
 // 导入路由
 import router from '@/router'
 // 导入Pinia store
 import pinia from '@/stores'
+
 import App from './App.vue'
-
 import 'element-plus/theme-chalk/dark/css-vars.css'
-import 'element-plus/dist/index.css'
 
+import 'element-plus/dist/index.css'
 import './style.css'
 import './styles/themes.css'
-import { useDark, useToggle } from '@vueuse/core'
 
 const isDark = useDark()
 const toggleDark = useToggle(isDark)
@@ -28,12 +28,13 @@ function initGlobalTheme() {
   const savedTheme = localStorage.getItem('theme')
   if (savedTheme) {
     document.documentElement.setAttribute('data-theme', savedTheme)
-  } else {
+  }
+  else {
     // 如果没有保存的主题，使用系统偏好
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const defaultTheme = prefersDark ? 'dark' : 'light'
     document.documentElement.setAttribute('data-theme', defaultTheme)
-    //让html标签加一个 class="dark"
+    // 让html标签加一个 class="dark"
     prefersDark ? toggleDark(true) : toggleDark(false)
     localStorage.setItem('theme', defaultTheme)
   }

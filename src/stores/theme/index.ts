@@ -1,6 +1,6 @@
-import { defineStore } from 'pinia'
 import { useDark, useToggle } from '@vueuse/core'
-import { ref, computed } from 'vue'
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const isDark = useDark()
@@ -24,9 +24,9 @@ export interface Theme {
 function isDarkColor(hex: string): boolean {
   // 去掉 #
   const c = hex.startsWith('#') ? hex.substring(1) : hex
-  const r = parseInt(c.substring(0, 2), 16)
-  const g = parseInt(c.substring(2, 4), 16)
-  const b = parseInt(c.substring(4, 6), 16)
+  const r = Number.parseInt(c.substring(0, 2), 16)
+  const g = Number.parseInt(c.substring(2, 4), 16)
+  const b = Number.parseInt(c.substring(4, 6), 16)
   // 计算亮度 (感知亮度公式)
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
   return luminance < 0.5
@@ -85,7 +85,8 @@ export const useThemeStore = defineStore('theme', () => {
     const theme = themes.value.find(t => t.name === themeName)
     if (theme && isDarkColor(theme.colors.background)) {
       toggleDark(true)
-    } else {
+    }
+    else {
       toggleDark(false)
     }
   }
@@ -121,6 +122,6 @@ export const useThemeStore = defineStore('theme', () => {
     setTheme,
     initTheme,
     nextTheme,
-    previousTheme
+    previousTheme,
   }
 })

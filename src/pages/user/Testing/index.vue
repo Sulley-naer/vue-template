@@ -1,3 +1,244 @@
+<script setup lang="ts">
+import type { YoloModel } from '@/api/common/models'
+import type { YoloDetectionResult, YoloVideoDetectionResult } from '@/types/apis/user/Testing_T'
+import { Motion } from 'motion-v'
+import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import { getYoloModels } from '@/api/common/models'
+import { detectImage, detectVideo } from '@/api/user/Testing'
+
+// 获取服务器路径
+const serverPath = import.meta.env.VITE_SERVER_PATH || ''
+
+// RevealMotion 组件定义（复用首页的动画组件）
+interface RevealProps { delay?: number }
+const RevealMotion = defineComponent<RevealProps>({
+  name: 'RevealMotion',
+  props: { delay: { type: Number, default: 0 } },
+  setup(props, { slots }) {
+    const el = ref<HTMLElement | null>(null)
+    const inView = ref(false)
+    let io: IntersectionObserver | null = null
+
+    const animateProps = computed(() => {
+      return inView.value
+        ? { opacity: 1, y: 0, transition: { duration: 0.6, delay: props.delay } }
+        : { opacity: 0, y: 16 }
+    })
+
+    onMounted(() => {
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              inView.value = true
+              io?.unobserve(e.target)
+            }
+          })
+        },
+        { threshold: 0.15 },
+      )
+      if (el.value)
+        io.observe(el.value)
+    })
+
+    onBeforeUnmount(() => io?.disconnect())
+
+    return () =>
+      h(
+        'div',
+        { ref: el },
+        [
+          h(
+            Motion as any,
+            {
+              initial: { opacity: 0, y: 16 },
+              animate: animateProps.value,
+            },
+            slots,
+          ),
+        ],
+      )
+  },
+})
+
+// 响应式数据
+const loading = ref(false)
+const error = ref('')
+
+// API数据
+const models = ref<YoloModel[]>([])
+const selectedModelId = ref<number | null>(null)
+
+// 文件相关
+const selectedFile = ref<File | null>(null)
+const fileInput = ref<HTMLInputElement | null>(null)
+
+// 检测结果
+const detectionResult = ref<YoloDetectionResult | null>(null)
+const videoDetectionResult = ref<YoloVideoDetectionResult | null>(null)
+
+// 图片URL
+const originalImage = computed(() => {
+  if (detectionResult.value?.original_image) {
+    return getImageUrl(detectionResult.value.original_image)
+  }
+  return null
+})
+
+const resultImage = computed(() => {
+  if (detectionResult.value?.result_image) {
+    return getImageUrl(detectionResult.value.result_image)
+  }
+  return null
+})
+
+// 视频URL
+const originalVideo = computed(() => {
+  if (videoDetectionResult.value?.original_video) {
+    return getImageUrl(videoDetectionResult.value.original_video)
+  }
+  return null
+})
+
+const resultVideo = computed(() => {
+  // 对于视频检测，结果视频可能与原视频相同或者需要特殊处理
+  // 这里我们返回原视频作为占位，实际应用中可能需要根据API返回的结果调整
+  if (videoDetectionResult.value?.original_video) {
+    return getImageUrl(videoDetectionResult.value.original_video)
+  }
+  return null
+})
+
+// 获取置信度对应的样式类
+function getConfidenceClass(confidence: number) {
+  if (confidence >= 0.8)
+    return 'badge-success'
+  if (confidence >= 0.6)
+    return 'badge-warning'
+  if (confidence >= 0.4)
+    return 'badge-info'
+  return 'badge-error'
+}
+
+// 获取完整URL的函数
+function getImageUrl(path: string | null) {
+  if (!path)
+    return null
+  if (path.startsWith('http'))
+    return path
+  return `${serverPath}${path.startsWith('/') ? '' : '/'}${path}`
+}
+
+// 加载模型数据
+async function loadModels() {
+  try {
+    const response = await getYoloModels()
+    if (response.code === 200) {
+      models.value = response.data
+      // 默认选择第一个激活的模型
+      const activeModel = response.data.find(model => model.is_active)
+      if (activeModel) {
+        selectedModelId.value = activeModel.id
+      }
+    }
+  }
+  catch (err) {
+    console.error('加载模型失败:', err)
+    error.value = '加载模型失败'
+  }
+}
+
+// 处理文件选择
+function handleFileSelect(event: Event) {
+  const target = event.target as HTMLInputElement
+  if (target.files && target.files.length > 0) {
+    selectedFile.value = target.files[0]
+    error.value = ''
+  }
+}
+
+// 执行检测
+async function performDetection() {
+  if (!selectedFile.value) {
+    error.value = '请先选择文件'
+    return
+  }
+
+  if (!selectedModelId.value) {
+    error.value = '请选择模型'
+    return
+  }
+
+  try {
+    loading.value = true
+    error.value = ''
+
+    const formData = new FormData()
+    formData.append('image', selectedFile.value)
+    if (selectedModelId.value) {
+      formData.append('model_id', selectedModelId.value.toString())
+    }
+
+    // 根据文件类型选择检测方法
+    if (selectedFile.value.type.startsWith('image/')) {
+      // 图片检测
+      const response = await detectImage(formData)
+      if (response.code === 200) {
+        detectionResult.value = response.data
+        videoDetectionResult.value = null
+      }
+      else {
+        error.value = response.msg || '图片检测失败'
+      }
+    }
+    else if (selectedFile.value.type.startsWith('video/')) {
+      // 视频检测
+      // 为视频检测创建新的FormData（因为字段名不同）
+      const videoFormData = new FormData()
+      videoFormData.append('video', selectedFile.value)
+      if (selectedModelId.value) {
+        videoFormData.append('model_id', selectedModelId.value.toString())
+      }
+
+      const response = await detectVideo(videoFormData)
+      if (response.code === 200) {
+        videoDetectionResult.value = response.data
+        detectionResult.value = null
+      }
+      else {
+        error.value = response.msg || '视频检测失败'
+      }
+    }
+    else {
+      error.value = '不支持的文件类型'
+    }
+  }
+  catch (err) {
+    console.error('检测失败:', err)
+    error.value = '检测失败，请重试'
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+// 重置
+function reset() {
+  selectedFile.value = null
+  detectionResult.value = null
+  videoDetectionResult.value = null
+  error.value = ''
+  if (fileInput.value) {
+    fileInput.value.value = ''
+  }
+}
+
+// 页面初始化
+onMounted(async () => {
+  await loadModels()
+})
+</script>
+
 <template>
   <div class="min-h-screen bg-base-100 text-base-content flex flex-col">
     <!-- Hero：YOLO检测标题 -->
@@ -32,7 +273,7 @@
                   上传文件
                 </h2>
               </RevealMotion>
-              
+
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- 模型选择 -->
                 <RevealMotion :delay="1.3">
@@ -40,10 +281,12 @@
                     <label class="label">
                       <span class="label-text font-medium">选择检测模型</span>
                     </label>
-                    <select class="select select-bordered w-full" v-model="selectedModelId">
-                      <option disabled :value="null">请选择检测模型</option>
+                    <select v-model="selectedModelId" class="select select-bordered w-full">
+                      <option disabled :value="null">
+                        请选择检测模型
+                      </option>
                       <option v-for="model in models" :key="model.id" :value="model.id">
-                        {{ model.name }} 
+                        {{ model.name }}
                         <span v-if="model.is_active" class="badge badge-success badge-sm ml-2">激活</span>
                       </option>
                     </select>
@@ -52,29 +295,33 @@
                     </label>
                   </div>
                 </RevealMotion>
-                
+
                 <!-- 文件上传 -->
                 <RevealMotion :delay="1.35">
                   <div class="form-control w-full">
                     <label class="label">
                       <span class="label-text font-medium">上传媒体文件</span>
                     </label>
-                    <input type="file" class="file-input file-input-bordered w-full" 
-                          accept="image/*,video/*" @change="handleFileSelect" ref="fileInput" />
+                    <input
+                      ref="fileInput" type="file"
+                      class="file-input file-input-bordered w-full" accept="image/*,video/*" @change="handleFileSelect"
+                    >
                     <label class="label">
                       <span class="label-text-alt">支持 JPG, PNG, MP4, AVI 等格式</span>
                     </label>
                   </div>
                 </RevealMotion>
               </div>
-              
+
               <!-- 检测按钮 -->
               <RevealMotion :delay="1.4">
                 <div class="card-actions justify-center mt-6">
-                  <button class="btn btn-primary btn-lg w-full md:w-auto" 
-                          :disabled="!selectedFile || loading || !selectedModelId" 
-                          @click="performDetection">
-                    <span v-if="loading" class="loading loading-spinner"></span>
+                  <button
+                    class="btn btn-primary btn-lg w-full md:w-auto"
+                    :disabled="!selectedFile || loading || !selectedModelId"
+                    @click="performDetection"
+                  >
+                    <span v-if="loading" class="loading loading-spinner" />
                     <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                     </svg>
@@ -93,7 +340,7 @@
         </RevealMotion>
 
         <!-- 检测结果 -->
-        <RevealMotion :delay="1.45" v-if="detectionResult || videoDetectionResult">
+        <RevealMotion v-if="detectionResult || videoDetectionResult" :delay="1.45">
           <div class="card bg-base-100 shadow-lg rounded-2xl border border-base-200">
             <div class="card-body p-6">
               <RevealMotion :delay="1.5">
@@ -104,7 +351,7 @@
                   检测结果
                 </h2>
               </RevealMotion>
-              
+
               <!-- 图片检测结果 -->
               <div v-if="detectionResult">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -117,19 +364,23 @@
                         </svg>
                         原始图片
                       </h3>
-                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                          style="min-height: 300px;">
-                        <img v-if="originalImage" :src="originalImage" alt="原图" class="max-w-full max-h-80 object-contain" />
+                      <div
+                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;"
+                      >
+                        <img v-if="originalImage" :src="originalImage" alt="原图" class="max-w-full max-h-80 object-contain">
                         <div v-else class="text-center p-8">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
-                          <p class="mt-2 opacity-70">无图片</p>
+                          <p class="mt-2 opacity-70">
+                            无图片
+                          </p>
                         </div>
                       </div>
                     </div>
                   </RevealMotion>
-                  
+
                   <!-- 结果图 -->
                   <RevealMotion :delay="1.6">
                     <div class="bg-base-200 rounded-xl p-4">
@@ -139,20 +390,24 @@
                         </svg>
                         检测结果
                       </h3>
-                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                          style="min-height: 300px;">
-                        <img v-if="resultImage" :src="resultImage" alt="检测结果" class="max-w-full max-h-80 object-contain" />
+                      <div
+                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;"
+                      >
+                        <img v-if="resultImage" :src="resultImage" alt="检测结果" class="max-w-full max-h-80 object-contain">
                         <div v-else class="text-center p-8">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
-                          <p class="mt-2 opacity-70">等待检测结果</p>
+                          <p class="mt-2 opacity-70">
+                            等待检测结果
+                          </p>
                         </div>
                       </div>
                     </div>
                   </RevealMotion>
                 </div>
-                
+
                 <!-- 检测信息 -->
                 <div class="mt-8">
                   <RevealMotion :delay="1.65">
@@ -163,7 +418,7 @@
                       检测详情
                     </h3>
                   </RevealMotion>
-                  
+
                   <RevealMotion :delay="1.7">
                     <div class="overflow-x-auto">
                       <table class="table table-zebra w-full">
@@ -178,7 +433,9 @@
                           <tr v-for="(detection, index) in detectionResult.detections" :key="index">
                             <td>
                               <div class="flex items-center">
-                                <div class="badge badge-primary mr-2">{{ detection.class_id }}</div>
+                                <div class="badge badge-primary mr-2">
+                                  {{ detection.class_id }}
+                                </div>
                                 {{ detection.class_name }}
                               </div>
                             </td>
@@ -186,8 +443,10 @@
                               <div class="w-32">
                                 <div class="flex items-center">
                                   <div class="w-full bg-base-200 rounded-full h-2 mr-2">
-                                    <div class="bg-primary h-2 rounded-full" 
-                                        :style="{ width: (detection.confidence * 100) + '%' }"></div>
+                                    <div
+                                      class="bg-primary h-2 rounded-full"
+                                      :style="{ width: `${detection.confidence * 100}%` }"
+                                    />
                                   </div>
                                   <span>{{ (detection.confidence * 100).toFixed(1) }}%</span>
                                 </div>
@@ -204,7 +463,7 @@
                       </table>
                     </div>
                   </RevealMotion>
-                  
+
                   <RevealMotion :delay="1.75">
                     <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div class="stat bg-base-200 rounded-box">
@@ -213,27 +472,37 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
-                        <div class="stat-title">检测耗时</div>
-                        <div class="stat-value text-2xl">{{ detectionResult.processing_time.toFixed(2) }}ms</div>
+                        <div class="stat-title">
+                          检测耗时
+                        </div>
+                        <div class="stat-value text-2xl">
+                          {{ detectionResult.processing_time.toFixed(2) }}ms
+                        </div>
                       </div>
-                      
+
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-secondary">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
                         </div>
-                        <div class="stat-title">检测数量</div>
-                        <div class="stat-value text-2xl">{{ detectionResult.detections.length }}</div>
+                        <div class="stat-title">
+                          检测数量
+                        </div>
+                        <div class="stat-value text-2xl">
+                          {{ detectionResult.detections.length }}
+                        </div>
                       </div>
-                      
+
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-success">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
-                        <div class="stat-title">检测状态</div>
+                        <div class="stat-title">
+                          检测状态
+                        </div>
                         <div class="stat-value text-2xl" :class="detectionResult.success ? 'text-success' : 'text-error'">
                           {{ detectionResult.success ? '成功' : '失败' }}
                         </div>
@@ -242,7 +511,7 @@
                   </RevealMotion>
                 </div>
               </div>
-              
+
               <!-- 视频检测结果 -->
               <div v-if="videoDetectionResult">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -255,19 +524,23 @@
                         </svg>
                         原始视频
                       </h3>
-                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                          style="min-height: 300px;">
-                        <video v-if="originalVideo" :src="originalVideo" controls class="max-w-full max-h-80"></video>
+                      <div
+                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;"
+                      >
+                        <video v-if="originalVideo" :src="originalVideo" controls class="max-w-full max-h-80" />
                         <div v-else class="text-center p-8">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                           </svg>
-                          <p class="mt-2 opacity-70">无视频</p>
+                          <p class="mt-2 opacity-70">
+                            无视频
+                          </p>
                         </div>
                       </div>
                     </div>
                   </RevealMotion>
-                  
+
                   <!-- 结果视频 -->
                   <RevealMotion :delay="0.6">
                     <div class="bg-base-200 rounded-xl p-4">
@@ -277,20 +550,24 @@
                         </svg>
                         检测结果
                       </h3>
-                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                          style="min-height: 300px;">
-                        <video v-if="resultVideo" :src="resultVideo" controls class="max-w-full max-h-80"></video>
+                      <div
+                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;"
+                      >
+                        <video v-if="resultVideo" :src="resultVideo" controls class="max-w-full max-h-80" />
                         <div v-else class="text-center p-8">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
-                          <p class="mt-2 opacity-70">等待检测结果</p>
+                          <p class="mt-2 opacity-70">
+                            等待检测结果
+                          </p>
                         </div>
                       </div>
                     </div>
                   </RevealMotion>
                 </div>
-                
+
                 <!-- 视频检测信息 -->
                 <div class="mt-8">
                   <RevealMotion :delay="0.65">
@@ -301,7 +578,7 @@
                       帧检测详情
                     </h3>
                   </RevealMotion>
-                  
+
                   <RevealMotion :delay="0.7">
                     <div class="overflow-x-auto">
                       <table class="table table-zebra w-full">
@@ -320,9 +597,11 @@
                             <td>{{ frame.detections.length }}</td>
                             <td>
                               <div class="flex flex-wrap gap-1">
-                                <span v-for="(detection, dIndex) in frame.detections" :key="dIndex" 
-                                      class="badge badge-sm" 
-                                      :class="getConfidenceClass(detection.confidence)">
+                                <span
+                                  v-for="(detection, dIndex) in frame.detections" :key="dIndex"
+                                  class="badge badge-sm"
+                                  :class="getConfidenceClass(detection.confidence)"
+                                >
                                   {{ detection.class_name }} ({{ (detection.confidence * 100).toFixed(0) }}%)
                                 </span>
                               </div>
@@ -332,7 +611,7 @@
                       </table>
                     </div>
                   </RevealMotion>
-                  
+
                   <RevealMotion :delay="0.75">
                     <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div class="stat bg-base-200 rounded-box">
@@ -341,38 +620,54 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                           </svg>
                         </div>
-                        <div class="stat-title">总帧数</div>
-                        <div class="stat-value text-2xl">{{ videoDetectionResult.summary.total_frames }}</div>
+                        <div class="stat-title">
+                          总帧数
+                        </div>
+                        <div class="stat-value text-2xl">
+                          {{ videoDetectionResult.summary.total_frames }}
+                        </div>
                       </div>
-                      
+
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-secondary">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                           </svg>
                         </div>
-                        <div class="stat-title">处理帧数</div>
-                        <div class="stat-value text-2xl">{{ videoDetectionResult.summary.processed_frames }}</div>
+                        <div class="stat-title">
+                          处理帧数
+                        </div>
+                        <div class="stat-value text-2xl">
+                          {{ videoDetectionResult.summary.processed_frames }}
+                        </div>
                       </div>
-                      
+
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-accent">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
                         </div>
-                        <div class="stat-title">检测总数</div>
-                        <div class="stat-value text-2xl">{{ videoDetectionResult.summary.total_detections }}</div>
+                        <div class="stat-title">
+                          检测总数
+                        </div>
+                        <div class="stat-value text-2xl">
+                          {{ videoDetectionResult.summary.total_detections }}
+                        </div>
                       </div>
-                      
+
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-success">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
-                        <div class="stat-title">检测耗时</div>
-                        <div class="stat-value text-2xl">{{ videoDetectionResult.processing_time.toFixed(2) }}ms</div>
+                        <div class="stat-title">
+                          检测耗时
+                        </div>
+                        <div class="stat-value text-2xl">
+                          {{ videoDetectionResult.processing_time.toFixed(2) }}ms
+                        </div>
                       </div>
                     </div>
                   </RevealMotion>
@@ -383,7 +678,7 @@
         </RevealMotion>
 
         <!-- 错误信息 -->
-        <RevealMotion :delay="0.8" v-if="error">
+        <RevealMotion v-if="error" :delay="0.8">
           <div class="alert alert-error shadow-lg mb-8 rounded-2xl">
             <div>
               <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
@@ -397,234 +692,6 @@
     </section>
   </div>
 </template>
-
-<script setup lang="ts">
-import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed } from "vue";
-import { Motion } from "motion-v";
-import { getYoloModels } from '@/api/common/models'
-import { detectImage, detectVideo } from '@/api/user/Testing'
-import type { YoloModel } from '@/api/common/models'
-import type { YoloDetectionResult, YoloVideoDetectionResult } from '@/types/apis/user/Testing_T'
-
-// 获取服务器路径
-const serverPath = import.meta.env.VITE_SERVER_PATH || ''
-
-// RevealMotion 组件定义（复用首页的动画组件）
-type RevealProps = { delay?: number };
-const RevealMotion = defineComponent<RevealProps>({
-  name: "RevealMotion",
-  props: { delay: { type: Number, default: 0 } },
-  setup(props, { slots }) {
-    const el = ref<HTMLElement | null>(null);
-    const inView = ref(false);
-    let io: IntersectionObserver | null = null;
-
-    const animateProps = computed(() => {
-      return inView.value
-        ? { opacity: 1, y: 0, transition: { duration: 0.6, delay: props.delay } }
-        : { opacity: 0, y: 16 };
-    });
-
-    onMounted(() => {
-      io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              inView.value = true;
-              io?.unobserve(e.target);
-            }
-          });
-        },
-        { threshold: 0.15 }
-      );
-      if (el.value) io.observe(el.value);
-    });
-
-    onBeforeUnmount(() => io?.disconnect());
-
-    return () =>
-      h(
-        "div",
-        { ref: el },
-        [
-          h(
-            Motion as any,
-            {
-              initial: { opacity: 0, y: 16 },
-              animate: animateProps.value,
-            },
-            slots
-          )
-        ]
-      );
-  },
-});
-
-// 响应式数据
-const loading = ref(false);
-const error = ref('');
-
-// API数据
-const models = ref<YoloModel[]>([]);
-const selectedModelId = ref<number | null>(null);
-
-// 文件相关
-const selectedFile = ref<File | null>(null);
-const fileInput = ref<HTMLInputElement | null>(null);
-
-// 检测结果
-const detectionResult = ref<YoloDetectionResult | null>(null);
-const videoDetectionResult = ref<YoloVideoDetectionResult | null>(null);
-
-// 图片URL
-const originalImage = computed(() => {
-  if (detectionResult.value?.original_image) {
-    return getImageUrl(detectionResult.value.original_image);
-  }
-  return null;
-});
-
-const resultImage = computed(() => {
-  if (detectionResult.value?.result_image) {
-    return getImageUrl(detectionResult.value.result_image);
-  }
-  return null;
-});
-
-// 视频URL
-const originalVideo = computed(() => {
-  if (videoDetectionResult.value?.original_video) {
-    return getImageUrl(videoDetectionResult.value.original_video);
-  }
-  return null;
-});
-
-const resultVideo = computed(() => {
-  // 对于视频检测，结果视频可能与原视频相同或者需要特殊处理
-  // 这里我们返回原视频作为占位，实际应用中可能需要根据API返回的结果调整
-  if (videoDetectionResult.value?.original_video) {
-    return getImageUrl(videoDetectionResult.value.original_video);
-  }
-  return null;
-});
-
-// 获取置信度对应的样式类
-const getConfidenceClass = (confidence: number) => {
-  if (confidence >= 0.8) return 'badge-success'
-  if (confidence >= 0.6) return 'badge-warning'
-  if (confidence >= 0.4) return 'badge-info'
-  return 'badge-error'
-}
-
-// 获取完整URL的函数
-const getImageUrl = (path: string | null) => {
-  if (!path) return null
-  if (path.startsWith('http')) return path
-  return `${serverPath}${path.startsWith('/') ? '' : '/'}${path}`
-}
-
-// 加载模型数据
-const loadModels = async () => {
-  try {
-    const response = await getYoloModels()
-    if (response.code === 200) {
-      models.value = response.data
-      // 默认选择第一个激活的模型
-      const activeModel = response.data.find(model => model.is_active)
-      if (activeModel) {
-        selectedModelId.value = activeModel.id
-      }
-    }
-  } catch (err) {
-    console.error('加载模型失败:', err)
-    error.value = '加载模型失败'
-  }
-}
-
-// 处理文件选择
-const handleFileSelect = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  if (target.files && target.files.length > 0) {
-    selectedFile.value = target.files[0]
-    error.value = ''
-  }
-}
-
-// 执行检测
-const performDetection = async () => {
-  if (!selectedFile.value) {
-    error.value = '请先选择文件'
-    return
-  }
-
-  if (!selectedModelId.value) {
-    error.value = '请选择模型'
-    return
-  }
-
-  try {
-    loading.value = true
-    error.value = ''
-
-    const formData = new FormData()
-    formData.append('image', selectedFile.value)
-    if (selectedModelId.value) {
-      formData.append('model_id', selectedModelId.value.toString())
-    }
-
-    // 根据文件类型选择检测方法
-    if (selectedFile.value.type.startsWith('image/')) {
-      // 图片检测
-      const response = await detectImage(formData)
-      if (response.code === 200) {
-        detectionResult.value = response.data
-        videoDetectionResult.value = null
-      } else {
-        error.value = response.msg || '图片检测失败'
-      }
-    } else if (selectedFile.value.type.startsWith('video/')) {
-      // 视频检测
-      // 为视频检测创建新的FormData（因为字段名不同）
-      const videoFormData = new FormData()
-      videoFormData.append('video', selectedFile.value)
-      if (selectedModelId.value) {
-        videoFormData.append('model_id', selectedModelId.value.toString())
-      }
-      
-      const response = await detectVideo(videoFormData)
-      if (response.code === 200) {
-        videoDetectionResult.value = response.data
-        detectionResult.value = null
-      } else {
-        error.value = response.msg || '视频检测失败'
-      }
-    } else {
-      error.value = '不支持的文件类型'
-    }
-  } catch (err) {
-    console.error('检测失败:', err)
-    error.value = '检测失败，请重试'
-  } finally {
-    loading.value = false
-  }
-}
-
-// 重置
-const reset = () => {
-  selectedFile.value = null
-  detectionResult.value = null
-  videoDetectionResult.value = null
-  error.value = ''
-  if (fileInput.value) {
-    fileInput.value.value = ''
-  }
-}
-
-// 页面初始化
-onMounted(async () => {
-  await loadModels();
-});
-</script>
 
 <style scoped>
 /* 保持干净的滚动体验 */

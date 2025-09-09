@@ -1,9 +1,10 @@
+import type { RouteRecordRaw } from 'vue-router'
 // src/router/index.ts
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 import { useLoadingStore } from '@/stores/common/loading'
 
-type AutoRoute = {
+interface AutoRoute {
   path?: string
   name?: string
   component?: any
@@ -33,7 +34,7 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
     if (r.component) {
       out.push({
         ...r,
-        path: normalizePath(fullBase)
+        path: normalizePath(fullBase),
       })
       if (r.children && r.children.length) {
         out.push(...flattenRoutes(r.children, fullBase))
@@ -46,7 +47,7 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
       if (indexChild) {
         out.push({
           ...indexChild,
-          path: normalizePath(fullBase)
+          path: normalizePath(fullBase),
         })
       }
       out.push(...flattenRoutes(r.children.filter(c => c.path !== ''), fullBase))
@@ -60,8 +61,8 @@ function flattenRoutes(list: AutoRoute[], basePath = ''): AutoRoute[] {
 function buildRoutes() {
   const normalRoutes = flattenRoutes(
     routes.filter(
-      r => r.path !== '/admin' && r.path !== '/templates' && r.path !== '/user'
-    )
+      r => r.path !== '/admin' && r.path !== '/templates' && r.path !== '/user',
+    ),
   )
 
   // 处理 admin
@@ -83,30 +84,30 @@ function buildRoutes() {
       path: '/admin',
       component: () => import('@/pages/admin/index.vue'),
       redirect: '/admin/dashboard',
-      children: adminChildren
+      children: adminChildren,
     },
     {
       path: '/templates',
       component: () => import('@/pages/templates/index.vue'),
-      children: templatesChildren
+      children: templatesChildren,
     },
     // 404 页面
     {
       path: '/404',
       name: 'NotFound',
-      component: () => import('@/pages/404/index.vue')
+      component: () => import('@/pages/404/index.vue'),
     },
     // 兜底：所有未匹配的路由跳转到 404
     {
       path: '/:pathMatch(.*)*',
-      redirect: '/404'
-    }
+      redirect: '/404',
+    },
   ]
 }
 
 const router = createRouter({
   history: createWebHistory(),
-  routes: buildRoutes() as RouteRecordRaw[]
+  routes: buildRoutes() as RouteRecordRaw[],
 })
 
 // 全局导航守卫 - 路由加载动画

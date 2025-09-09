@@ -11,7 +11,7 @@ defineProps<Props>()
 const router = useRouter()
 
 // 导航方法
-const handleNavigation = (href: string) => {
+function handleNavigation(href: string) {
   router.push(href)
 }
 // 注入菜单状态管理函数
@@ -22,7 +22,7 @@ const toggleSubmenu = inject<(id: string) => void>('toggleSubmenu')!
 const hoverTimers = ref<Map<string, number>>(new Map())
 
 // 鼠标进入处理
-const handleMouseEnter = (itemId: string) => {
+function handleMouseEnter(itemId: string) {
   // 清除可能存在的收起定时器
   const timer = hoverTimers.value.get(itemId)
   if (timer) {
@@ -36,7 +36,7 @@ const handleMouseEnter = (itemId: string) => {
 }
 
 // 鼠标离开处理
-const handleMouseLeave = (itemId: string) => {
+function handleMouseLeave(itemId: string) {
   // 设置延迟收起定时器
   const timer = setTimeout(() => {
     if (isMenuExpanded(itemId)) {
@@ -48,7 +48,7 @@ const handleMouseLeave = (itemId: string) => {
 }
 
 // 点击子菜单后收起
-const handleChildClick = (parentId: string) => {
+function handleChildClick(parentId: string) {
   if (isMenuExpanded(parentId)) {
     toggleSubmenu(parentId)
   }
@@ -58,41 +58,49 @@ const handleChildClick = (parentId: string) => {
 <template>
   <template v-for="item in menuItems" :key="item.id">
     <!-- 无子菜单的项目 -->
-    <li v-if="!item.children" v-show="!item.hide" @click="handleNavigation(item.href as string)"
-      class="flex items-center cursor-pointer px-3 py-1.5">
-      <i v-if="typeof item.icon === 'string'" v-text="item.icon" class="mr-2" />
-      <component v-else-if="item.icon !== null" :is="item.icon" class="mr-2" />
+    <li
+      v-if="!item.children" v-show="!item.hide" class="flex items-center cursor-pointer px-3 py-1.5"
+      @click="handleNavigation(item.href as string)"
+    >
+      <i v-if="typeof item.icon === 'string'" class="mr-2" v-text="item.icon" />
+      <component :is="item.icon" v-else-if="item.icon !== null" class="mr-2" />
       {{ item.label }}
     </li>
     <!-- 有子菜单的项目 -->
     <li v-else v-show="!item.hide" @mouseenter="handleMouseEnter(item.id)" @mouseleave="handleMouseLeave(item.id)">
       <details :open="isMenuExpanded(item.id)">
         <summary class="flex items-center" @click.prevent="toggleSubmenu(item.id)">
-          <i v-if="typeof item.icon === 'string'" v-text="item.icon" class="mr-2" />
-          <component v-else-if="item.icon !== null" :is="item.icon" class="mr-2" />
+          <i v-if="typeof item.icon === 'string'" class="mr-2" v-text="item.icon" />
+          <component :is="item.icon" v-else-if="item.icon !== null" class="mr-2" />
           {{ item.label }}
         </summary>
         <Transition name="submenu">
           <ul v-show="isMenuExpanded(item.id)" style="width: max-content; z-index: 999;">
             <template v-for="child in item.children" :key="child.id">
               <!-- 二级菜单无子项 -->
-              <li v-if="!child.children" v-show="!child.hide"
+              <li
+                v-if="!child.children" v-show="!child.hide"
+                class="cursor-pointer px-3 py-1.5"
                 @click="handleNavigation(child.href as string); handleChildClick(item.id)"
-                class="cursor-pointer px-3 py-1.5">
+              >
                 {{ child.label }}
               </li>
               <!-- 二级菜单有子项 -->
-              <li v-else v-show="!child.hide" @mouseenter="handleMouseEnter(child.id)"
-                @mouseleave="handleMouseLeave(child.id)" class="px-3 py-1.5">
+              <li
+                v-else v-show="!child.hide" class="px-3 py-1.5"
+                @mouseenter="handleMouseEnter(child.id)" @mouseleave="handleMouseLeave(child.id)"
+              >
                 <details :open="isMenuExpanded(child.id)">
                   <summary @click.prevent="toggleSubmenu(child.id)">
                     {{ child.label }}
                   </summary>
                   <Transition name="submenu">
                     <ul v-show="isMenuExpanded(child.id)">
-                      <li v-for="grandchild in child.children" :key="grandchild.id" v-show="!grandchild.hide"
+                      <li
+                        v-for="grandchild in child.children" v-show="!grandchild.hide" :key="grandchild.id"
+                        class="cursor-pointer px-3 py-1.5"
                         @click="handleNavigation(grandchild.href as string); handleChildClick(child.id)"
-                        class="cursor-pointer px-3 py-1.5">
+                      >
                         {{ grandchild.label }}
                       </li>
                     </ul>

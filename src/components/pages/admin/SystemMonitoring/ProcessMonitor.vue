@@ -1,23 +1,65 @@
+<script setup>
+defineProps({
+  processInfo: {
+    type: Object,
+    default: () => ({ processes: [] }),
+  },
+  processSortBy: {
+    type: String,
+    default: 'cpu_percent',
+  },
+  processLimit: {
+    type: String,
+    default: '10',
+  },
+  loading: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+defineEmits(['update-sort', 'update-limit'])
+
+function formatBytes(bytes) {
+  if (bytes === 0)
+    return '0 B'
+  const k = 1024
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+  const i = Math.floor(Math.log(bytes) / Math.log(k))
+  return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`
+}
+</script>
+
 <template>
   <div class="process-card">
     <!-- 加载蒙层 -->
     <div v-if="loading" class="loading-mask">
       <div class="loading-content">
-        <div class="spinner"></div>
+        <div class="spinner" />
         <span class="loading-text">数据更新中...</span>
       </div>
     </div>
 
     <div class="header">
-      <h3 class="title">进程监控 (总数: {{ processInfo.total_processes || 0 }})</h3>
+      <h3 class="title">
+        进程监控 (总数: {{ processInfo.total_processes || 0 }})
+      </h3>
       <div class="controls">
         <select :value="processSortBy" @change="$emit('update-sort', $event.target.value)">
-          <option value="cpu_percent">按CPU排序</option>
-          <option value="memory_percent">按内存排序</option>
+          <option value="cpu_percent">
+            按CPU排序
+          </option>
+          <option value="memory_percent">
+            按内存排序
+          </option>
         </select>
         <select :value="processLimit" @change="$emit('update-limit', $event.target.value)">
-          <option value="10">显示10个</option>
-          <option value="15">显示15个</option>
+          <option value="10">
+            显示10个
+          </option>
+          <option value="15">
+            显示15个
+          </option>
         </select>
       </div>
     </div>
@@ -37,32 +79,40 @@
         <tbody>
           <tr v-for="process in processInfo.processes" :key="process.pid">
             <td>{{ process.pid }}</td>
-            <td class="truncate">{{ process.name }}</td>
+            <td class="truncate">
+              {{ process.name }}
+            </td>
             <td>
-              <span class="tag" :class="{
-                'tag-red': process.cpu_percent > 50,
-                'tag-yellow': process.cpu_percent > 20 && process.cpu_percent <= 50,
-                'tag-green': process.cpu_percent <= 20
-              }">
+              <span
+                class="tag" :class="{
+                  'tag-red': process.cpu_percent > 50,
+                  'tag-yellow': process.cpu_percent > 20 && process.cpu_percent <= 50,
+                  'tag-green': process.cpu_percent <= 20,
+                }"
+              >
                 {{ process.cpu_percent }}%
               </span>
             </td>
             <td>
-              <span class="tag" :class="{
-                'tag-red': process.memory_percent > 10,
-                'tag-yellow': process.memory_percent > 5 && process.memory_percent <= 10,
-                'tag-green': process.memory_percent <= 5
-              }">
+              <span
+                class="tag" :class="{
+                  'tag-red': process.memory_percent > 10,
+                  'tag-yellow': process.memory_percent > 5 && process.memory_percent <= 10,
+                  'tag-green': process.memory_percent <= 5,
+                }"
+              >
                 {{ process.memory_percent.toFixed(2) }}%
               </span>
             </td>
             <td>{{ formatBytes(process.memory_info?.rss || 0) }}</td>
             <td>
-              <span class="tag" :class="{
-                'tag-green': process.status === 'running',
-                'tag-yellow': process.status === 'sleeping',
-                'tag-red': process.status === 'stopped'
-              }">
+              <span
+                class="tag" :class="{
+                  'tag-green': process.status === 'running',
+                  'tag-yellow': process.status === 'sleeping',
+                  'tag-red': process.status === 'stopped',
+                }"
+              >
                 {{ process.status }}
               </span>
             </td>
@@ -72,37 +122,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-defineProps({
-  processInfo: {
-    type: Object,
-    default: () => ({ processes: [] })
-  },
-  processSortBy: {
-    type: String,
-    default: 'cpu_percent'
-  },
-  processLimit: {
-    type: String,
-    default: '10'
-  },
-  loading: {
-    type: Boolean,
-    default: false
-  }
-})
-
-defineEmits(['update-sort', 'update-limit'])
-
-const formatBytes = (bytes) => {
-  if (bytes === 0) return '0 B'
-  const k = 1024
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-}
-</script>
 
 <style scoped lang="scss">
 .process-card {

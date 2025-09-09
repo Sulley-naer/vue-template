@@ -1,3 +1,227 @@
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type {
+  CreateNotificationReq,
+  NotificationItem as NotificationItemType,
+  NotificationListReq,
+  NotificationStats,
+} from '@/types/factory'
+import {
+  Bell,
+  Calendar,
+  DocumentRemove,
+  Edit,
+  Plus,
+  Refresh,
+  Search,
+  TrendCharts,
+} from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { onMounted, reactive, ref } from 'vue'
+import { notificationApi } from '@/api/admin/notification'
+import NotificationItem from '@/components/pages/admin/Content/NotificationItem.vue'
+
+// 响应式数据
+const loading = ref(false)
+const submitting = ref(false)
+const markingAllAsRead = ref(false)
+const showCreateDialog = ref(false)
+const editingNotification = ref<NotificationItemType | null>(null)
+const notificationFormRef = ref<FormInstance>()
+
+// 搜索参数
+const searchParams = reactive<NotificationListReq>({
+  query: '',
+  page: 1,
+  page_size: 10,
+  is_active: undefined,
+  is_public: undefined,
+})
+
+// 通知列表数据
+const notificationList = ref<NotificationItemType[]>([])
+const total = ref(0)
+
+// 统计数据
+const stats = ref<NotificationStats>({
+  total: 0,
+  today: 0,
+  this_week: 0,
+  this_month: 0,
+})
+
+// 表单数据
+const notificationForm = reactive<CreateNotificationReq>({
+  title: '',
+  content: '',
+  is_public: true,
+  is_active: true,
+  notify_all: false,
+  email_notification: false,
+})
+
+// 表单验证规则
+const formRules: FormRules = {
+  title: [
+    { required: true, message: '请输入通知标题', trigger: 'blur' },
+    { min: 2, max: 100, message: '标题长度在 2 到 100 个字符', trigger: 'blur' },
+  ],
+  content: [
+    { required: true, message: '请输入通知内容', trigger: 'blur' },
+    { min: 5, max: 500, message: '内容长度在 5 到 500 个字符', trigger: 'blur' },
+  ],
+}
+
+let searchTimer: number | null = null
+
+// 方法
+async function getNotificationList() {
+  loading.value = true
+  try {
+    const response = await notificationApi.getUserNotificationList(searchParams)
+    if (response.code === 200) {
+      notificationList.value = response.data.notifications
+      total.value = response.data.total
+    }
+    else {
+      ElMessage.error(response.msg || '获取通知列表失败')
+    }
+  }
+  catch (error) {
+    console.error('获取通知列表失败:', error)
+    ElMessage.error('获取通知列表失败，请重试')
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+async function getStats() {
+  try {
+    const response = await notificationApi.getNotificationStats()
+    if (response.code === 200) {
+      stats.value = response.data
+    }
+  }
+  catch (error) {
+    console.error('获取统计数据失败:', error)
+  }
+}
+
+function handleSearch() {
+  if (searchTimer) {
+    clearTimeout(searchTimer)
+  }
+  searchTimer = setTimeout(() => {
+    searchParams.page = 1
+    getNotificationList()
+  }, 500)
+}
+
+function handleFilterChange() {
+  searchParams.page = 1
+  getNotificationList()
+}
+
+function handleSizeChange(size: number) {
+  searchParams.page_size = size
+  searchParams.page = 1
+  getNotificationList()
+}
+
+function handleCurrentChange(page: number) {
+  searchParams.page = page
+  getNotificationList()
+}
+
+function refreshData() {
+  getNotificationList()
+  getStats()
+}
+
+function resetForm() {
+  notificationForm.title = ''
+  notificationForm.content = ''
+  notificationForm.is_active = true
+  notificationForm.notify_all = false
+  notificationForm.email_notification = false
+  editingNotification.value = null
+  notificationFormRef.value?.resetFields()
+}
+
+function resetSearch() {
+  searchParams.page = 1
+  searchParams.page_size = 10
+  searchParams.query = ''
+  searchParams.is_active = true
+  searchParams.is_public = undefined
+  getNotificationList()
+}
+
+async function handleSubmit() {
+  if (!notificationFormRef.value)
+    return
+
+  try {
+    await notificationFormRef.value.validate()
+    submitting.value = true
+
+    const response = editingNotification.value
+      ? await notificationApi.updateNotification({
+        id: editingNotification.value.id,
+        ...notificationForm,
+      })
+      : await notificationApi.createNotification(notificationForm)
+
+    if (response.code === 200) {
+      ElMessage.success(response.msg || `${editingNotification.value ? '更新' : '发布'}成功`)
+      showCreateDialog.value = false
+      resetForm()
+      refreshData()
+    }
+    else {
+      ElMessage.error(response.msg || `${editingNotification.value ? '更新' : '发布'}失败`)
+    }
+  }
+  catch (error) {
+    console.error('提交失败:', error)
+    ElMessage.error('提交失败，请重试')
+  }
+  finally {
+    submitting.value = false
+  }
+}
+
+function handleEdit(id: string | number) {
+  const notification = notificationList.value.find(item => item.id === id)
+  if (notification) {
+    editingNotification.value = notification
+    notificationForm.title = notification.title
+    notificationForm.content = notification.content
+    notificationForm.is_active = notification.is_active ?? true
+    notificationForm.notify_all = notification.notify_all ?? false
+    notificationForm.email_notification = notification.email_notification ?? false
+    showCreateDialog.value = true
+  }
+}
+
+function handleDeleteSuccess(id: string | number) {
+  // 从列表中移除已删除的项
+  const index = notificationList.value.findIndex(item => item.id === id)
+  if (index > -1) {
+    notificationList.value.splice(index, 1)
+    total.value--
+  }
+  refreshData()
+}
+
+// 生命周期
+onMounted(() => {
+  getNotificationList()
+  getStats()
+})
+</script>
+
 <template>
   <div class="content-management-container">
     <!-- 统计卡片 -->
@@ -82,10 +306,9 @@
         <div class="list-header">
           <span class="list-title">通知列表</span>
           <el-space>
-            <el-button :icon="Refresh" @click="refreshData" :loading="loading" size="small">
+            <el-button :icon="Refresh" :loading="loading" size="small" @click="refreshData">
               刷新
             </el-button>
-
           </el-space>
         </div>
       </template>
@@ -119,21 +342,14 @@
     <!-- 分页 -->
     <div class="pagination-container">
       <el-pagination v-model:current-page="searchParams.page" v-model:page-size="searchParams.page_size" :total="total"
-        :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper" @size-change="handleSizeChange"
-        @current-change="handleCurrentChange" background />
+        :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper" background
+        @size-change="handleSizeChange" @current-change="handleCurrentChange" />
     </div>
 
     <!-- 创建/编辑通知对话框 -->
-    <el-dialog
-      v-model="showCreateDialog"
-      :title="editingNotification ? '编辑通知' : '发布通知'"
-      width="650px"
-      :close-on-click-modal="false"
-      :close-on-press-escape="false"
-      destroy-on-close
-      class="notification-dialog"
-      align-center
-    >
+    <el-dialog v-model="showCreateDialog" :title="editingNotification ? '编辑通知' : '发布通知'" width="650px"
+      :close-on-click-modal="false" :close-on-press-escape="false" destroy-on-close class="notification-dialog"
+      align-center>
       <template #header="{ titleId, titleClass }">
         <div class="dialog-header">
           <div class="dialog-icon">
@@ -149,76 +365,41 @@
       </template>
 
       <div class="dialog-content">
-        <el-form
-          ref="notificationFormRef"
-          :model="notificationForm"
-          :rules="formRules"
-          label-width="100px"
-          label-position="left"
-          size="default"
-          class="notification-form"
-        >
+        <el-form ref="notificationFormRef" :model="notificationForm" :rules="formRules" label-width="100px"
+          label-position="left" size="default" class="notification-form">
           <div class="form-section">
-            <h4 class="section-title">基本信息</h4>
+            <h4 class="section-title">
+              基本信息
+            </h4>
             <el-form-item label="通知标题" prop="title" class="form-item">
-              <el-input
-                v-model="notificationForm.title"
-                placeholder="请输入通知标题"
-                maxlength="100"
-                show-word-limit
-                clearable
-                class="form-input"
-              />
+              <el-input v-model="notificationForm.title" placeholder="请输入通知标题" maxlength="100" show-word-limit clearable
+                class="form-input" />
             </el-form-item>
 
             <el-form-item label="通知内容" prop="content" class="form-item">
-              <el-input
-                v-model="notificationForm.content"
-                type="textarea"
-                :rows="6"
-                placeholder="请输入通知内容"
-                maxlength="1000"
-                show-word-limit
-                resize="vertical"
-                class="form-textarea"
-              />
+              <el-input v-model="notificationForm.content" type="textarea" :rows="6" placeholder="请输入通知内容"
+                maxlength="1000" show-word-limit resize="vertical" class="form-textarea" />
             </el-form-item>
           </div>
 
           <div class="form-section">
-            <h4 class="section-title">通知设置</h4>
+            <h4 class="section-title">
+              通知设置
+            </h4>
             <div class="switch-group">
               <el-form-item label="是否启用" class="switch-item">
-                <el-switch
-                  v-model="notificationForm.is_active"
-                  active-text="启用"
-                  inactive-text="未启用"
-                  active-color="var(--el-color-success)"
-                  inactive-color="var(--el-color-info)"
-                  size="default"
-                />
+                <el-switch v-model="notificationForm.is_active" active-text="启用" inactive-text="未启用"
+                  active-color="var(--el-color-success)" inactive-color="var(--el-color-info)" size="default" />
               </el-form-item>
 
               <el-form-item label="通知所有人" class="switch-item">
-                <el-switch
-                  v-model="notificationForm.notify_all"
-                  active-text="是"
-                  inactive-text="否"
-                  active-color="var(--el-color-primary)"
-                  inactive-color="var(--el-color-info)"
-                  size="default"
-                />
+                <el-switch v-model="notificationForm.notify_all" active-text="是" inactive-text="否"
+                  active-color="var(--el-color-primary)" inactive-color="var(--el-color-info)" size="default" />
               </el-form-item>
 
               <el-form-item label="邮件通知" class="switch-item">
-                <el-switch
-                  v-model="notificationForm.email_notification"
-                  active-text="发送"
-                  inactive-text="不发送"
-                  active-color="var(--el-color-warning)"
-                  inactive-color="var(--el-color-info)"
-                  size="default"
-                />
+                <el-switch v-model="notificationForm.email_notification" active-text="发送" inactive-text="不发送"
+                  active-color="var(--el-color-warning)" inactive-color="var(--el-color-info)" size="default" />
               </el-form-item>
             </div>
           </div>
@@ -227,20 +408,10 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button
-            size="large"
-            @click="showCreateDialog = false"
-            class="cancel-btn"
-          >
+          <el-button size="large" class="cancel-btn" @click="showCreateDialog = false">
             取消
           </el-button>
-          <el-button
-            type="primary"
-            size="large"
-            :loading="submitting"
-            @click="handleSubmit"
-            class="submit-btn"
-          >
+          <el-button type="primary" size="large" :loading="submitting" class="submit-btn" @click="handleSubmit">
             <el-icon v-if="!submitting" class="btn-icon">
               <Edit v-if="editingNotification" />
               <Plus v-else />
@@ -250,229 +421,8 @@
         </div>
       </template>
     </el-dialog>
-
-
   </div>
 </template>
-
-<script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
-import {
-  Plus,
-  Refresh,
-  Search,
-  Bell,
-  Calendar,
-  TrendCharts,
-  DocumentRemove,
-  Edit
-} from '@element-plus/icons-vue'
-import { notificationApi } from '@/api/admin/notification'
-import NotificationItem from '@/components/pages/admin/Content/NotificationItem.vue'
-import type {
-  NotificationItem as NotificationItemType,
-  NotificationListReq,
-  CreateNotificationReq,
-  NotificationStats
-} from '@/types/factory'
-
-// 响应式数据
-const loading = ref(false)
-const submitting = ref(false)
-const markingAllAsRead = ref(false)
-const showCreateDialog = ref(false)
-const editingNotification = ref<NotificationItemType | null>(null)
-const notificationFormRef = ref<FormInstance>()
-
-// 搜索参数
-const searchParams = reactive<NotificationListReq>({
-  query: '',
-  page: 1,
-  page_size: 10,
-  is_active: undefined,
-  is_public: undefined,
-})
-
-// 通知列表数据
-const notificationList = ref<NotificationItemType[]>([])
-const total = ref(0)
-
-
-// 统计数据
-const stats = ref<NotificationStats>({
-  total: 0,
-  today: 0,
-  this_week: 0,
-  this_month: 0,
-})
-
-// 表单数据
-const notificationForm = reactive<CreateNotificationReq>({
-  title: '',
-  content: '',
-  is_public: true,
-  is_active: true,
-  notify_all: false,
-  email_notification: false,
-})
-
-// 表单验证规则
-const formRules: FormRules = {
-  title: [
-    { required: true, message: '请输入通知标题', trigger: 'blur' },
-    { min: 2, max: 100, message: '标题长度在 2 到 100 个字符', trigger: 'blur' }
-  ],
-  content: [
-    { required: true, message: '请输入通知内容', trigger: 'blur' },
-    { min: 5, max: 500, message: '内容长度在 5 到 500 个字符', trigger: 'blur' }
-  ]
-}
-
-// @ts-ignore 搜索防抖
-let searchTimer: NodeJS.Timeout | null = null
-
-// 方法
-const getNotificationList = async () => {
-  loading.value = true
-  try {
-    const response = await notificationApi.getUserNotificationList(searchParams)
-    if (response.code === 200) {
-      notificationList.value = response.data.notifications
-      total.value = response.data.total
-
-    } else {
-      ElMessage.error(response.msg || '获取通知列表失败')
-    }
-  } catch (error) {
-    console.error('获取通知列表失败:', error)
-    ElMessage.error('获取通知列表失败，请重试')
-  } finally {
-    loading.value = false
-  }
-}
-
-const getStats = async () => {
-  try {
-    const response = await notificationApi.getNotificationStats()
-    if (response.code === 200) {
-      stats.value = response.data
-    }
-  } catch (error) {
-    console.error('获取统计数据失败:', error)
-  }
-}
-
-const handleSearch = () => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
-  searchTimer = setTimeout(() => {
-    searchParams.page = 1
-    getNotificationList()
-  }, 500)
-}
-
-const handleFilterChange = () => {
-  searchParams.page = 1
-  getNotificationList()
-}
-
-const handleSizeChange = (size: number) => {
-  searchParams.page_size = size
-  searchParams.page = 1
-  getNotificationList()
-}
-
-const handleCurrentChange = (page: number) => {
-  searchParams.page = page
-  getNotificationList()
-}
-
-const refreshData = () => {
-  getNotificationList()
-  getStats()
-}
-
-const resetForm = () => {
-  notificationForm.title = ''
-  notificationForm.content = ''
-  notificationForm.is_active = true
-  notificationForm.notify_all = false
-  notificationForm.email_notification = false
-  editingNotification.value = null
-  notificationFormRef.value?.resetFields()
-}
-
-const resetSearch = () => {
-  searchParams.page = 1
-  searchParams.page_size = 10
-  searchParams.query = ''
-  searchParams.is_active = true
-  searchParams.is_public = undefined
-  getNotificationList()
-}
-
-const handleSubmit = async () => {
-  if (!notificationFormRef.value) return
-
-  try {
-    await notificationFormRef.value.validate()
-    submitting.value = true
-
-    const response = editingNotification.value
-      ? await notificationApi.updateNotification({
-        id: editingNotification.value.id,
-        ...notificationForm
-      })
-      : await notificationApi.createNotification(notificationForm)
-
-    if (response.code === 200) {
-      ElMessage.success(response.msg || `${editingNotification.value ? '更新' : '发布'}成功`)
-      showCreateDialog.value = false
-      resetForm()
-      refreshData()
-    } else {
-      ElMessage.error(response.msg || `${editingNotification.value ? '更新' : '发布'}失败`)
-    }
-  } catch (error) {
-    console.error('提交失败:', error)
-    ElMessage.error('提交失败，请重试')
-  } finally {
-    submitting.value = false
-  }
-}
-
-const handleEdit = (id: string | number) => {
-  const notification = notificationList.value.find(item => item.id === id)
-  if (notification) {
-    editingNotification.value = notification
-    notificationForm.title = notification.title
-    notificationForm.content = notification.content
-    notificationForm.is_active = notification.is_active ?? true
-    notificationForm.notify_all = notification.notify_all ?? false
-    notificationForm.email_notification = notification.email_notification ?? false
-    showCreateDialog.value = true
-  }
-}
-
-const handleDeleteSuccess = (id: string | number) => {
-  // 从列表中移除已删除的项
-  const index = notificationList.value.findIndex(item => item.id === id)
-  if (index > -1) {
-    notificationList.value.splice(index, 1)
-    total.value--
-  }
-  refreshData()
-}
-
-// 生命周期
-onMounted(() => {
-  getNotificationList()
-  getStats()
-})
-</script>
 
 <style scoped>
 .content-management {

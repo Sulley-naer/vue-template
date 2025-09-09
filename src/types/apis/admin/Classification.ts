@@ -1,21 +1,21 @@
-import { type Response } from "../../factory";
+import type { Response } from '../../factory'
 
 // ---  分类列表接口 Get ---- \\
 export interface categories {
-  "id": number,
-  "name": string,
-  "category_type": category_type,
-  "description": string,
-  "handling_method": string,
-  "icon": string,
-  "color": string,
-  "created_at": string | Date,
-  "updated_at": string | Date
+  id: number
+  name: string
+  category_type: category_type
+  description: string
+  handling_method: string
+  icon: string
+  color: string
+  created_at: string | Date
+  updated_at: string | Date
 }
 
 export enum category_type {
-  object = "object",
-  text = "text"
+  object = 'object',
+  text = 'text',
 }
 
 export interface GetCategoriesResponse extends Response<categories[]> {
@@ -27,12 +27,12 @@ export interface GetCategoriesResponse extends Response<categories[]> {
 // ---  新增分类接口 Post ---- \\
 
 export interface PostCategoriesParams {
-  "name": string,
-  "category_type": category_type,
-  "description": string,
-  "handling_method": string,
-  "icon": string,
-  "color": string
+  name: string
+  category_type: category_type
+  description: string
+  handling_method: string
+  icon: string
+  color: string
 }
 
 export interface PostCategoriesResponse extends Response<categories> {
@@ -40,7 +40,6 @@ export interface PostCategoriesResponse extends Response<categories> {
   msg: string
   data: categories
 }
-
 
 // --- 获取检测详情接口 Get ---- \\
 export interface GetCategoryDetailParams {
