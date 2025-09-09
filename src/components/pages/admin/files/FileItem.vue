@@ -1,37 +1,31 @@
 <template>
-  <div 
-    class="bg-white rounded-xl border border-gray-200 cursor-pointer transition-all duration-300 ease-out overflow-hidden flex items-center p-4 gap-4 relative hover:-translate-y-0.5 hover:shadow-xl hover:border-blue-400" 
-    @click="handleClick"
-    @contextmenu.prevent="handleContextMenu"
-  >
+  <div
+    class="bg-white rounded-xl border border-gray-200 cursor-pointer transition-all duration-300 ease-out overflow-hidden flex items-center p-4 gap-4 relative hover:-translate-y-0.5 hover:shadow-xl hover:border-blue-400"
+    @click="handleClick" @contextmenu.prevent="handleContextMenu">
     <!-- 文件图标/预览 -->
-    <div class="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden relative bg-slate-50 flex items-center justify-center">
+    <div
+      class="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden relative bg-slate-50 flex items-center justify-center">
       <!-- 图片预览 -->
       <div v-if="file.file_type === 'image'" class="w-full h-full">
-        <el-image 
-          :src="getFileUrl(file.file_path)" 
-          fit="cover" 
-          class="w-full h-full rounded-lg"
-          :preview-src-list="[getFileUrl(file.file_path)]" 
-          :preview-teleported="true"
-          :hide-on-click-modal="true"
-          :z-index="9999"
-          @click.stop 
-        />
+        <el-image :src="getFileUrl(file.file_path)" fit="cover" class="w-full h-full rounded-lg"
+          :preview-src-list="[getFileUrl(file.file_path)]" :preview-teleported="true" :hide-on-click-modal="true"
+          :z-index="9999" @click.stop />
       </div>
       <!-- 视频预览 -->
       <div v-else-if="file.file_type === 'media'" class="w-full h-full relative bg-black rounded-lg overflow-hidden">
         <video :src="getFileUrl(file.file_path)" class="w-full h-full object-cover" preload="metadata" muted>
           您的浏览器不支持视频播放
         </video>
-        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 rounded-full w-8 h-8 flex items-center justify-center text-white backdrop-blur-sm">
+        <div
+          class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-60 rounded-full w-8 h-8 flex items-center justify-center text-white backdrop-blur-sm">
           <el-icon :size="20">
             <VideoPlay />
           </el-icon>
         </div>
       </div>
       <!-- 其他文件类型图标 -->
-      <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg">
+      <div v-else
+        class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg">
         <el-icon :size="32" class="text-white drop-shadow-md">
           <component :is="getFileIcon(file.file_type)" />
         </el-icon>
@@ -68,14 +62,14 @@
 </template>
 
 <script setup lang="ts">
-import { 
-  View, 
-  Delete, 
-  Document, 
-  Picture, 
-  VideoPlay, 
-  Headset, 
-  Files 
+import {
+  View,
+  Delete,
+  Document,
+  Picture,
+  VideoPlay,
+  Headset,
+  Files
 } from '@element-plus/icons-vue'
 import type { FileItem } from '@/types/factory'
 

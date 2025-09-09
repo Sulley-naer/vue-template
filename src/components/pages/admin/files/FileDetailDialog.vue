@@ -1,17 +1,12 @@
 <template>
-  <el-dialog 
-    v-model="visible" 
-    :title="null" 
-    width="700px" 
-    :show-close="false"
-    align-center
-    @update:model-value="handleVisibleChange"
-  >
+  <el-dialog v-model="visible" :title="null" width="700px" :show-close="false" align-center
+    @update:model-value="handleVisibleChange">
     <div v-if="file" class="p-6">
       <!-- 弹窗头部 -->
       <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
         <div class="flex items-center gap-4">
-          <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+          <div
+            class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
             <el-icon :size="32" class="text-white">
               <component :is="getFileIcon(file.file_type)" />
             </el-icon>
@@ -34,17 +29,9 @@
         <!-- 图片预览 -->
         <div v-if="file.file_type === 'image'" class="bg-gray-50 rounded-xl p-4">
           <div class="flex justify-center">
-            <el-image 
-              :src="getFileUrl(file.file_path)"
-              :preview-src-list="[getFileUrl(file.file_path)]" 
-              fit="contain" 
-              class="max-h-80 rounded-lg"
-              :preview-teleported="true"
-              :hide-on-click-modal="true"
-              :z-index="9999"
-              :lazy="true"
-              @click.stop
-            >
+            <el-image :src="getFileUrl(file.file_path)" :preview-src-list="[getFileUrl(file.file_path)]" fit="contain"
+              class="max-h-80 rounded-lg" :preview-teleported="true" :hide-on-click-modal="true" :z-index="9999"
+              :lazy="true" @click.stop>
               <template #error>
                 <div class="flex flex-col items-center justify-center h-40 text-gray-400">
                   <el-icon :size="48">
@@ -123,14 +110,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { 
-  View, 
-  Delete, 
-  Document, 
-  Picture, 
-  VideoPlay, 
-  Headset, 
-  Files 
+import {
+  View,
+  Delete,
+  Document,
+  Picture,
+  VideoPlay,
+  Headset,
+  Files
 } from '@element-plus/icons-vue'
 import type { FileItem } from '@/types/factory'
 
