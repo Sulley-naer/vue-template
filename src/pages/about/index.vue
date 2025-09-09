@@ -46,14 +46,15 @@
         <RevealMotion :delay="0">
           <h2 class="text-3xl font-bold text-center mb-12">技术优势</h2>
         </RevealMotion>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <RevealMotion v-for="(feature, i) in features" :key="feature.title" :delay="i * 0.1">
             <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl">
               <div class="card-body p-6">
                 <div class="flex items-center mb-4">
                   <div class="p-3 rounded-full bg-primary/10 text-primary mr-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="feature.icon" />
                     </svg>
                   </div>
@@ -73,29 +74,30 @@
         <RevealMotion :delay="0">
           <h2 class="text-3xl font-bold text-center mb-12">AI模型</h2>
         </RevealMotion>
-        
+
         <!-- 加载状态 -->
         <div v-if="loading" class="flex justify-center py-12">
           <span class="loading loading-spinner loading-lg"></span>
         </div>
-        
+
         <!-- 错误状态 -->
         <div v-else-if="error" class="alert alert-error shadow-lg mb-8 rounded-2xl">
           <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>{{ error }}</span>
           </div>
         </div>
-        
+
         <!-- 模型列表 -->
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <RevealMotion v-for="(model, i) in models" :key="model.id" :delay="i * 0.1">
             <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl"
-                 @mouseenter="showModelTooltip(model, $event)"
-                 @mouseleave="hideModelTooltip"
-                 @mousemove="updateTooltipPosition">
+              @mouseenter="showModelTooltip(model, $event)" @mouseleave="hideModelTooltip"
+              @mousemove="updateTooltipPosition">
               <div class="card-body p-6">
                 <div class="flex justify-between items-start mb-4">
                   <h3 class="card-title text-lg m-0">{{ model.name }}</h3>
@@ -103,7 +105,7 @@
                     {{ model.is_active ? '激活' : '未激活' }}
                   </div>
                 </div>
-                
+
                 <div class="space-y-3">
                   <div class="flex justify-between">
                     <span class="opacity-70">置信度阈值</span>
@@ -122,7 +124,7 @@
                     <span class="font-mono">{{ model.input_size }}×{{ model.input_size }}</span>
                   </div>
                 </div>
-                
+
                 <div class="card-actions justify-between mt-4">
                   <div class="text-sm opacity-70">
                     创建于 {{ new Date(model.created_at).toLocaleDateString() }}
@@ -137,18 +139,121 @@
         </div>
       </div>
     </section>
+
+    <!-- 数据集信息 -->
+    <section class="py-16">
+      <div class="max-w-6xl mx-auto px-4">
+        <RevealMotion :delay="0">
+          <h2 class="text-3xl font-bold text-center mb-12">数据集概览</h2>
+        </RevealMotion>
+
+        <!-- 加载状态 -->
+        <div v-if="datasetLoading" class="flex justify-center py-12">
+          <span class="loading loading-spinner loading-lg"></span>
+        </div>
+
+        <!-- 错误状态 -->
+        <div v-else-if="datasetError" class="alert alert-error shadow-lg mb-8 rounded-2xl">
+          <div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ datasetError }}</span>
+          </div>
+        </div>
+
+        <!-- 数据集概览 -->
+        <div v-else-if="dataset" class="mb-12">
+          <RevealMotion :delay="0.1">
+            <div class="card bg-base-100 shadow-sm rounded-2xl">
+              <div class="card-body">
+                <h3 class="card-title text-xl mb-4">整体统计</h3>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  <div class="stat">
+                    <div class="stat-title">分类数量</div>
+                    <div class="stat-value text-2xl">{{ dataset.overview.total_categories }}</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-title">图片总数</div>
+                    <div class="stat-value text-2xl">{{ dataset.overview.total_images.toLocaleString() }}</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-title">训练集</div>
+                    <div class="stat-value text-2xl">{{ dataset.overview.train_images.toLocaleString() }}</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-title">验证集</div>
+                    <div class="stat-value text-2xl">{{ dataset.overview.val_images.toLocaleString() }}</div>
+                  </div>
+                  <div class="stat">
+                    <div class="stat-title">数据集大小</div>
+                    <div class="stat-value text-2xl">{{ dataset.overview.dataset_size.toFixed(2) }} MB</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </RevealMotion>
+        </div>
+
+        <!-- 分类详情 -->
+        <div v-if="dataset" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <RevealMotion v-for="(category, i) in dataset.categories" :key="category.id" :delay="(i % 5) * 0.1">
+            <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl">
+              <div class="card-body p-6">
+                <h3 class="card-title text-lg m-0 mb-2 flex justify-between">
+                  <span>{{ category.name }}</span>
+                  <span class="badge badge-primary">{{ category.id }}</span>
+                </h3>
+
+                <div class="space-y-3">
+                  <div class="flex justify-between">
+                    <span class="opacity-70">训练集数量</span>
+                    <span class="font-mono">{{ category.train_count.toLocaleString() }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">验证集数量</span>
+                    <span class="font-mono">{{ category.val_count.toLocaleString() }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="opacity-70">总计</span>
+                    <span class="font-mono">{{ category.total_count.toLocaleString() }}</span>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <div class="text-sm opacity-70 mb-2">样本图片</div>
+                  <div class="flex flex-wrap gap-1">
+                    <div v-for="(img, imgIndex) in category.sample_images.slice(0, 3)" :key="imgIndex"
+                      class="w-12 h-12 rounded-lg overflow-hidden border border-base-200">
+                      <img :src="`${serverPath}${img}`" :alt="`${category.name} sample ${imgIndex + 1}`"
+                        class="w-full h-full object-cover">
+                    </div>
+                    <div v-if="category.sample_images.length > 3"
+                      class="w-12 h-12 rounded-lg overflow-hidden border border-base-200 flex items-center justify-center">
+                      <span class="text-xs opacity-70">+{{ category.sample_images.length - 3 }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </RevealMotion>
+        </div>
+      </div>
+    </section>
   </div>
-  
+
   <!-- 页脚 -->
   <footer class="border-t border-base-200 py-4 text-center text-sm opacity-70">
     {{ footerText }}
   </footer>
-  
+
   <!-- 模型详情tooltip -->
   <transition name="tooltip-fade">
-    <div v-if="tooltipVisible && tooltipContent" 
-         class="fixed z-50 bg-base-300 border border-base-200 rounded-lg shadow-lg p-4 w-80 pointer-events-none"
-         :style="{ left: tooltipPosition.x + 'px', top: tooltipPosition.y + 'px' }">
+    <div v-if="tooltipVisible && tooltipContent"
+      class="fixed z-50 bg-base-300 border border-base-200 rounded-lg shadow-lg p-4 w-80 pointer-events-none"
+      :style="{ left: tooltipPosition.x + 'px', top: tooltipPosition.y + 'px' }">
       <div class="font-bold text-lg mb-2">{{ tooltipContent.name }}</div>
       <div class="space-y-2 text-sm">
         <div class="flex justify-between">
@@ -195,11 +300,12 @@
 <script setup lang="ts">
 import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed } from "vue";
 import { Motion } from "motion-v";
-import { getYoloModels } from '@/api/common/models'
-import type { YoloModel } from '@/api/common/models'
+import { getYoloModels, getDataset } from '@/api/common/models'
+import type { YoloModel, Dataset } from '@/api/common/models'
 
 // 获取页脚文本
 const footerText = import.meta.env.VITE_APP_FOOTER || "版权所有 © 2025 HZSYSTEM";
+const serverPath = import.meta.env.VITE_SERVER_PATH || "";
 
 // RevealMotion 组件定义（复用首页的动画组件）
 type RevealProps = { delay?: number };
@@ -262,6 +368,9 @@ const tooltipTimer = ref<number | null>(null);
 
 // API数据
 const models = ref<YoloModel[]>([]);
+const dataset = ref<Dataset | null>(null);
+const datasetLoading = ref(false);
+const datasetError = ref('');
 
 // 技术优势特性
 const features = [
@@ -302,7 +411,7 @@ const loadModels = async () => {
   try {
     loading.value = true;
     error.value = '';
-    
+
     const response = await getYoloModels();
     if (response.code === 200) {
       models.value = response.data;
@@ -317,16 +426,36 @@ const loadModels = async () => {
   }
 };
 
+// 加载数据集
+const loadDataset = async () => {
+  try {
+    datasetLoading.value = true;
+    datasetError.value = '';
+
+    const response = await getDataset();
+    if (response.code === 200) {
+      dataset.value = response.data;
+    } else {
+      datasetError.value = response.msg || '加载数据集失败';
+    }
+  } catch (err) {
+    console.error('加载数据集失败:', err);
+    datasetError.value = '加载数据集时发生错误';
+  } finally {
+    datasetLoading.value = false;
+  }
+};
+
 // 显示模型详情tooltip
 const showModelTooltip = (model: YoloModel, event: MouseEvent) => {
   // 清除之前的定时器
   if (tooltipTimer.value) {
     clearTimeout(tooltipTimer.value);
   }
-  
+
   // 立即更新位置
   updateTooltipPosition(event);
-  
+
   // 设置0.3秒延迟显示
   tooltipTimer.value = window.setTimeout(() => {
     tooltipContent.value = model;
@@ -341,7 +470,7 @@ const hideModelTooltip = () => {
     clearTimeout(tooltipTimer.value);
     tooltipTimer.value = null;
   }
-  
+
   tooltipVisible.value = false;
   tooltipContent.value = null;
 };
@@ -351,25 +480,26 @@ const updateTooltipPosition = (event: MouseEvent) => {
   // 添加边界检查，确保tooltip不会超出视窗
   const tooltipWidth = 320; // 80 * 4 (w-80 = 20rem = 320px)
   const tooltipHeight = 240; // 估计高度
-  
+
   let x = event.clientX + 10;
   let y = event.clientY + 10;
-  
+
   // 边界检查
   if (x + tooltipWidth > window.innerWidth) {
     x = window.innerWidth - tooltipWidth - 10;
   }
-  
+
   if (y + tooltipHeight > window.innerHeight) {
     y = window.innerHeight - tooltipHeight - 10;
   }
-  
+
   tooltipPosition.value = { x, y };
 };
 
 // 页面初始化
 onMounted(async () => {
   await loadModels();
+  await loadDataset();
 });
 </script>
 

@@ -42,3 +42,54 @@ export function getYoloModelDetail(id: number): Promise<YoloModel> {
     method: 'get'
   })
 }
+
+// 数据集相关接口
+
+// 数据集概览类型
+export interface DatasetOverview {
+  total_categories: number
+  total_images: number
+  train_images: number
+  val_images: number
+  dataset_size: number
+}
+
+// 数据集分类类型
+export interface DatasetCategory {
+  id: string
+  name: string
+  train_count: number
+  val_count: number
+  total_count: number
+  sample_images: string[]
+}
+
+// 数据集配置类型
+export interface DatasetConfig {
+  train: string
+  val: string
+  nc: number
+  names: string[]
+}
+
+// 数据集完整类型
+export interface Dataset {
+  overview: DatasetOverview
+  categories: DatasetCategory[]
+  config: DatasetConfig
+}
+
+// 获取数据集响应类型
+export interface DatasetResponse {
+  code: number
+  msg: string | null
+  data: Dataset
+}
+
+// 获取数据集
+export function getDataset(): Promise<DatasetResponse> {
+  return serviceAxios({
+    url: '/detection/dataset/',
+    method: 'get'
+  })
+}

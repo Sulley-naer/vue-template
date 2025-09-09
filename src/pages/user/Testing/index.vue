@@ -3,13 +3,13 @@
     <!-- Hero：YOLO检测标题 -->
     <section class="pt-20 pb-12 flex items-center justify-center">
       <div class="max-w-4xl w-full px-4 text-center space-y-6">
-        <RevealMotion :delay="0">
+        <RevealMotion :delay="1.0">
           <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight  from-primary to-secondary">
             YOLO目标检测
           </h1>
         </RevealMotion>
 
-        <RevealMotion :delay="0.1">
+        <RevealMotion :delay="1.1">
           <p class="text-lg md:text-xl opacity-80 max-w-2xl mx-auto">
             上传图片或视频，使用先进的YOLO算法进行实时目标检测
           </p>
@@ -21,342 +21,378 @@
     <section class="py-6 flex-1">
       <div class="max-w-4xl mx-auto px-4">
         <!-- 选择文件区域 -->
-        <div class="card bg-base-100 shadow-lg rounded-2xl mb-8 border border-base-200">
-          <div class="card-body p-6">
-            <h2 class="card-title text-2xl mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-              </svg>
-              上传文件
-            </h2>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <!-- 模型选择 -->
-              <div class="form-control w-full">
-                <label class="label">
-                  <span class="label-text font-medium">选择检测模型</span>
-                </label>
-                <select class="select select-bordered w-full" v-model="selectedModelId">
-                  <option disabled :value="null">请选择检测模型</option>
-                  <option v-for="model in models" :key="model.id" :value="model.id">
-                    {{ model.name }} 
-                    <span v-if="model.is_active" class="badge badge-success badge-sm ml-2">激活</span>
-                  </option>
-                </select>
-                <label class="label">
-                  <span class="label-text-alt">选择用于检测的YOLO模型</span>
-                </label>
+        <RevealMotion :delay="1.2">
+          <div class="card bg-base-100 shadow-lg rounded-2xl mb-8 border border-base-200">
+            <div class="card-body p-6">
+              <RevealMotion :delay="1.25">
+                <h2 class="card-title text-2xl mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  上传文件
+                </h2>
+              </RevealMotion>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 模型选择 -->
+                <RevealMotion :delay="1.3">
+                  <div class="form-control w-full">
+                    <label class="label">
+                      <span class="label-text font-medium">选择检测模型</span>
+                    </label>
+                    <select class="select select-bordered w-full" v-model="selectedModelId">
+                      <option disabled :value="null">请选择检测模型</option>
+                      <option v-for="model in models" :key="model.id" :value="model.id">
+                        {{ model.name }} 
+                        <span v-if="model.is_active" class="badge badge-success badge-sm ml-2">激活</span>
+                      </option>
+                    </select>
+                    <label class="label">
+                      <span class="label-text-alt">选择用于检测的YOLO模型</span>
+                    </label>
+                  </div>
+                </RevealMotion>
+                
+                <!-- 文件上传 -->
+                <RevealMotion :delay="1.35">
+                  <div class="form-control w-full">
+                    <label class="label">
+                      <span class="label-text font-medium">上传媒体文件</span>
+                    </label>
+                    <input type="file" class="file-input file-input-bordered w-full" 
+                          accept="image/*,video/*" @change="handleFileSelect" ref="fileInput" />
+                    <label class="label">
+                      <span class="label-text-alt">支持 JPG, PNG, MP4, AVI 等格式</span>
+                    </label>
+                  </div>
+                </RevealMotion>
               </div>
               
-              <!-- 文件上传 -->
-              <div class="form-control w-full">
-                <label class="label">
-                  <span class="label-text font-medium">上传媒体文件</span>
-                </label>
-                <input type="file" class="file-input file-input-bordered w-full" 
-                       accept="image/*,video/*" @change="handleFileSelect" ref="fileInput" />
-                <label class="label">
-                  <span class="label-text-alt">支持 JPG, PNG, MP4, AVI 等格式</span>
-                </label>
-              </div>
-            </div>
-            
-            <!-- 检测按钮 -->
-            <div class="card-actions justify-center mt-6">
-              <button class="btn btn-primary btn-lg w-full md:w-auto" 
-                      :disabled="!selectedFile || loading || !selectedModelId" 
-                      @click="performDetection">
-                <span v-if="loading" class="loading loading-spinner"></span>
-                <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-                </svg>
-                {{ loading ? '检测中...' : '开始检测' }}
-              </button>
-              <button class="btn btn-ghost mt-2 md:mt-0 md:ml-2" @click="reset">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                重置
-              </button>
+              <!-- 检测按钮 -->
+              <RevealMotion :delay="1.4">
+                <div class="card-actions justify-center mt-6">
+                  <button class="btn btn-primary btn-lg w-full md:w-auto" 
+                          :disabled="!selectedFile || loading || !selectedModelId" 
+                          @click="performDetection">
+                    <span v-if="loading" class="loading loading-spinner"></span>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                    </svg>
+                    {{ loading ? '检测中...' : '开始检测' }}
+                  </button>
+                  <button class="btn btn-ghost mt-2 md:mt-0 md:ml-2" @click="reset">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    重置
+                  </button>
+                </div>
+              </RevealMotion>
             </div>
           </div>
-        </div>
+        </RevealMotion>
 
         <!-- 检测结果 -->
-        <div v-if="detectionResult || videoDetectionResult" class="card bg-base-100 shadow-lg rounded-2xl border border-base-200">
-          <div class="card-body p-6">
-            <h2 class="card-title text-2xl mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              检测结果
-            </h2>
-            
-            <!-- 图片检测结果 -->
-            <div v-if="detectionResult">
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- 原图 -->
-                <div class="bg-base-200 rounded-xl p-4">
-                  <h3 class="font-bold text-lg mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                    原始图片
-                  </h3>
-                  <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                       style="min-height: 300px;">
-                    <img v-if="originalImage" :src="originalImage" alt="原图" class="max-w-full max-h-80 object-contain" />
-                    <div v-else class="text-center p-8">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <p class="mt-2 opacity-70">无图片</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- 结果图 -->
-                <div class="bg-base-200 rounded-xl p-4">
-                  <h3 class="font-bold text-lg mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    检测结果
-                  </h3>
-                  <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                       style="min-height: 300px;">
-                    <img v-if="resultImage" :src="resultImage" alt="检测结果" class="max-w-full max-h-80 object-contain" />
-                    <div v-else class="text-center p-8">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <p class="mt-2 opacity-70">等待检测结果</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- 检测信息 -->
-              <div class="mt-8">
-                <h3 class="font-bold text-lg mb-4 flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <RevealMotion :delay="1.45" v-if="detectionResult || videoDetectionResult">
+          <div class="card bg-base-100 shadow-lg rounded-2xl border border-base-200">
+            <div class="card-body p-6">
+              <RevealMotion :delay="1.5">
+                <h2 class="card-title text-2xl mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
-                  检测详情
-                </h3>
+                  检测结果
+                </h2>
+              </RevealMotion>
+              
+              <!-- 图片检测结果 -->
+              <div v-if="detectionResult">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <!-- 原图 -->
+                  <RevealMotion :delay="1.55">
+                    <div class="bg-base-200 rounded-xl p-4">
+                      <h3 class="font-bold text-lg mb-3 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        原始图片
+                      </h3>
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
+                          style="min-height: 300px;">
+                        <img v-if="originalImage" :src="originalImage" alt="原图" class="max-w-full max-h-80 object-contain" />
+                        <div v-else class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          <p class="mt-2 opacity-70">无图片</p>
+                        </div>
+                      </div>
+                    </div>
+                  </RevealMotion>
+                  
+                  <!-- 结果图 -->
+                  <RevealMotion :delay="1.6">
+                    <div class="bg-base-200 rounded-xl p-4">
+                      <h3 class="font-bold text-lg mb-3 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        检测结果
+                      </h3>
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
+                          style="min-height: 300px;">
+                        <img v-if="resultImage" :src="resultImage" alt="检测结果" class="max-w-full max-h-80 object-contain" />
+                        <div v-else class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <p class="mt-2 opacity-70">等待检测结果</p>
+                        </div>
+                      </div>
+                    </div>
+                  </RevealMotion>
+                </div>
                 
-                <div class="overflow-x-auto">
-                  <table class="table table-zebra w-full">
-                    <thead>
-                      <tr>
-                        <th>检测项</th>
-                        <th>置信度</th>
-                        <th>边界框坐标</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(detection, index) in detectionResult.detections" :key="index">
-                        <td>
-                          <div class="flex items-center">
-                            <div class="badge badge-primary mr-2">{{ detection.class_id }}</div>
-                            {{ detection.class_name }}
-                          </div>
-                        </td>
-                        <td>
-                          <div class="w-32">
-                            <div class="flex items-center">
-                              <div class="w-full bg-base-200 rounded-full h-2 mr-2">
-                                <div class="bg-primary h-2 rounded-full" 
-                                     :style="{ width: (detection.confidence * 100) + '%' }"></div>
+                <!-- 检测信息 -->
+                <div class="mt-8">
+                  <RevealMotion :delay="1.65">
+                    <h3 class="font-bold text-lg mb-4 flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      检测详情
+                    </h3>
+                  </RevealMotion>
+                  
+                  <RevealMotion :delay="1.7">
+                    <div class="overflow-x-auto">
+                      <table class="table table-zebra w-full">
+                        <thead>
+                          <tr>
+                            <th>检测项</th>
+                            <th>置信度</th>
+                            <th>边界框坐标</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr v-for="(detection, index) in detectionResult.detections" :key="index">
+                            <td>
+                              <div class="flex items-center">
+                                <div class="badge badge-primary mr-2">{{ detection.class_id }}</div>
+                                {{ detection.class_name }}
                               </div>
-                              <span>{{ (detection.confidence * 100).toFixed(1) }}%</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="text-sm">
-                            <div>({{ detection.bbox.x1.toFixed(1) }}, {{ detection.bbox.y1.toFixed(1) }})</div>
-                            <div>({{ detection.bbox.x2.toFixed(1) }}, {{ detection.bbox.y2.toFixed(1) }})</div>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                
-                <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-primary">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
+                            </td>
+                            <td>
+                              <div class="w-32">
+                                <div class="flex items-center">
+                                  <div class="w-full bg-base-200 rounded-full h-2 mr-2">
+                                    <div class="bg-primary h-2 rounded-full" 
+                                        :style="{ width: (detection.confidence * 100) + '%' }"></div>
+                                  </div>
+                                  <span>{{ (detection.confidence * 100).toFixed(1) }}%</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div class="text-sm">
+                                <div>({{ detection.bbox.x1.toFixed(1) }}, {{ detection.bbox.y1.toFixed(1) }})</div>
+                                <div>({{ detection.bbox.x2.toFixed(1) }}, {{ detection.bbox.y2.toFixed(1) }})</div>
+                              </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
-                    <div class="stat-title">检测耗时</div>
-                    <div class="stat-value text-2xl">{{ detectionResult.processing_time.toFixed(2) }}ms</div>
-                  </div>
+                  </RevealMotion>
                   
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-secondary">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
+                  <RevealMotion :delay="1.75">
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-primary">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">检测耗时</div>
+                        <div class="stat-value text-2xl">{{ detectionResult.processing_time.toFixed(2) }}ms</div>
+                      </div>
+                      
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-secondary">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">检测数量</div>
+                        <div class="stat-value text-2xl">{{ detectionResult.detections.length }}</div>
+                      </div>
+                      
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-success">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">检测状态</div>
+                        <div class="stat-value text-2xl" :class="detectionResult.success ? 'text-success' : 'text-error'">
+                          {{ detectionResult.success ? '成功' : '失败' }}
+                        </div>
+                      </div>
                     </div>
-                    <div class="stat-title">检测数量</div>
-                    <div class="stat-value text-2xl">{{ detectionResult.detections.length }}</div>
-                  </div>
-                  
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-success">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <div class="stat-title">检测状态</div>
-                    <div class="stat-value text-2xl" :class="detectionResult.success ? 'text-success' : 'text-error'">
-                      {{ detectionResult.success ? '成功' : '失败' }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- 视频检测结果 -->
-            <div v-if="videoDetectionResult">
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- 原视频 -->
-                <div class="bg-base-200 rounded-xl p-4">
-                  <h3 class="font-bold text-lg mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    原始视频
-                  </h3>
-                  <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                       style="min-height: 300px;">
-                    <video v-if="originalVideo" :src="originalVideo" controls class="max-w-full max-h-80"></video>
-                    <div v-else class="text-center p-8">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                      </svg>
-                      <p class="mt-2 opacity-70">无视频</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- 结果视频 -->
-                <div class="bg-base-200 rounded-xl p-4">
-                  <h3 class="font-bold text-lg mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    检测结果
-                  </h3>
-                  <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
-                       style="min-height: 300px;">
-                    <video v-if="resultVideo" :src="resultVideo" controls class="max-w-full max-h-80"></video>
-                    <div v-else class="text-center p-8">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <p class="mt-2 opacity-70">等待检测结果</p>
-                    </div>
-                  </div>
+                  </RevealMotion>
                 </div>
               </div>
               
-              <!-- 视频检测信息 -->
-              <div class="mt-8">
-                <h3 class="font-bold text-lg mb-4 flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  帧检测详情
-                </h3>
-                
-                <div class="overflow-x-auto">
-                  <table class="table table-zebra w-full">
-                    <thead>
-                      <tr>
-                        <th>帧索引</th>
-                        <th>时间戳</th>
-                        <th>检测数量</th>
-                        <th>检测项</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(frame, index) in videoDetectionResult.frame_detections" :key="index">
-                        <td>{{ frame.frame_index }}</td>
-                        <td>{{ frame.timestamp.toFixed(2) }}s</td>
-                        <td>{{ frame.detections.length }}</td>
-                        <td>
-                          <div class="flex flex-wrap gap-1">
-                            <span v-for="(detection, dIndex) in frame.detections" :key="dIndex" 
-                                  class="badge badge-sm" 
-                                  :class="getConfidenceClass(detection.confidence)">
-                              {{ detection.class_name }} ({{ (detection.confidence * 100).toFixed(0) }}%)
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+              <!-- 视频检测结果 -->
+              <div v-if="videoDetectionResult">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  <!-- 原视频 -->
+                  <RevealMotion :delay="0.55">
+                    <div class="bg-base-200 rounded-xl p-4">
+                      <h3 class="font-bold text-lg mb-3 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        原始视频
+                      </h3>
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
+                          style="min-height: 300px;">
+                        <video v-if="originalVideo" :src="originalVideo" controls class="max-w-full max-h-80"></video>
+                        <div v-else class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                          <p class="mt-2 opacity-70">无视频</p>
+                        </div>
+                      </div>
+                    </div>
+                  </RevealMotion>
+                  
+                  <!-- 结果视频 -->
+                  <RevealMotion :delay="0.6">
+                    <div class="bg-base-200 rounded-xl p-4">
+                      <h3 class="font-bold text-lg mb-3 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        检测结果
+                      </h3>
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center" 
+                          style="min-height: 300px;">
+                        <video v-if="resultVideo" :src="resultVideo" controls class="max-w-full max-h-80"></video>
+                        <div v-else class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <p class="mt-2 opacity-70">等待检测结果</p>
+                        </div>
+                      </div>
+                    </div>
+                  </RevealMotion>
                 </div>
                 
-                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-primary">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                <!-- 视频检测信息 -->
+                <div class="mt-8">
+                  <RevealMotion :delay="0.65">
+                    <h3 class="font-bold text-lg mb-4 flex items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                    </div>
-                    <div class="stat-title">总帧数</div>
-                    <div class="stat-value text-2xl">{{ videoDetectionResult.summary.total_frames }}</div>
-                  </div>
+                      帧检测详情
+                    </h3>
+                  </RevealMotion>
                   
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-secondary">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
+                  <RevealMotion :delay="0.7">
+                    <div class="overflow-x-auto">
+                      <table class="table table-zebra w-full">
+                        <thead>
+                          <tr>
+                            <th>帧索引</th>
+                            <th>时间戳</th>
+                            <th>检测数量</th>
+                            <th>检测项</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr v-for="(frame, index) in videoDetectionResult.frame_detections" :key="index">
+                            <td>{{ frame.frame_index }}</td>
+                            <td>{{ frame.timestamp.toFixed(2) }}s</td>
+                            <td>{{ frame.detections.length }}</td>
+                            <td>
+                              <div class="flex flex-wrap gap-1">
+                                <span v-for="(detection, dIndex) in frame.detections" :key="dIndex" 
+                                      class="badge badge-sm" 
+                                      :class="getConfidenceClass(detection.confidence)">
+                                  {{ detection.class_name }} ({{ (detection.confidence * 100).toFixed(0) }}%)
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
-                    <div class="stat-title">处理帧数</div>
-                    <div class="stat-value text-2xl">{{ videoDetectionResult.summary.processed_frames }}</div>
-                  </div>
+                  </RevealMotion>
                   
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-accent">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
+                  <RevealMotion :delay="0.75">
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-primary">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">总帧数</div>
+                        <div class="stat-value text-2xl">{{ videoDetectionResult.summary.total_frames }}</div>
+                      </div>
+                      
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-secondary">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">处理帧数</div>
+                        <div class="stat-value text-2xl">{{ videoDetectionResult.summary.processed_frames }}</div>
+                      </div>
+                      
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-accent">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">检测总数</div>
+                        <div class="stat-value text-2xl">{{ videoDetectionResult.summary.total_detections }}</div>
+                      </div>
+                      
+                      <div class="stat bg-base-200 rounded-box">
+                        <div class="stat-figure text-success">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div class="stat-title">检测耗时</div>
+                        <div class="stat-value text-2xl">{{ videoDetectionResult.processing_time.toFixed(2) }}ms</div>
+                      </div>
                     </div>
-                    <div class="stat-title">检测总数</div>
-                    <div class="stat-value text-2xl">{{ videoDetectionResult.summary.total_detections }}</div>
-                  </div>
-                  
-                  <div class="stat bg-base-200 rounded-box">
-                    <div class="stat-figure text-success">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <div class="stat-title">检测耗时</div>
-                    <div class="stat-value text-2xl">{{ videoDetectionResult.processing_time.toFixed(2) }}ms</div>
-                  </div>
+                  </RevealMotion>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </RevealMotion>
 
         <!-- 错误信息 -->
-        <div v-if="error" class="alert alert-error shadow-lg mb-8 rounded-2xl">
-          <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{{ error }}</span>
+        <RevealMotion :delay="0.8" v-if="error">
+          <div class="alert alert-error shadow-lg mb-8 rounded-2xl">
+            <div>
+              <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>{{ error }}</span>
+            </div>
           </div>
-        </div>
+        </RevealMotion>
       </div>
     </section>
   </div>
