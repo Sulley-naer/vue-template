@@ -68,177 +68,77 @@
       </div>
     </section>
 
-    <!-- 模型信息 -->
+    <!-- 模型训练指标 -->
     <section class="py-16 bg-base-200">
       <div class="max-w-6xl mx-auto px-4">
         <RevealMotion :delay="0">
-          <h2 class="text-3xl font-bold text-center mb-12">AI模型</h2>
+          <h2 class="text-3xl font-bold text-center mb-12">模型训练指标</h2>
         </RevealMotion>
 
         <!-- 加载状态 -->
-        <div v-if="loading" class="flex justify-center py-12">
+        <div v-if="metricsLoading" class="flex justify-center py-12">
           <span class="loading loading-spinner loading-lg"></span>
         </div>
 
         <!-- 错误状态 -->
-        <div v-else-if="error" class="alert alert-error shadow-lg mb-8 rounded-2xl">
+        <div v-else-if="metricsError" class="alert alert-error shadow-lg mb-8 rounded-2xl">
           <div>
             <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
               viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>{{ error }}</span>
+            <span>{{ metricsError }}</span>
           </div>
         </div>
 
-        <!-- 模型列表 -->
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <RevealMotion v-for="(model, i) in models" :key="model.id" :delay="i * 0.1">
-            <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl"
-              @mouseenter="showModelTooltip(model, $event)" @mouseleave="hideModelTooltip"
-              @mousemove="updateTooltipPosition">
-              <div class="card-body p-6">
-                <div class="flex justify-between items-start mb-4">
-                  <h3 class="card-title text-lg m-0">{{ model.name }}</h3>
-                  <div class="badge" :class="model.is_active ? 'badge-success' : 'badge-ghost'">
-                    {{ model.is_active ? '激活' : '未激活' }}
-                  </div>
-                </div>
-
-                <div class="space-y-3">
-                  <div class="flex justify-between">
-                    <span class="opacity-70">置信度阈值</span>
-                    <span class="font-mono">{{ model.confidence_threshold.toFixed(2) }}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="opacity-70">IOU阈值</span>
-                    <span class="font-mono">{{ model.iou_threshold.toFixed(2) }}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="opacity-70">最大检测数</span>
-                    <span class="font-mono">{{ model.max_detections }}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="opacity-70">输入尺寸</span>
-                    <span class="font-mono">{{ model.input_size }}×{{ model.input_size }}</span>
-                  </div>
-                </div>
-
-                <div class="card-actions justify-between mt-4">
-                  <div class="text-sm opacity-70">
-                    创建于 {{ new Date(model.created_at).toLocaleDateString() }}
-                  </div>
-                  <div v-if="model.model_exists" class="badge badge-outline badge-sm">
-                    模型文件存在
-                  </div>
-                </div>
-              </div>
-            </div>
-          </RevealMotion>
+        <!-- 训练指标图表 -->
+        <div v-else class="card bg-base-100 shadow-sm rounded-2xl p-6">
+          <div class="h-80">
+            <VChart class="w-full h-full" :option="trainingMetricsChartOptions" autoresize />
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 数据集信息 -->
+    <!-- 最佳结果指标 -->
     <section class="py-16">
       <div class="max-w-6xl mx-auto px-4">
         <RevealMotion :delay="0">
-          <h2 class="text-3xl font-bold text-center mb-12">数据集概览</h2>
+          <h2 class="text-3xl font-bold text-center mb-12">最佳结果指标</h2>
         </RevealMotion>
 
         <!-- 加载状态 -->
-        <div v-if="datasetLoading" class="flex justify-center py-12">
+        <div v-if="bestResultLoading" class="flex justify-center py-12">
           <span class="loading loading-spinner loading-lg"></span>
         </div>
 
         <!-- 错误状态 -->
-        <div v-else-if="datasetError" class="alert alert-error shadow-lg mb-8 rounded-2xl">
+        <div v-else-if="bestResultError" class="alert alert-error shadow-lg mb-8 rounded-2xl">
           <div>
             <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
               viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <span>{{ datasetError }}</span>
+            <span>{{ bestResultError }}</span>
           </div>
         </div>
 
-        <!-- 数据集概览 -->
-        <div v-else-if="dataset" class="mb-12">
+        <!-- 最佳结果图表和示例 -->
+        <div v-else>
+          <!-- 指标图表 -->
           <RevealMotion :delay="0.1">
-            <div class="card bg-base-100 shadow-sm rounded-2xl">
+            <div class="card bg-base-100 shadow-sm rounded-2xl mb-8">
               <div class="card-body">
-                <h3 class="card-title text-xl mb-4">整体统计</h3>
-                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-                  <div class="stat">
-                    <div class="stat-title">分类数量</div>
-                    <div class="stat-value text-2xl">{{ dataset.overview.total_categories }}</div>
-                  </div>
-                  <div class="stat">
-                    <div class="stat-title">图片总数</div>
-                    <div class="stat-value text-2xl">{{ dataset.overview.total_images.toLocaleString() }}</div>
-                  </div>
-                  <div class="stat">
-                    <div class="stat-title">训练集</div>
-                    <div class="stat-value text-2xl">{{ dataset.overview.train_images.toLocaleString() }}</div>
-                  </div>
-                  <div class="stat">
-                    <div class="stat-title">验证集</div>
-                    <div class="stat-value text-2xl">{{ dataset.overview.val_images.toLocaleString() }}</div>
-                  </div>
-                  <div class="stat">
-                    <div class="stat-title">数据集大小</div>
-                    <div class="stat-value text-2xl">{{ dataset.overview.dataset_size.toFixed(2) }} MB</div>
-                  </div>
+                <h3 class="card-title text-xl mb-4">最终模型效果</h3>
+                <div class="h-80">
+                  <VChart class="w-full h-full" :option="bestResultChartOptions" autoresize />
                 </div>
               </div>
             </div>
           </RevealMotion>
-        </div>
 
-        <!-- 分类详情 -->
-        <div v-if="dataset" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <RevealMotion v-for="(category, i) in dataset.categories" :key="category.id" :delay="(i % 5) * 0.1">
-            <div class="card bg-base-100 shadow-sm hover:shadow-md transition rounded-2xl">
-              <div class="card-body p-6">
-                <h3 class="card-title text-lg m-0 mb-2 flex justify-between">
-                  <span>{{ category.name }}</span>
-                  <span class="badge badge-primary">{{ category.id }}</span>
-                </h3>
-
-                <div class="space-y-3">
-                  <div class="flex justify-between">
-                    <span class="opacity-70">训练集数量</span>
-                    <span class="font-mono">{{ category.train_count.toLocaleString() }}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="opacity-70">验证集数量</span>
-                    <span class="font-mono">{{ category.val_count.toLocaleString() }}</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="opacity-70">总计</span>
-                    <span class="font-mono">{{ category.total_count.toLocaleString() }}</span>
-                  </div>
-                </div>
-
-                <div class="mt-4">
-                  <div class="text-sm opacity-70 mb-2">样本图片</div>
-                  <div class="flex flex-wrap gap-1">
-                    <div v-for="(img, imgIndex) in category.sample_images.slice(0, 3)" :key="imgIndex"
-                      class="w-12 h-12 rounded-lg overflow-hidden border border-base-200">
-                      <img :src="`${serverPath}${img}`" :alt="`${category.name} sample ${imgIndex + 1}`"
-                        class="w-full h-full object-cover">
-                    </div>
-                    <div v-if="category.sample_images.length > 3"
-                      class="w-12 h-12 rounded-lg overflow-hidden border border-base-200 flex items-center justify-center">
-                      <span class="text-xs opacity-70">+{{ category.sample_images.length - 3 }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </RevealMotion>
         </div>
       </div>
     </section>
@@ -248,60 +148,36 @@
   <footer class="border-t border-base-200 py-4 text-center text-sm opacity-70">
     {{ footerText }}
   </footer>
-
-  <!-- 模型详情tooltip -->
-  <transition name="tooltip-fade">
-    <div v-if="tooltipVisible && tooltipContent"
-      class="fixed z-50 bg-base-300 border border-base-200 rounded-lg shadow-lg p-4 w-80 pointer-events-none"
-      :style="{ left: tooltipPosition.x + 'px', top: tooltipPosition.y + 'px' }">
-      <div class="font-bold text-lg mb-2">{{ tooltipContent.name }}</div>
-      <div class="space-y-2 text-sm">
-        <div class="flex justify-between">
-          <span class="opacity-70">模型路径:</span>
-          <span class="font-mono truncate max-w-[120px]">{{ tooltipContent.model_path }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">置信度阈值:</span>
-          <span>{{ tooltipContent.confidence_threshold.toFixed(2) }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">IOU阈值:</span>
-          <span>{{ tooltipContent.iou_threshold.toFixed(2) }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">最大检测数:</span>
-          <span>{{ tooltipContent.max_detections }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">输入尺寸:</span>
-          <span>{{ tooltipContent.input_size }}×{{ tooltipContent.input_size }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">状态:</span>
-          <span :class="tooltipContent.is_active ? 'text-success' : 'text-error'">
-            {{ tooltipContent.is_active ? '已激活' : '未激活' }}
-          </span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">模型文件:</span>
-          <span :class="tooltipContent.model_exists ? 'text-success' : 'text-error'">
-            {{ tooltipContent.model_exists ? '存在' : '不存在' }}
-          </span>
-        </div>
-        <div class="flex justify-between">
-          <span class="opacity-70">更新时间:</span>
-          <span>{{ new Date(tooltipContent.updated_at).toLocaleString() }}</span>
-        </div>
-      </div>
-    </div>
-  </transition>
 </template>
 
 <script setup lang="ts">
 import { h, defineComponent, onMounted, onBeforeUnmount, ref, computed } from "vue";
 import { Motion } from "motion-v";
-import { getYoloModels, getDataset } from '@/api/common/models'
-import type { YoloModel, Dataset } from '@/api/common/models'
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { LineChart, BarChart, PieChart } from 'echarts/charts'
+import {
+  GridComponent,
+  TooltipComponent,
+  TitleComponent,
+  LegendComponent
+} from 'echarts/components'
+import VChart from 'vue-echarts'
+import { getTrainingMetrics, getBestResult } from '@/api/common/models'
+import type { TrainingMetric, BestResultResponse } from '@/api/common/models'
+import * as echarts from 'echarts'
+
+// 注册 echarts 组件
+use([
+  CanvasRenderer,
+  LineChart,
+  BarChart,
+  PieChart,
+  GridComponent,
+  TooltipComponent,
+  TitleComponent,
+  LegendComponent
+])
 
 // 获取页脚文本
 const footerText = import.meta.env.VITE_APP_FOOTER || "版权所有 © 2025 HZSYSTEM";
@@ -359,18 +235,14 @@ const RevealMotion = defineComponent<RevealProps>({
 });
 
 // 响应式数据
-const loading = ref(false);
-const error = ref('');
-const tooltipVisible = ref(false);
-const tooltipContent = ref<YoloModel | null>(null);
-const tooltipPosition = ref({ x: 0, y: 0 });
-const tooltipTimer = ref<number | null>(null);
+const metricsLoading = ref(false);
+const metricsError = ref('');
+const bestResultLoading = ref(false);
+const bestResultError = ref('');
 
 // API数据
-const models = ref<YoloModel[]>([]);
-const dataset = ref<Dataset | null>(null);
-const datasetLoading = ref(false);
-const datasetError = ref('');
+const metrics = ref<TrainingMetric[]>([]);
+const bestResult = ref<BestResultResponse | null>(null);
 
 // 技术优势特性
 const features = [
@@ -406,100 +278,218 @@ const features = [
   }
 ];
 
-// 加载模型数据
-const loadModels = async () => {
-  try {
-    loading.value = true;
-    error.value = '';
+// 图表配置
+const trainingMetricsChartOptions = ref({
+  title: {
+    text: '训练过程指标',
+    left: 'center'
+  },
+  tooltip: {
+    trigger: 'axis'
+  },
+  legend: {
+    data: ['训练损失', '验证损失', '精确率', '召回率', 'mAP50', '学习率'],
+    top: '10%'
+  },
+  grid: {
+    left: '3%',
+    right: '4%',
+    bottom: '3%',
+    containLabel: true
+  },
+  xAxis: {
+    type: 'category',
+    boundaryGap: false,
+    data: [] as number[]
+  },
+  yAxis: [
+    {
+      type: 'value',
+      name: '损失/指标',
+      position: 'left'
+    },
+    {
+      type: 'value',
+      name: '学习率',
+      position: 'right',
+      axisLabel: {
+        formatter: (value: number) => value.toExponential(1)
+      }
+    }
+  ],
+  series: [
+    {
+      name: '训练损失',
+      type: 'line',
+      data: [] as number[],
+      smooth: true,
+      showSymbol: false
+    },
+    {
+      name: '验证损失',
+      type: 'line',
+      data: [] as number[],
+      smooth: true,
+      showSymbol: false
+    },
+    {
+      name: '精确率',
+      type: 'line',
+      data: [] as number[],
+      smooth: true,
+      showSymbol: false
+    },
+    {
+      name: '召回率',
+      type: 'line',
+      data: [] as number[],
+      smooth: true,
+      showSymbol: false
+    },
+    {
+      name: 'mAP50',
+      type: 'line',
+      data: [] as number[],
+      smooth: true,
+      showSymbol: false
+    },
+    {
+      name: '学习率',
+      type: 'line',
+      yAxisIndex: 1,
+      data: [] as number[],
+      smooth: true,
+      showSymbol: false
+    }
+  ]
+})
 
-    const response = await getYoloModels();
+// 最佳结果图表配置
+const bestResultChartOptions = ref({
+  title: {
+    text: '最终模型效果指标',
+    left: 'center'
+  },
+  tooltip: {
+    trigger: 'axis'
+  },
+  grid: {
+    left: '3%',
+    right: '4%',
+    bottom: '3%',
+    containLabel: true
+  },
+  xAxis: {
+    type: 'category',
+    data: ['精确率', '召回率', 'mAP50', 'mAP50-95']
+  },
+  yAxis: {
+    type: 'value'
+  },
+  series: [
+    {
+      name: '指标值',
+      type: 'bar',
+      data: [0, 0, 0, 0],
+      itemStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: '#83bff6' },
+          { offset: 0.5, color: '#188df0' },
+          { offset: 1, color: '#188df0' }
+        ])
+      },
+      emphasis: {
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#2378f7' },
+            { offset: 0.7, color: '#2378f7' },
+            { offset: 1, color: '#83bff6' }
+          ])
+        }
+      },
+      showSymbol: false
+    }
+  ]
+})
+
+// 加载训练指标数据
+const loadTrainingMetrics = async () => {
+  try {
+    metricsLoading.value = true;
+    metricsError.value = '';
+
+    const response = await getTrainingMetrics();
     if (response.code === 200) {
-      models.value = response.data;
+      metrics.value = response.data.metrics;
+      updateTrainingMetricsChart();
     } else {
-      error.value = response.msg || '加载模型数据失败';
+      metricsError.value = response.msg || '加载训练指标失败';
     }
   } catch (err) {
-    console.error('加载模型失败:', err);
-    error.value = '加载模型数据时发生错误';
+    console.error('加载训练指标失败:', err);
+    metricsError.value = '加载训练指标时发生错误';
   } finally {
-    loading.value = false;
+    metricsLoading.value = false;
   }
 };
 
-// 加载数据集
-const loadDataset = async () => {
+// 加载最佳结果数据
+const loadBestResult = async () => {
   try {
-    datasetLoading.value = true;
-    datasetError.value = '';
+    bestResultLoading.value = true;
+    bestResultError.value = '';
 
-    const response = await getDataset();
+    const response = await getBestResult();
     if (response.code === 200) {
-      dataset.value = response.data;
+      bestResult.value = response;
+      updateBestResultChart();
     } else {
-      datasetError.value = response.msg || '加载数据集失败';
+      bestResultError.value = response.msg || '加载最佳结果失败';
     }
   } catch (err) {
-    console.error('加载数据集失败:', err);
-    datasetError.value = '加载数据集时发生错误';
+    console.error('加载最佳结果失败:', err);
+    bestResultError.value = '加载最佳结果时发生错误';
   } finally {
-    datasetLoading.value = false;
+    bestResultLoading.value = false;
   }
 };
 
-// 显示模型详情tooltip
-const showModelTooltip = (model: YoloModel, event: MouseEvent) => {
-  // 清除之前的定时器
-  if (tooltipTimer.value) {
-    clearTimeout(tooltipTimer.value);
-  }
 
-  // 立即更新位置
-  updateTooltipPosition(event);
+// 更新训练指标图表
+const updateTrainingMetricsChart = () => {
+  if (metrics.value.length === 0) return;
 
-  // 设置0.3秒延迟显示
-  tooltipTimer.value = window.setTimeout(() => {
-    tooltipContent.value = model;
-    tooltipVisible.value = true;
-  }, 300);
+  // 更新x轴数据
+  trainingMetricsChartOptions.value.xAxis.data = metrics.value.map(m => m.epoch);
+
+  // 更新各系列数据
+  trainingMetricsChartOptions.value.series[0].data = metrics.value.map(m => m.train_loss);
+  trainingMetricsChartOptions.value.series[1].data = metrics.value.map(m => m.val_loss);
+  trainingMetricsChartOptions.value.series[2].data = metrics.value.map(m => m.precision);
+  trainingMetricsChartOptions.value.series[3].data = metrics.value.map(m => m.recall);
+  trainingMetricsChartOptions.value.series[4].data = metrics.value.map(m => m.mAP50);
+  trainingMetricsChartOptions.value.series[5].data = metrics.value.map(m => m.lr);
 };
 
-// 隐藏模型详情tooltip
-const hideModelTooltip = () => {
-  // 清除定时器
-  if (tooltipTimer.value) {
-    clearTimeout(tooltipTimer.value);
-    tooltipTimer.value = null;
-  }
+// 更新最佳结果图表
+const updateBestResultChart = () => {
+  if (!bestResult.value?.data?.best_result) return;
 
-  tooltipVisible.value = false;
-  tooltipContent.value = null;
-};
-
-// 更新tooltip位置
-const updateTooltipPosition = (event: MouseEvent) => {
-  // 添加边界检查，确保tooltip不会超出视窗
-  const tooltipWidth = 320; // 80 * 4 (w-80 = 20rem = 320px)
-  const tooltipHeight = 240; // 估计高度
-
-  let x = event.clientX + 10;
-  let y = event.clientY + 10;
-
-  // 边界检查
-  if (x + tooltipWidth > window.innerWidth) {
-    x = window.innerWidth - tooltipWidth - 10;
-  }
-
-  if (y + tooltipHeight > window.innerHeight) {
-    y = window.innerHeight - tooltipHeight - 10;
-  }
-
-  tooltipPosition.value = { x, y };
+  const bestMetric = bestResult.value.data.best_result;
+  bestResultChartOptions.value.series[0].data = [
+    bestMetric.precision,
+    bestMetric.recall,
+    bestMetric.mAP50,
+    bestMetric.mAP50_95
+  ];
 };
 
 // 页面初始化
 onMounted(async () => {
-  await loadModels();
-  await loadDataset();
+  await Promise.all([
+    loadTrainingMetrics(),
+    loadBestResult(),
+  ]);
 });
 </script>
 
