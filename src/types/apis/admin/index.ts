@@ -1,1 +1,2 @@
-export * from './DetectionClassification.ts'
+export * from './Classification.ts'
+export * from './history.ts'

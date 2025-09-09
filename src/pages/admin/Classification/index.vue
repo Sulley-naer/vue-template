@@ -2,7 +2,7 @@
 import { Motion } from 'motion-v'
 import { Refresh, Plus, Edit, Delete, View, Grid } from '@element-plus/icons-vue'
 import { ref, reactive, computed, onMounted } from 'vue'
-import { getCategories, createCategory, updateCategory, deleteCategory } from '@/api/admin/DetectionClassification'
+import { getCategories, createCategory, updateCategory, deleteCategory } from '@/api/admin/Classification'
 import type { categories, category_type } from '@/types/factory'
 import { ElMessage } from 'element-plus'
 

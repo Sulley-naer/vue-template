@@ -133,7 +133,7 @@ export const adminMenuItems: AdminHeader[] = [
   {
     id: "13",
     title: "检测历史",
-    icon: "history",
+    icon: "Management",
     path: "/admin/history",
   },
   {

@@ -1,59 +1,57 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { Motion } from 'motion-v'
 import { Refresh, Edit, Delete, DataLine } from '@element-plus/icons-vue'
+import { getDetectionRecords, deleteDetectionRecord } from '@/api/admin/history' // 导入真实接口请求
+import type { GetDetectionRecordsResponse, DetectionRecord, Pagination } from '@/types/factory' // 导入类型
+import serverConfig from '@/configs'
 
-// 假数据
-const detectionRecords = ref([
-  {
-    id: 1,
-    user_name: 'admin1',
-    detection_type: 'image',
-    created_at: '2025-09-08 15:50:51',
-    original_file: '/uploads/images/detection_1.png',
-    result_image: '/detection_results/result_1.png',
-    confidence: 0.85,
-    user_feedback: '反馈1',
-  },
-  {
-    id: 2,
-    user_name: 'admin2',
-    detection_type: 'video',
-    created_at: '2025-09-08 15:53:01',
-    original_file: '/uploads/images/detection_2.png',
-    result_image: '/detection_results/result_2.png',
-    confidence: 0.92,
-    user_feedback: '反馈2',
-  },
-  // 更多假数据...
-])
+// 数据
+const detectionRecords = ref<DetectionRecord[]>([]) // 用来存储检测记录
+const pagination = ref<Pagination>({
+  current_page: 1,
+  page_size: 10,
+  total_pages: 1,
+  total_count: 0,
+  has_next: true,
+  has_previous: false,
+}) // 用来存储分页信息
+
+const loading = ref(false)
+const showModal = ref(false)
+const modalData = ref<any>(null) // 用来存储弹窗数据
 
 // 动画配置
 const cardVariants = {
   initial: { opacity: 0, y: 30, scale: 0.95 },
   animate: { opacity: 1, y: 0, scale: 1 },
-  whileHover: { scale: 1.05, y: -5, transition: { duration: 0.2, ease: ['easeOut'] } },
   transition: { duration: 0.4, ease: ['easeOut'] }
 }
 
-const loading = ref(false)
-
-// 弹窗状态
-const showModal = ref(false)
-const modalData = ref<any>(null) // 用来存储弹窗数据
-
-// 模拟刷新操作
-const fetchDetectionRecords = () => {
+// 获取检测记录列表
+const fetchDetectionRecords = async (page: number = 1) => {
   loading.value = true
-  setTimeout(() => {
+  try {
+    const params = {
+      detection_type: 'image', // 按需筛选
+      start_date: '', // 可根据需要设置日期筛选
+      end_date: '', // 可根据需要设置日期筛选
+      page, // 当前页码
+      page_size: pagination.value.page_size, // 每页记录数
+    }
+
+    const response = await getDetectionRecords(params)
+    detectionRecords.value = response.data.records // 设置检测记录
+    pagination.value = response.data.pagination // 更新分页信息
+  } catch (error) {
+    console.error('获取检测记录失败', error)
+  } finally {
     loading.value = false
-  }, 1000)
+  }
 }
 
 // 查看详情
-const viewDetails = (record: any) => {
-  console.log(record);
-
+const viewDetails = (record: DetectionRecord) => {
   modalData.value = record
   showModal.value = true
 }
@@ -64,84 +62,50 @@ const editRecord = (id: number) => {
 }
 
 // 删除记录
-const deleteRecord = (id: number) => {
-  console.log('删除记录 ID:', id)
+const deleteRecord = async (id: string) => {
+  try {
+    await deleteDetectionRecord({ id }) // 调用删除接口
+    // 删除成功后重新获取检测记录列表
+    fetchDetectionRecords(pagination.value.current_page)
+  } catch (error) {
+    console.error('删除检测记录失败', error)
+  }
 }
+
+// 分页处理
+const handlePageChange = (page: number) => {
+  pagination.value.current_page = page
+  fetchDetectionRecords(page)
+}
+
+const handlePageSizeChange = (size: number) => {
+  pagination.value.page_size = size
+  fetchDetectionRecords(1) // 修改每页数量时，返回第一页
+}
+
+// 页面初始化时获取数据
+onMounted(() => {
+  fetchDetectionRecords()
+})
 </script>
 
 <template>
   <div class="dashboard">
-    <!-- 仪表板页面 -->
-    <Motion :initial="cardVariants.initial" :animate="cardVariants.animate" :whileHover="cardVariants.whileHover as any"
+    <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
       :transition="{ ...cardVariants.transition, delay: 0.3 } as any">
       <el-card class="mb-6">
         <template #header>
           <div class="flex items-center justify-between">
             <span class="text-lg font-medium">检测记录</span>
             <Motion :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
-              :whileHover="{ scale: 1.05 }" :transition="{ duration: 0.3, delay: 0.5 }">
-              <el-button type="primary" :icon="Refresh" :loading="loading" circle @click="fetchDetectionRecords" />
+              :transition="{ duration: 0.3, delay: 0.5 }">
+              <el-button type="primary" :icon="Refresh" :loading="loading" circle
+                @click="fetchDetectionRecords(pagination.current_page)" />
             </Motion>
           </div>
         </template>
 
-        <!-- 统计卡片 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-          <!-- 总用户数 -->
-          <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-            :whileHover="cardVariants.whileHover as any" :transition="{ ...cardVariants.transition, delay: 0.4 } as any"
-            class="bg-blue-50 p-6 rounded-lg cursor-pointer">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-blue-600 text-sm font-medium">总用户数</p>
-                <p class="text-2xl font-bold text-blue-900">1,234</p>
-              </div>
-            </div>
-          </Motion>
-
-          <!-- 今日订单 -->
-          <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-            :whileHover="cardVariants.whileHover as any" :transition="{ ...cardVariants.transition, delay: 0.5 } as any"
-            class="bg-green-50 p-6 rounded-lg cursor-pointer">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-green-600 text-sm font-medium">今日订单</p>
-                <p class="text-2xl font-bold text-green-900">567</p>
-              </div>
-            </div>
-          </Motion>
-
-          <!-- 总收入 -->
-          <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-            :whileHover="cardVariants.whileHover as any" :transition="{ ...cardVariants.transition, delay: 0.6 } as any"
-            class="bg-yellow-50 p-6 rounded-lg cursor-pointer">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-yellow-600 text-sm font-medium">总收入</p>
-                <p class="text-2xl font-bold text-yellow-900">¥89,012</p>
-              </div>
-            </div>
-          </Motion>
-
-          <!-- 活跃用户 -->
-          <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
-            :whileHover="cardVariants.whileHover as any" :transition="{ ...cardVariants.transition, delay: 0.7 } as any"
-            class="bg-purple-50 p-6 rounded-lg cursor-pointer">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-purple-600 text-sm font-medium">活跃用户</p>
-                <p class="text-2xl font-bold text-purple-900">345</p>
-              </div>
-            </div>
-          </Motion>
-        </div>
-      </el-card>
-    </Motion>
-
-    <!-- 检测记录表格 -->
-    <Motion :initial="cardVariants.initial" :animate="cardVariants.animate" :whileHover="cardVariants.whileHover as any"
-      :transition="{ ...cardVariants.transition, delay: 0.3 } as any">
-      <el-card class="mb-6">
+        <!-- 检测记录表格 -->
         <el-table :data="detectionRecords" border>
           <el-table-column label="ID" prop="id" width="80" />
           <el-table-column label="用户名" prop="user_name" />
@@ -159,28 +123,62 @@ const deleteRecord = (id: number) => {
       </el-card>
     </Motion>
 
+    <!-- 分页 -->
+    <div class="flex justify-center mt-6">
+      <el-pagination v-if="pagination.total_count > 0" :current-page="pagination.current_page"
+        :page-size="pagination.page_size" :page-sizes="[10, 20, 50, 100]" :total="pagination.total_count" background
+        layout="total, sizes, prev, pager, next, jumper" @current-change="handlePageChange"
+        @size-change="handlePageSizeChange" />
+    </div>
+
     <!-- 查看详情弹窗 -->
-    <el-dialog v-model="showModal" title="查看详情" width="60%">
-      <div v-if="modalData">
-        <p><strong>用户名:</strong> {{ modalData.user_name }}</p>
-        <p><strong>检测类型:</strong> {{ modalData.detection_type }}</p>
-        <p><strong>创建时间:</strong> {{ modalData.created_at }}</p>
-        <p><strong>置信度:</strong> {{ modalData.confidence }}</p>
-        <p><strong>用户反馈:</strong> {{ modalData.user_feedback }}</p>
-        <div v-if="modalData.original_file">
-          <p><strong>原始文件:</strong></p>
-          <img :src="modalData.original_file" alt="原始文件" class="max-w-full max-h-96 object-contain" />
+    <el-dialog v-model="showModal" title="查看详情" width="60%" custom-class="rounded-xl shadow-lg">
+      <div v-if="modalData" class="space-y-6 p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-base">
+          <div class="flex flex-col space-y-1">
+            <span class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">用户名</span>
+            <span :style="{ color: 'var(--el-text-color-regular)' }">{{ modalData.user_name }}</span>
+          </div>
+          <div class="flex flex-col space-y-1">
+            <span class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">检测类型</span>
+            <span :style="{ color: 'var(--el-text-color-regular)' }">{{ modalData.detection_type }}</span>
+          </div>
+          <div class="flex flex-col space-y-1">
+            <span class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">创建时间</span>
+            <span :style="{ color: 'var(--el-text-color-regular)' }">{{ modalData.created_at }}</span>
+          </div>
+          <div class="flex flex-col space-y-1">
+            <span class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">置信度</span>
+            <span :style="{ color: 'var(--el-text-color-regular)' }">{{ modalData.confidence }}</span>
+          </div>
+          <div class="flex flex-col md:col-span-2 space-y-1">
+            <span class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">用户反馈</span>
+            <p :style="{ color: 'var(--el-text-color-regular)', backgroundColor: 'var(--el-fill-color-lighter)' }"
+              class="p-3 rounded-lg mt-1">{{ modalData.user_feedback }}</p>
+          </div>
         </div>
-        <div v-if="modalData.result_image">
-          <p><strong>结果图片:</strong></p>
-          <img :src="modalData.result_image" alt="结果图片" class="max-w-full max-h-96 object-contain" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t"
+          :style="{ borderColor: 'var(--el-border-color-light)' }">
+          <div v-if="modalData.original_file" class="space-y-2">
+            <p class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">原始文件</p>
+            <img :src="serverConfig.SERVER_PATH + modalData.original_file" alt="原始文件"
+              class="w-full h-auto rounded-lg shadow-md object-contain max-h-96 border"
+              :style="{ borderColor: 'var(--el-border-color-light)' }" />
+          </div>
+          <div v-if="modalData.result_image" class="space-y-2">
+            <p class="font-semibold" :style="{ color: 'var(--el-text-color-secondary)' }">结果图片</p>
+            <img :src="serverConfig.SERVER_PATH + modalData.result_image" alt="结果图片"
+              class="w-full h-auto rounded-lg shadow-md object-contain max-h-96 border"
+              :style="{ borderColor: 'var(--el-border-color-light)' }" />
+          </div>
         </div>
       </div>
       <template #footer>
-        <el-button @click="showModal = false">关闭</el-button>
+        <div class="dialog-footer px-4 pb-4">
+          <el-button type="primary" @click="showModal = false" class="w-full sm:w-auto px-8">关闭</el-button>
+        </div>
       </template>
     </el-dialog>
-
   </div>
 </template>
 

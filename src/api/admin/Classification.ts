@@ -10,7 +10,7 @@ import type {
   UpdateCategoryResponse,
   DeleteCategoryParams,
   DeleteCategoryResponse
-} from '@/types/apis/admin'
+} from '@/types/factory'
 
 // 获取检测分类列表
 export const getCategories = (params?: {
