@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AdminHeader } from '@/types/factory'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import serverConfig from '@/configs'
 import { adminMenuItems } from '@/configs/menuItems'

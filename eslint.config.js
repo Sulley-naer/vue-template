@@ -59,5 +59,7 @@ export default antfu({
     'prefer-template': 'off',
     'style/space-infix-ops': 'off',
     'ts/ban-ts-comment': 'off',
+    // 关闭尾随逗号检查
+    'style/comma-dangle': 'off',
   },
 })
