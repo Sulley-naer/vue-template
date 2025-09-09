@@ -42,12 +42,6 @@ function handleMenuClick(path: string) {
   }
 }
 
-
-// 监听路由变化更新
-watch(() => route.path, () => {
-  // 这里不用手动赋值，computed 会自动更新 activeMenu
-})
-
 onMounted(() => {
   // 登录拦截
   if (!userInfo.value) {
