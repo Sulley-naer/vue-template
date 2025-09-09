@@ -45,6 +45,66 @@ export function getYoloModelDetail(id: number): Promise<YoloModel> {
 
 // 数据集相关接口
 
+// 训练过程指标类型
+export interface TrainingMetric {
+  epoch: number
+  train_loss: number
+  val_loss: number
+  precision: number
+  recall: number
+  mAP50: number
+  mAP50_95: number
+  lr: number
+}
+
+// 训练过程指标响应类型
+export interface TrainingMetricsResponse {
+  code: number
+  msg: string | null
+  data: {
+    metrics: TrainingMetric[]
+  }
+}
+
+// 获取训练过程指标
+export function getTrainingMetrics(): Promise<TrainingMetricsResponse> {
+  return serviceAxios({
+    url: '/detection/dataset/metrics/',
+    method: 'get'
+  })
+}
+
+// 最佳结果类型
+export interface BestResultMetric {
+  epoch: number
+  precision: number
+  recall: number
+  mAP50: number
+  mAP50_95: number
+}
+
+export interface BestResultSample {
+  image: string
+}
+
+// 最佳结果响应类型
+export interface BestResultResponse {
+  code: number
+  msg: string | null
+  data: {
+    best_result: BestResultMetric
+    samples: BestResultSample[]
+  }
+}
+
+// 获取最佳结果
+export function getBestResult(): Promise<BestResultResponse> {
+  return serviceAxios({
+    url: '/detection/dataset/best_result/',
+    method: 'get'
+  })
+}
+
 // 数据集概览类型
 export interface DatasetOverview {
   total_categories: number
