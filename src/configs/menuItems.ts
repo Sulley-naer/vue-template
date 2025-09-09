@@ -128,7 +128,13 @@ export const adminMenuItems: AdminHeader[] = [
     id: "11",
     title: "检测分类",
     icon: "Menu",
-    path: "/admin/DetectionClassification",
+    path: "/admin/Classification",
+  },
+  {
+    id: "13",
+    title: "检测历史",
+    icon: "history",
+    path: "/admin/history",
   },
   {
     id: "12",

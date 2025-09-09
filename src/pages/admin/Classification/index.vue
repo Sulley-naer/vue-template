@@ -4,6 +4,7 @@ import { Refresh, Plus, Edit, Delete, View, Grid } from '@element-plus/icons-vue
 import { ref, reactive, computed, onMounted } from 'vue'
 import { getCategories, createCategory, updateCategory, deleteCategory } from '@/api/admin/DetectionClassification'
 import type { categories, category_type } from '@/types/factory'
+import { ElMessage } from 'element-plus'
 
 const loading = ref(false)
 
@@ -74,10 +75,16 @@ const handleView = (row: categories) => {
 // 删除
 const handleDelete = async (row: categories) => {
   try {
-    await deleteCategory({ id: row.id })
-    categoryList.value = categoryList.value.filter(i => i.id !== row.id)
+    const res = await deleteCategory({ id: row.id })
+    if (res.code === 200) {
+      categoryList.value = categoryList.value.filter(i => i.id !== row.id)
+      ElMessage.success('删除成功')
+    } else {
+      ElMessage.error(res.msg || '删除失败')
+    }
   } catch (error) {
     console.error(error)
+    ElMessage.error('请求失败')
   }
 }
 
@@ -86,7 +93,12 @@ const handleSave = async () => {
   if (formMode.value === 'create') {
     const { name, category_type, description, handling_method, icon, color } = currentItem
     const res = await createCategory({ name, category_type: category_type as category_type, description, handling_method, icon, color })
-    if (res.code === 200) categoryList.value.push(res.data)
+    if (res.code === 200) {
+      categoryList.value.push(res.data)
+      ElMessage.success('分类创建成功')
+    } else {
+      ElMessage.error(res.msg || '创建失败')
+    }
   } else {
     const { id, name, category_type, description, handling_method, icon, color } = currentItem
     if (id !== null) {
@@ -94,6 +106,9 @@ const handleSave = async () => {
       if (res.code === 200) {
         const index = categoryList.value.findIndex(i => i.id === id)
         if (index > -1) categoryList.value[index] = res.data
+        ElMessage.success('分类更新成功')
+      } else {
+        ElMessage.error(res.msg || '更新失败')
       }
     }
   }
@@ -101,17 +116,25 @@ const handleSave = async () => {
 }
 
 // 刷新按钮
-const handleRefresh = () => fetchCategories()
+const handleRefresh = async () => {
+  loading.value = true
+  try {
+    await fetchCategories()
+    ElMessage.success('分类列表刷新成功')
+  } catch (error) {
+    ElMessage.error('分类列表刷新失败')
+  } finally {
+    loading.value = false
+  }
+}
 
 onMounted(() => {
   fetchCategories()
 })
 </script>
 
-
 <template>
   <div class="category-dashboard">
-
     <!-- 统计卡片 -->
     <Motion :initial="cardVariants.initial" :animate="cardVariants.animate" :whileHover="cardVariants.whileHover as any"
       :transition="{ ...cardVariants.transition, delay: 0.3 } as any">
@@ -121,7 +144,7 @@ onMounted(() => {
             <span class="text-lg font-medium">统计信息</span>
             <Motion :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
               :whileHover="{ scale: 1.05 }" :transition="{ duration: 0.3, delay: 0.5 }">
-              <el-button type="primary" :icon="Refresh" :loading="loading" circle @click="null" />
+              <el-button type="primary" :icon="Refresh" :loading="loading" circle @click="handleRefresh" />
             </Motion>
           </div>
         </template>
@@ -195,7 +218,13 @@ onMounted(() => {
           <el-input v-model="currentItem.name" />
         </el-form-item>
         <el-form-item label="类型">
-          <el-input v-model="currentItem.category_type" />
+          <el-select v-model="currentItem.category_type" placeholder="选择分类类型">
+            <el-option label="物体检测" value="object" />
+            <el-option label="人员检测" value="person" />
+            <el-option label="车辆检测" value="vehicle" />
+            <el-option label="动物检测" value="animal" />
+            <el-option label="其他类别" value="other" />
+          </el-select>
         </el-form-item>
         <el-form-item label="描述">
           <el-input v-model="currentItem.description" />
