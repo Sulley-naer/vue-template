@@ -8,10 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
     "build:css": "postcss app.css -o public/output.css",
-    "vue-i18n-extract": "vue-i18n-extract report --vueFiles \"src/**/*.{js,vue}\" --languageFiles \"src/locales/*.{json,yml,yaml}\""
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
@@ -45,7 +42,6 @@
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/tsconfig": "^0.7.0",
     "autoprefixer": "^10.4.21",
-    "eslint": "^9.32.0",
     "sass-embedded": "^1.90.0",
     "tailwindcss": "^4.1.11",
     "typescript": "~5.9.2",
