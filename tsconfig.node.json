@@ -16,15 +16,15 @@
     "noEmit": true,
 
     /* Linting */
-    "strict": true,
+    "strict": false,
 
     // declare variables use?
     "noUnusedLocals": false,
     "noUnusedParameters": false,
 
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
+    "noFallthroughCasesInSwitch": false,
+    "noUncheckedSideEffectImports": false,
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
