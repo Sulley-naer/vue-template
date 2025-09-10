@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { DetectionRecord, Pagination } from '@/types/factory' // 导入类型
-import { DataLine, Delete, Edit, Refresh } from '@element-plus/icons-vue'
+import { DataLine, Delete, Edit, Grid, Refresh } from '@element-plus/icons-vue'
 import { Motion } from 'motion-v'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { deleteDetectionRecord, getDetectionRecords } from '@/api/admin/history' // 导入真实接口请求
 import serverConfig from '@/configs'
 
@@ -27,6 +27,25 @@ const cardVariants = {
   animate: { opacity: 1, y: 0, scale: 1 },
   transition: { duration: 0.4, ease: ['easeOut'] },
 }
+
+const statsCardVariants = {
+  initial: { opacity: 0, y: 40, scale: 0.9 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  whileHover: {
+    scale: 1.05,
+    y: -8,
+    transition: { duration: 0.3, ease: ['easeOut'] },
+  },
+  transition: { duration: 0.5, ease: ['easeOut'] },
+}
+
+// 统计信息计算
+const stats = computed(() => ({
+  total: detectionRecords.value.length,
+  imageCount: detectionRecords.value.filter(record => record.detection_type === 'image').length,
+  videoCount: detectionRecords.value.filter(record => record.detection_type === 'video').length,
+  withFeedback: detectionRecords.value.filter(record => record.user_feedback).length,
+}))
 
 // 获取检测记录列表
 async function fetchDetectionRecords(page: number = 1) {
@@ -94,9 +113,58 @@ onMounted(() => {
 
 <template>
   <div class="dashboard">
+    <!-- 统计卡片 -->
+    <Motion
+      :initial="cardVariants.initial" :animate="cardVariants.animate" :transition="{ ...cardVariants.transition, delay: 0.3 } as any"
+    >
+      <el-card class="mb-6">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-medium">统计信息</span>
+            <Motion
+              :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
+              :while-hover="{ scale: 1.05 }" :transition="{ duration: 0.3, delay: 0.5 }"
+            >
+              <el-button type="primary" :icon="Refresh" :loading="loading" circle @click="fetchDetectionRecords(pagination.current_page)" />
+            </Motion>
+          </div>
+        </template>
+
+        <!-- 统计卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+          <Motion
+            v-for="(item, index) in [
+              { label: '总记录数', value: stats.total, color: 'bg-blue-50 text-blue-600', icon: Grid },
+              { label: '图像检测', value: stats.imageCount, color: 'bg-green-50 text-green-600', icon: Grid },
+              { label: '视频检测', value: stats.videoCount, color: 'bg-yellow-50 text-yellow-600', icon: Grid },
+              { label: '含反馈', value: stats.withFeedback, color: 'bg-purple-50 text-purple-600', icon: Grid },
+            ]" :key="index" :initial="statsCardVariants.initial" :animate="statsCardVariants.animate"
+            :while-hover="statsCardVariants.whileHover as any"
+            :transition="{ ...statsCardVariants.transition, delay: 0.3 + index * 0.1 } as any"
+            class="p-6 rounded-lg cursor-pointer" :class="item.color"
+          >
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium">
+                  {{ item.label }}
+                </p>
+                <p class="text-2xl font-bold">
+                  {{ item.value }}
+                </p>
+              </div>
+              <el-icon size="32">
+                <component :is="item.icon" />
+              </el-icon>
+            </div>
+          </Motion>
+        </div>
+      </el-card>
+    </Motion>
+
+    <!-- 检测记录表格 -->
     <Motion
       :initial="cardVariants.initial" :animate="cardVariants.animate"
-      :transition="{ ...cardVariants.transition, delay: 0.3 } as any"
+      :transition="{ ...cardVariants.transition, delay: 0.4 } as any"
     >
       <el-card class="mb-6">
         <template #header>
@@ -104,7 +172,7 @@ onMounted(() => {
             <span class="text-lg font-medium">检测记录</span>
             <Motion
               :initial="{ scale: 0.8, opacity: 0 }" :animate="{ scale: 1, opacity: 1 }"
-              :transition="{ duration: 0.3, delay: 0.5 }"
+              :transition="{ duration: 0.3, delay: 0.6 }"
             >
               <el-button
                 type="primary" :icon="Refresh" :loading="loading" circle
@@ -222,6 +290,16 @@ onMounted(() => {
 
 .el-card:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+.cursor-pointer {
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.cursor-pointer:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 
 .max-w-full {

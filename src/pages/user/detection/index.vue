@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { VideoCamera, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import { Motion } from 'motion-v'
-import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineComponent, h, onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
 import WebSocketClient from '@/api/websocket/WebSocket'
 
 const url = ref('ws/detection/') // 默认演示地址
 const isConnected = ref(false)
-const statusMsg = ref('')
 
 // 摄像头相关
 const videoDevices = ref<MediaDeviceInfo[]>([])
@@ -21,8 +21,11 @@ const captureInterval = ref<number | null>(null)
 // 检测配置参数
 const confidence = ref(0.8)
 const iouThreshold = ref(0.45)
+const frameRate = ref(3)
 const confidenceFormatted = computed(() => Number(confidence.value).toFixed(2))
 const iouThresholdFormatted = computed(() => Number(iouThreshold.value).toFixed(2))
+const frameRateFormatted = computed(() => Number(frameRate.value).toFixed(0))
+const frameInterval = computed(() => Math.round(1000 / frameRate.value))
 
 let wsClient: WebSocketClient | null = null
 
@@ -119,14 +122,14 @@ async function getVideoDevices() {
   }
   catch (err) {
     console.error('获取摄像头设备失败:', err)
-    statusMsg.value = '获取摄像头设备失败'
+    ElMessage.error('获取摄像头设备失败')
   }
 }
 
 // 开始摄像头预览
 async function startCamera() {
   if (!selectedDeviceId.value) {
-    statusMsg.value = '请选择摄像头设备'
+    ElMessage.warning('请选择摄像头设备')
     return
   }
 
@@ -149,7 +152,7 @@ async function startCamera() {
   }
   catch (err) {
     console.error('启动摄像头失败:', err)
-    statusMsg.value = '启动摄像头失败: ' + (err as Error).message
+    ElMessage.error('启动摄像头失败: ' + (err as Error).message)
   }
 }
 
@@ -168,17 +171,17 @@ function stopCamera() {
 // 开始捕获视频帧
 function startCapture() {
   if (!videoStream.value) {
-    statusMsg.value = '请先启动摄像头'
+    ElMessage.warning('请先启动摄像头')
     return
   }
 
   isCapturing.value = true
-  statusMsg.value = '开始捕获视频帧...'
+  ElMessage.success(`开始以每秒${frameRate.value}帧的速率捕获视频帧...`)
 
-  // 每秒3帧 (约333毫秒一帧)
+  // 使用配置的帧率
   captureInterval.value = window.setInterval(() => {
     captureFrame()
-  }, 333)
+  }, frameInterval.value)
 }
 
 // 停止捕获
@@ -188,7 +191,7 @@ function stopCapture() {
     clearInterval(captureInterval.value)
     captureInterval.value = null
   }
-  statusMsg.value = '停止捕获视频帧'
+  ElMessage.info('停止捕获视频帧')
 }
 
 // 捕获单帧并转换为base64
@@ -220,18 +223,18 @@ function captureFrame() {
 // 手动发送一帧
 function sendManualFrame() {
   if (!videoStream.value) {
-    statusMsg.value = '请先启动摄像头'
+    ElMessage.warning('请先启动摄像头')
     return
   }
 
   captureFrame()
-  statusMsg.value = '手动发送一帧成功'
+  ElMessage.success('手动发送一帧成功')
 }
 
 // 发送base64数据到后端
 function sendBase64Data(base64Data: string) {
   if (!wsClient || !isConnected.value) {
-    statusMsg.value = 'WebSocket未连接'
+    ElMessage.error('WebSocket未连接')
     return
   }
 
@@ -299,11 +302,11 @@ function drawDetectionsOnVideo(detections: Detection[]) {
 function handleConnect() {
   if (wsClient)
     return
-  statusMsg.value = '正在连接...'
+  ElMessage.info('正在连接...')
   wsClient = new WebSocketClient(url.value, {
     onOpen: () => {
       isConnected.value = true
-      statusMsg.value = '连接成功'
+      ElMessage.success('连接成功')
     },
     onMessage: async (data) => {
       try {
@@ -320,25 +323,25 @@ function handleConnect() {
         // 检查是否为连接建立消息（检测失败）
         else if (jsonData.type === 'connection_established') {
           // 显示为检测失败
-          statusMsg.value = '检测失败'
+          ElMessage.error('检测失败')
         }
         else {
           // 非检测结果消息按原样处理
-          statusMsg.value = String(data)
+          ElMessage.info(String(data))
         }
       }
       catch (e) {
         // 如果不是JSON数据，按原样处理
-        statusMsg.value = String(data)
+        ElMessage.info(String(data))
       }
     },
     onClose: () => {
       isConnected.value = false
-      statusMsg.value = '连接已关闭'
+      ElMessage.warning('连接已关闭')
       wsClient = null
     },
     onError: () => {
-      statusMsg.value = '连接出错'
+      ElMessage.error('连接出错')
     },
   })
   wsClient.connect()
@@ -413,7 +416,6 @@ onUnmounted(() => {
                       <div class="badge badge-xs" :class="isConnected ? 'badge-success' : 'badge-error'">
                         {{ isConnected ? '已连接' : '未连接' }}
                       </div>
-                      <span v-if="statusMsg" class="text-xs">{{ statusMsg }}</span>
                     </div>
                   </RevealMotion>
 
@@ -467,6 +469,19 @@ onUnmounted(() => {
                       </label>
                       <input v-model.number="iouThreshold" type="range" min="0.01" max="1" step="0.01"
                         class="range range-primary">
+                    </div>
+                  </RevealMotion>
+
+                  <RevealMotion :delay="0.625">
+                    <div class="form-control mb-4">
+                      <label class="label">
+                        <span class="label-text font-medium">帧率 ({{ frameRateFormatted }} FPS)</span>
+                      </label>
+                      <input v-model.number="frameRate" type="range" min="1" max="30" step="1"
+                        class="range range-primary" :disabled="isCapturing">
+                      <div class="text-xs text-info mt-1">
+                        帧率越高，检测频率越快，但可能增加网络负载
+                      </div>
                     </div>
                   </RevealMotion>
 
@@ -543,7 +558,7 @@ onUnmounted(() => {
                   </RevealMotion>
                   <RevealMotion :delay="0.85">
                     <div class="text-base-content/70 space-y-2">
-                      <p>• 摄像头以每秒3帧的频率发送图像</p>
+                      <p>• 可配置的帧率 (1-30 FPS)</p>
                       <p>• 图像将被转换为PNG格式发送</p>
                       <p>• 后端会返回目标检测结果</p>
                       <p>• 置信度越高，检测结果越严格，但可能无结果</p>
