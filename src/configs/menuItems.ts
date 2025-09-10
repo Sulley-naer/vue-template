@@ -17,6 +17,13 @@ export const defaultMenuItems: MenuItem[] = [
     hide: false,
   },
   {
+    id: 'testing',
+    label: '实时检测',
+    href: '/detection',
+    icon: null,
+    hide: false,
+  },
+  {
     id: 'history',
     label: '历史',
     href: '/history',

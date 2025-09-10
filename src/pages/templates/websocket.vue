@@ -1,14 +1,174 @@
 <script setup lang="ts">
-import { Connection } from '@element-plus/icons-vue'
-import { ref } from 'vue'
+import { Connection, VideoCamera, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import WebSocketClient from '@/api/websocket/WebSocket'
 
-const url = ref('ws/fruit-detection/') // 默认演示地址
+const url = ref('ws/detection/') // 默认演示地址
 const inputMsg = ref('')
 const messages = ref<{ type: 'sent' | 'recv', text: string }[]>([])
 const isConnected = ref(false)
 const statusMsg = ref('')
+
+// 摄像头相关
+const videoDevices = ref<MediaDeviceInfo[]>([])
+const selectedDeviceId = ref('')
+const videoStream = ref<MediaStream | null>(null)
+const videoElement = ref<HTMLVideoElement | null>(null)
+const canvasElement = ref<HTMLCanvasElement | null>(null)
+const isCapturing = ref(false)
+const captureInterval = ref<number | null>(null)
+
 let wsClient: WebSocketClient | null = null
+
+interface msgbody {
+  type: 'frame_data'
+  frame: Base64URLString
+}
+
+// 获取摄像头设备列表
+async function getVideoDevices() {
+  try {
+    // 先请求权限以获取设备信息
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+    stream.getTracks().forEach(track => track.stop()) // 立即停止不需要的流
+
+    // 枚举设备
+    const devices = await navigator.mediaDevices.enumerateDevices()
+    videoDevices.value = devices.filter(device => device.kind === 'videoinput')
+
+    // 设置默认设备
+    if (videoDevices.value.length > 0) {
+      selectedDeviceId.value = videoDevices.value[0].deviceId
+    }
+  }
+  catch (err) {
+    console.error('获取摄像头设备失败:', err)
+    statusMsg.value = '获取摄像头设备失败'
+  }
+}
+
+// 开始摄像头预览
+async function startCamera() {
+  if (!selectedDeviceId.value) {
+    statusMsg.value = '请选择摄像头设备'
+    return
+  }
+
+  try {
+    // 停止现有的流
+    if (videoStream.value) {
+      videoStream.value.getTracks().forEach(track => track.stop())
+    }
+
+    // 获取新的流
+    const constraints = {
+      video: { deviceId: selectedDeviceId.value ? { exact: selectedDeviceId.value } : undefined }
+    }
+
+    videoStream.value = await navigator.mediaDevices.getUserMedia(constraints)
+
+    if (videoElement.value) {
+      videoElement.value.srcObject = videoStream.value
+    }
+  }
+  catch (err) {
+    console.error('启动摄像头失败:', err)
+    statusMsg.value = '启动摄像头失败: ' + (err as Error).message
+  }
+}
+
+// 停止摄像头
+function stopCamera() {
+  if (videoStream.value) {
+    videoStream.value.getTracks().forEach(track => track.stop())
+    videoStream.value = null
+  }
+
+  if (videoElement.value) {
+    videoElement.value.srcObject = null
+  }
+}
+
+// 开始捕获视频帧
+function startCapture() {
+  if (!videoStream.value) {
+    statusMsg.value = '请先启动摄像头'
+    return
+  }
+
+  isCapturing.value = true
+  statusMsg.value = '开始捕获视频帧...'
+
+  // 每秒3帧 (约333毫秒一帧)
+  captureInterval.value = window.setInterval(() => {
+    captureFrame()
+  }, 333)
+}
+
+// 停止捕获
+function stopCapture() {
+  isCapturing.value = false
+  if (captureInterval.value) {
+    clearInterval(captureInterval.value)
+    captureInterval.value = null
+  }
+  statusMsg.value = '停止捕获视频帧'
+}
+
+// 捕获单帧并转换为base64
+function captureFrame() {
+  if (!videoElement.value || !canvasElement.value)
+    return
+
+  const video = videoElement.value
+  const canvas = canvasElement.value
+  const ctx = canvas.getContext('2d')
+
+  if (!ctx)
+    return
+
+  // 设置canvas尺寸与视频一致
+  canvas.width = video.videoWidth
+  canvas.height = video.videoHeight
+
+  // 绘制当前视频帧到canvas
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+
+  // 转换为base64
+  const base64Data = canvas.toDataURL('image/jpeg', 0.8)
+
+  // 发送到后端
+  sendBase64Data(base64Data)
+}
+
+// 手动发送一帧
+function sendManualFrame() {
+  if (!videoStream.value) {
+    statusMsg.value = '请先启动摄像头'
+    return
+  }
+
+  captureFrame()
+  statusMsg.value = '手动发送一帧成功'
+}
+
+// 发送base64数据到后端
+function sendBase64Data(base64Data: string) {
+  if (!wsClient || !isConnected.value) {
+    statusMsg.value = 'WebSocket未连接'
+    return
+  }
+
+  // 发送base64数据 (去掉data:image/jpeg;base64,前缀)
+  const base64Content = base64Data.split(',')[1]
+  const msg: msgbody = {
+    type: 'frame_data',
+    frame: base64Content
+  }
+  wsClient.send(JSON.stringify(msg))
+  messages.value.push({ type: 'sent', text: `[Base64图片数据] 长度: ${base64Data.length}` })
+  console.log(msg)
+}
 
 function handleConnect() {
   if (wsClient)
@@ -35,6 +195,10 @@ function handleConnect() {
 }
 
 function handleDisconnect() {
+  // 停止捕获和摄像头
+  stopCapture()
+  stopCamera()
+
   wsClient?.close()
   wsClient = null
 }
@@ -46,88 +210,283 @@ function handleSend() {
   messages.value.push({ type: 'sent', text: inputMsg.value })
   inputMsg.value = ''
 }
+
+// 组件挂载时获取设备列表
+onMounted(() => {
+  getVideoDevices()
+})
+
+// 组件卸载时清理资源
+onUnmounted(() => {
+  stopCapture()
+  stopCamera()
+  handleDisconnect()
+})
 </script>
 
 <template>
-  <div class="min-h-full w-full">
-    <!-- Header -->
-    <section class="relative overflow-hidden">
-      <div class="mx-auto max-w-3xl px-4 py-8">
-        <div class="flex items-center gap-4">
-          <div class="rounded-full w-14 h-14 bg-sky-100 text-sky-600 flex items-center justify-center shadow">
-            <el-icon class="text-3xl">
+  <div class="min-h-screen w-full bg-base-100 p-4">
+    <div class="max-w-6xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <div class="flex justify-center mb-3">
+          <div class="rounded-full w-14 h-14 bg-primary/10 text-primary flex items-center justify-center shadow-md">
+            <el-icon class="text-2xl">
               <Connection />
             </el-icon>
           </div>
-          <div>
-            <h1 class="text-2xl font-bold tracking-tight">
-              WebSocket 演示
-            </h1>
-            <p class="text-gray-500 mt-1 text-sm">
-              演示 WebSocket 实时通信，支持连接、断开、发送与接收消息
-            </p>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-base-content">
+          目标检测演示
+        </h1>
+        <p class="text-base-content/70 text-sm mt-1">
+          通过摄像头实时捕获视频帧并发送到后端进行目标检测
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column - Controls -->
+        <div class="lg:col-span-1">
+          <div class="card bg-base-100 shadow-lg rounded-xl">
+            <div class="card-body p-5">
+              <h2 class="card-title text-lg">
+                <span class="badge badge-primary badge-sm">控制面板</span>
+              </h2>
+
+              <!-- Connection Status -->
+              <div class="flex items-center gap-2 mb-4">
+                <div class="badge badge-xs" :class="isConnected ? 'badge-success' : 'badge-error'">
+                  {{ isConnected ? '已连接' : '未连接' }}
+                </div>
+                <span v-if="statusMsg" class="text-xs">{{ statusMsg }}</span>
+              </div>
+
+              <!-- Connection Controls -->
+              <div class="flex flex-wrap gap-2 mb-5">
+                <button class="btn btn-primary btn-sm flex-1" :disabled="isConnected" @click="handleConnect">
+                  连接服务器
+                </button>
+                <button class="btn btn-outline btn-error btn-sm flex-1" :disabled="!isConnected"
+                  @click="handleDisconnect">
+                  断开连接
+                </button>
+              </div>
+
+              <!-- Device Selection -->
+              <div class="form-control mb-4">
+                <label class="label p-0 pb-1">
+                  <span class="label-text text-xs">选择摄像头设备</span>
+                </label>
+                <select v-model="selectedDeviceId" class="select select-bordered select-sm w-full"
+                  :disabled="isCapturing">
+                  <option disabled value="">
+                    请选择设备
+                  </option>
+                  <option v-for="device in videoDevices" :key="device.deviceId" :value="device.deviceId">
+                    {{ device.label || `摄像头 ${device.deviceId.slice(0, 5)}` }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Camera Controls -->
+              <div class="grid grid-cols-2 gap-2 mb-4">
+                <button class="btn btn-secondary btn-sm" :disabled="!selectedDeviceId || isCapturing"
+                  @click="startCamera">
+                  <el-icon class="mr-1 text-xs">
+                    <VideoCamera />
+                  </el-icon>
+                  启动
+                </button>
+                <button class="btn btn-warning btn-sm" :disabled="!videoStream" @click="stopCamera">
+                  <el-icon class="mr-1 text-xs">
+                    <VideoPause />
+                  </el-icon>
+                  停止
+                </button>
+                <button v-if="!isCapturing" class="btn btn-success btn-sm col-span-2"
+                  :disabled="!videoStream || !isConnected" @click="startCapture">
+                  <el-icon class="mr-1 text-xs">
+                    <VideoPlay />
+                  </el-icon>
+                  开始检测
+                </button>
+                <button v-else class="btn btn-error btn-sm col-span-2" @click="stopCapture">
+                  <el-icon class="mr-1 text-xs">
+                    <Stop />
+                  </el-icon>
+                  停止检测
+                </button>
+              </div>
+
+              <!-- Status Indicators -->
+              <div class="flex justify-between text-xs">
+                <div class="flex items-center gap-1">
+                  <div class="badge badge-xs" :class="videoStream ? 'badge-success' : 'badge-neutral'" />
+                  <span>摄像头</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <div class="badge badge-xs" :class="isCapturing ? 'badge-success' : 'badge-neutral'" />
+                  <span>捕获中</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <div class="badge badge-xs" :class="isConnected ? 'badge-success' : 'badge-neutral'" />
+                  <span>连接</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info Card -->
+          <div class="card bg-base-100 shadow-lg rounded-xl mt-6">
+            <div class="card-body p-5">
+              <h2 class="card-title text-lg">
+                <span class="badge badge-secondary badge-sm">信息</span>
+              </h2>
+              <div class="text-xs text-base-content/70 space-y-2">
+                <p>• 摄像头以每秒3帧的频率发送图像</p>
+                <p>• 图像将被转换为Base64格式发送</p>
+                <p>• 后端会返回目标检测结果</p>
+                <p>• 请确保网络连接稳定</p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Card -->
-    <section class="mx-auto max-w-3xl px-4 pb-10">
-      <div class="bg-white/80 backdrop-blur rounded-xl shadow p-6 border border-gray-100/60">
-        <form class="flex flex-col sm:flex-row gap-4 items-center mb-6 justify-center" @submit.prevent="handleConnect">
-          <button class="btn btn-primary" type="submit" :disabled="isConnected">
-            连接
-          </button>
-          <button class="btn btn-outline btn-error" type="button" :disabled="!isConnected" @click="handleDisconnect">
-            断开
-          </button>
-        </form>
+        <!-- Right Column - Preview and Results -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Video Preview -->
+          <div class="card bg-base-100 shadow-lg rounded-xl">
+            <div class="card-body p-5">
+              <h2 class="card-title text-lg">
+                <span class="badge badge-accent badge-sm">视频预览</span>
+                <!-- Manual Capture Button -->
+                <button class="btn btn-sm btn-outline btn-primary ml-auto" :disabled="!videoStream || !isConnected"
+                  @click="sendManualFrame">
+                  <el-icon class="mr-1 text-xs">
+                    <VideoCamera />
+                  </el-icon>
+                  手动发送一帧
+                </button>
+              </h2>
 
-        <div class="mb-4 flex gap-2 items-center">
-          <span class="badge" :class="isConnected ? 'badge-success' : 'badge-error'">
-            {{ isConnected ? '已连接' : '未连接' }}
-          </span>
-          <span v-if="statusMsg" class="text-gray-500 text-sm">{{ statusMsg }}</span>
-        </div>
-
-        <form class="flex gap-2 mb-6" @submit.prevent="handleSend">
-          <input
-            v-model="inputMsg" type="text" class="input input-bordered flex-1" placeholder="输入要发送的消息"
-            :disabled="!isConnected" required
-          >
-          <button class="btn btn-accent" type="submit" :disabled="!isConnected">
-            发送
-          </button>
-        </form>
-
-        <div>
-          <h2 class="font-semibold mb-2 text-gray-700">
-            消息记录
-          </h2>
-          <div class="h-64 overflow-y-auto bg-gray-50 rounded p-3 border border-gray-100/60">
-            <div v-if="messages.length === 0" class="text-gray-400 text-center py-10">
-              暂无消息
-            </div>
-            <div v-for="(msg, idx) in messages" :key="idx" class="mb-2 last:mb-0">
               <div
-                class="inline-block px-3 py-1 rounded" :class="[
-                  msg.type === 'sent' ? 'bg-sky-100 text-sky-700 ml-auto' : 'bg-emerald-100 text-emerald-700',
-                ]" style="max-width: 80%"
-              >
-                <span class="text-xs opacity-60 mr-2">{{ msg.type === 'sent' ? '我' : '服务端' }}</span>
-                {{ msg.text }}
+                class="mt-3 bg-base-300 rounded-lg overflow-hidden flex items-center justify-center aspect-video relative">
+                <video ref="videoElement" autoplay muted playsinline class="w-full h-full object-contain" />
+                <div v-if="!videoStream" class="absolute inset-0 flex items-center justify-center text-base-content/50">
+                  <div class="text-center">
+                    <div class="text-4xl mb-2">
+                      📹
+                    </div>
+                    <p class="text-sm">
+                      请启动摄像头查看预览
+                    </p>
+                  </div>
+                </div>
+                <div v-if="isCapturing" class="absolute top-2 right-2 badge badge-success badge-sm animate-pulse">
+                  捕获中
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="card bg-base-100 shadow-lg rounded-xl">
+            <div class="card-body p-5">
+              <h2 class="card-title text-lg">
+                <span class="badge badge-secondary badge-sm">检测结果</span>
+                <div v-if="messages.length > 0" class="badge badge-outline badge-xs ml-auto">
+                  {{ messages.length }} 条消息
+                </div>
+              </h2>
+
+              <div class="mt-3 h-64 overflow-y-auto bg-base-200 rounded-lg p-4">
+                <div v-if="messages.length === 0"
+                  class="text-base-content/50 text-center h-full flex items-center justify-center">
+                  <div>
+                    <div class="text-4xl mb-2">
+                      📭
+                    </div>
+                    <p class="text-sm">
+                      暂无检测结果
+                    </p>
+                  </div>
+                </div>
+                <div v-else class="space-y-3">
+                  <div v-for="(msg, idx) in messages.slice().reverse()" :key="idx" class="chat"
+                    :class="msg.type === 'sent' ? 'chat-end' : 'chat-start'">
+                    <div class="chat-image avatar">
+                      <div class="w-8 rounded-full">
+                        <div class="bg-base-300 w-8 h-8 rounded-full flex items-center justify-center">
+                          <span v-if="msg.type === 'sent'" class="text-primary text-xs">📤</span>
+                          <span v-else class="text-secondary text-xs">📥</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="chat-header mb-1">
+                      <time class="text-xs opacity-50">{{ new Date().toLocaleTimeString() }}</time>
+                    </div>
+                    <div class="chat-bubble text-xs max-w-xs"
+                      :class="msg.type === 'sent' ? 'chat-bubble-primary' : 'chat-bubble-secondary'">
+                      {{ msg.text }}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- Hidden Canvas for Image Conversion -->
+    <canvas ref="canvasElement" class="hidden" />
   </div>
 </template>
 
 <style scoped>
-/* daisyUI + 卡片风格微调 */
-.input {
-  min-width: 0;
+.card {
+  border: 1px solid hsl(var(--b3));
+}
+
+/* 滚动条样式 */
+.overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--b3)) transparent;
+}
+
+.overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--b3));
+  border-radius: 3px;
+}
+
+/* 聊天消息样式优化 */
+.chat-bubble {
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* 动画效果 */
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .5;
+  }
 }
 </style>

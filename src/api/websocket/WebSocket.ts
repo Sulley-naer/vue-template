@@ -1,3 +1,5 @@
+import serverConfig from '@/configs'
+
 // WebSocketClient.ts
 interface WebSocketCallbacks {
   onOpen?: () => void // 连接成功回调
@@ -23,7 +25,7 @@ export default class WebSocketClient {
   private manualClose = false // 是否手动关闭
 
   constructor(url: string, callbacks: WebSocketCallbacks = {}, options: WebSocketOptions = {}) {
-    this.url = url
+    this.url = serverConfig.WEBSOCKET_PATH + url
     this.callbacks = callbacks
 
     // 默认配置
