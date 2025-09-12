@@ -65,6 +65,10 @@ const RevealMotion = defineComponent<RevealProps>({
 const loading = ref(false)
 const error = ref('')
 
+// 视频相关引用
+const resultVideoElement = ref<HTMLVideoElement | null>(null)
+const overlayCanvas = ref<HTMLCanvasElement | null>(null)
+
 // API数据
 const models = ref<YoloModel[]>([])
 const selectedModelId = ref<number | null>(null)
@@ -231,6 +235,138 @@ function reset() {
   if (fileInput.value) {
     fileInput.value.value = ''
   }
+
+  // 清空画布
+  if (overlayCanvas.value) {
+    const ctx = overlayCanvas.value.getContext('2d')
+    if (ctx) {
+      ctx.clearRect(0, 0, overlayCanvas.value.width, overlayCanvas.value.height)
+    }
+  }
+}
+
+// 视频时间更新时的处理函数
+function onVideoTimeUpdate() {
+  if (!videoDetectionResult.value || !resultVideoElement.value || !overlayCanvas.value) {
+    return
+  }
+
+  const video = resultVideoElement.value
+  const canvas = overlayCanvas.value
+  const ctx = canvas.getContext('2d')
+
+  if (!ctx)
+    return
+
+  // 设置画布尺寸与视频一致
+  canvas.width = video.videoWidth || video.clientWidth
+  canvas.height = video.videoHeight || video.clientHeight
+
+  // 清除之前的绘制内容
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+  // 获取当前时间对应的帧检测结果
+  const currentTime = video.currentTime
+  const frame = findFrameByTime(currentTime)
+
+  if (frame && frame.detections.length > 0) {
+    // 绘制检测框
+    drawDetections(ctx, frame.detections, canvas.width, canvas.height)
+  }
+}
+
+// 根据时间找到对应的帧
+function findFrameByTime(time: number) {
+  if (!videoDetectionResult.value)
+    return null
+
+  // 找到时间戳最接近的帧
+  let closestFrame = null
+  let minDiff = Infinity
+
+  for (const frame of videoDetectionResult.value.frame_detections) {
+    const diff = Math.abs(frame.timestamp - time)
+    if (diff < minDiff) {
+      minDiff = diff
+      closestFrame = frame
+    }
+  }
+
+  // 如果时间差超过0.1秒，则认为没有对应的帧
+  // 但为了更好的用户体验，我们仍然返回最接近的帧
+  // 只有当没有检测帧时才返回null
+  if (!closestFrame) {
+    return null
+  }
+
+  return closestFrame
+}
+
+// 绘制检测框
+function drawDetections(
+  ctx: CanvasRenderingContext2D,
+  detections: YoloVideoDetectionResult['frame_detections'][0]['detections'],
+  videoWidth: number,
+  videoHeight: number
+) {
+  // 设置绘制样式
+  ctx.lineWidth = 2
+  ctx.font = '14px Arial'
+  ctx.textBaseline = 'top'
+
+  for (const detection of detections) {
+    // 根据置信度设置颜色
+    const confidence = detection.confidence
+    let color = 'red'
+    if (confidence >= 0.8) {
+      color = 'green'
+    }
+    else if (confidence >= 0.6) {
+      color = 'orange'
+    }
+    else if (confidence >= 0.4) {
+      color = 'blue'
+    }
+
+    ctx.strokeStyle = color
+    ctx.fillStyle = color
+
+    // 计算边界框坐标（假设bbox值是0-1之间的相对坐标）
+    // 如果bbox值已经是像素坐标，则不需要乘以videoWidth和videoHeight
+    let x, y, width, height
+
+    // 检查bbox值是否在0-1范围内来判断是相对坐标还是绝对坐标
+    if (detection.bbox.x1 <= 1 && detection.bbox.y1 <= 1 && detection.bbox.x2 <= 1 && detection.bbox.y2 <= 1) {
+      // 相对坐标（0-1之间）
+      x = detection.bbox.x1 * videoWidth
+      y = detection.bbox.y1 * videoHeight
+      width = (detection.bbox.x2 - detection.bbox.x1) * videoWidth
+      height = (detection.bbox.y2 - detection.bbox.y1) * videoHeight
+    }
+    else {
+      // 绝对坐标（像素值）
+      x = detection.bbox.x1
+      y = detection.bbox.y1
+      width = detection.bbox.x2 - detection.bbox.x1
+      height = detection.bbox.y2 - detection.bbox.y1
+    }
+
+    // 绘制边界框
+    ctx.strokeRect(x, y, width, height)
+
+    // 绘制标签背景
+    const label = `${detection.class_name} ${(confidence * 100).toFixed(1)}%`
+    const textMetrics = ctx.measureText(label)
+    const textWidth = textMetrics.width
+    const textHeight = 14
+
+    ctx.fillStyle = color
+    ctx.fillRect(x, y - textHeight - 4, textWidth + 8, textHeight + 4)
+
+    // 绘制标签文字
+    ctx.fillStyle = 'white'
+    ctx.fillText(label, x + 4, y - textHeight - 2)
+  }
 }
 
 // 页面初始化
@@ -267,8 +403,10 @@ onMounted(async () => {
             <div class="card-body p-6">
               <RevealMotion :delay="1.25">
                 <h2 class="card-title text-2xl mb-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                   </svg>
                   上传文件
                 </h2>
@@ -302,10 +440,8 @@ onMounted(async () => {
                     <label class="label">
                       <span class="label-text font-medium">上传媒体文件</span>
                     </label>
-                    <input
-                      ref="fileInput" type="file"
-                      class="file-input file-input-bordered w-full" accept="image/*,video/*" @change="handleFileSelect"
-                    >
+                    <input ref="fileInput" type="file" class="file-input file-input-bordered w-full"
+                      accept="image/*,video/*" @change="handleFileSelect">
                     <label class="label">
                       <span class="label-text-alt">支持 JPG, PNG, MP4, AVI 等格式</span>
                     </label>
@@ -316,20 +452,21 @@ onMounted(async () => {
               <!-- 检测按钮 -->
               <RevealMotion :delay="1.4">
                 <div class="card-actions justify-center mt-6">
-                  <button
-                    class="btn btn-primary btn-lg w-full md:w-auto"
-                    :disabled="!selectedFile || loading || !selectedModelId"
-                    @click="performDetection"
-                  >
+                  <button class="btn btn-primary btn-lg w-full md:w-auto"
+                    :disabled="!selectedFile || loading || !selectedModelId" @click="performDetection">
                     <span v-if="loading" class="loading loading-spinner" />
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                     </svg>
                     {{ loading ? '检测中...' : '开始检测' }}
                   </button>
                   <button class="btn btn-ghost mt-2 md:mt-0 md:ml-2" @click="reset">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                     重置
                   </button>
@@ -345,8 +482,10 @@ onMounted(async () => {
             <div class="card-body p-6">
               <RevealMotion :delay="1.5">
                 <h2 class="card-title text-2xl mb-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                   检测结果
                 </h2>
@@ -359,19 +498,22 @@ onMounted(async () => {
                   <RevealMotion :delay="1.55">
                     <div class="bg-base-200 rounded-xl p-4">
                       <h3 class="font-bold text-lg mb-3 flex items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                         原始图片
                       </h3>
-                      <div
-                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
-                        style="min-height: 300px;"
-                      >
-                        <img v-if="originalImage" :src="originalImage" alt="原图" class="max-w-full max-h-80 object-contain">
-                        <div v-else class="text-center p-8">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;">
+                        <img v-if="originalImage" :src="originalImage" alt="原图"
+                          class="max-w-full max-h-80 object-contain">
+                        <div v-if="!originalImage" class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                           <p class="mt-2 opacity-70">
                             无图片
@@ -385,19 +527,22 @@ onMounted(async () => {
                   <RevealMotion :delay="1.6">
                     <div class="bg-base-200 rounded-xl p-4">
                       <h3 class="font-bold text-lg mb-3 flex items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         检测结果
                       </h3>
-                      <div
-                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
-                        style="min-height: 300px;"
-                      >
-                        <img v-if="resultImage" :src="resultImage" alt="检测结果" class="max-w-full max-h-80 object-contain">
-                        <div v-else class="text-center p-8">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;">
+                        <img v-if="resultImage" :src="resultImage" alt="检测结果"
+                          class="max-w-full max-h-80 object-contain">
+                        <div v-if="!resultImage" class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                           <p class="mt-2 opacity-70">
                             等待检测结果
@@ -412,8 +557,10 @@ onMounted(async () => {
                 <div class="mt-8">
                   <RevealMotion :delay="1.65">
                     <h3 class="font-bold text-lg mb-4 flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       检测详情
                     </h3>
@@ -443,10 +590,8 @@ onMounted(async () => {
                               <div class="w-32">
                                 <div class="flex items-center">
                                   <div class="w-full bg-base-200 rounded-full h-2 mr-2">
-                                    <div
-                                      class="bg-primary h-2 rounded-full"
-                                      :style="{ width: `${detection.confidence * 100}%` }"
-                                    />
+                                    <div class="bg-primary h-2 rounded-full"
+                                      :style="{ width: `${detection.confidence * 100}%` }" />
                                   </div>
                                   <span>{{ (detection.confidence * 100).toFixed(1) }}%</span>
                                 </div>
@@ -468,8 +613,10 @@ onMounted(async () => {
                     <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-primary">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div class="stat-title">
@@ -482,8 +629,10 @@ onMounted(async () => {
 
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-secondary">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
                         </div>
                         <div class="stat-title">
@@ -496,14 +645,17 @@ onMounted(async () => {
 
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-success">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div class="stat-title">
                           检测状态
                         </div>
-                        <div class="stat-value text-2xl" :class="detectionResult.success ? 'text-success' : 'text-error'">
+                        <div class="stat-value text-2xl"
+                          :class="detectionResult.success ? 'text-success' : 'text-error'">
                           {{ detectionResult.success ? '成功' : '失败' }}
                         </div>
                       </div>
@@ -519,19 +671,21 @@ onMounted(async () => {
                   <RevealMotion :delay="0.55">
                     <div class="bg-base-200 rounded-xl p-4">
                       <h3 class="font-bold text-lg mb-3 flex items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                         </svg>
                         原始视频
                       </h3>
-                      <div
-                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
-                        style="min-height: 300px;"
-                      >
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
+                        style="min-height: 300px;">
                         <video v-if="originalVideo" :src="originalVideo" controls class="max-w-full max-h-80" />
-                        <div v-else class="text-center p-8">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        <div v-if="!originalVideo" class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                           </svg>
                           <p class="mt-2 opacity-70">
                             无视频
@@ -545,19 +699,23 @@ onMounted(async () => {
                   <RevealMotion :delay="0.6">
                     <div class="bg-base-200 rounded-xl p-4">
                       <h3 class="font-bold text-lg mb-3 flex items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         检测结果
                       </h3>
-                      <div
-                        class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center"
-                        style="min-height: 300px;"
-                      >
-                        <video v-if="resultVideo" :src="resultVideo" controls class="max-w-full max-h-80" />
-                        <div v-else class="text-center p-8">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <div class="rounded-lg overflow-hidden bg-base-300 flex items-center justify-center relative"
+                        style="min-height: 300px;">
+                        <video v-if="resultVideo" ref="resultVideoElement" :src="resultVideo" controls
+                          class="max-w-full max-h-80" @timeupdate="onVideoTimeUpdate" />
+                        <canvas ref="overlayCanvas" class="absolute top-0 left-0 w-full h-full pointer-events-none" />
+                        <div v-if="!resultVideo" class="text-center p-8">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 opacity-50 mx-auto" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                           <p class="mt-2 opacity-70">
                             等待检测结果
@@ -572,8 +730,10 @@ onMounted(async () => {
                 <div class="mt-8">
                   <RevealMotion :delay="0.65">
                     <h3 class="font-bold text-lg mb-4 flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       帧检测详情
                     </h3>
@@ -597,11 +757,8 @@ onMounted(async () => {
                             <td>{{ frame.detections.length }}</td>
                             <td>
                               <div class="flex flex-wrap gap-1">
-                                <span
-                                  v-for="(detection, dIndex) in frame.detections" :key="dIndex"
-                                  class="badge badge-sm"
-                                  :class="getConfidenceClass(detection.confidence)"
-                                >
+                                <span v-for="(detection, dIndex) in frame.detections" :key="dIndex"
+                                  class="badge badge-sm" :class="getConfidenceClass(detection.confidence)">
                                   {{ detection.class_name }} ({{ (detection.confidence * 100).toFixed(0) }}%)
                                 </span>
                               </div>
@@ -616,8 +773,10 @@ onMounted(async () => {
                     <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-primary">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                           </svg>
                         </div>
                         <div class="stat-title">
@@ -630,8 +789,10 @@ onMounted(async () => {
 
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-secondary">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                           </svg>
                         </div>
                         <div class="stat-title">
@@ -644,8 +805,10 @@ onMounted(async () => {
 
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-accent">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
                         </div>
                         <div class="stat-title">
@@ -658,8 +821,10 @@ onMounted(async () => {
 
                       <div class="stat bg-base-200 rounded-box">
                         <div class="stat-figure text-success">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div class="stat-title">
@@ -681,8 +846,10 @@ onMounted(async () => {
         <RevealMotion v-if="error" :delay="0.8">
           <div class="alert alert-error shadow-lg mb-8 rounded-2xl">
             <div>
-              <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>{{ error }}</span>
             </div>
