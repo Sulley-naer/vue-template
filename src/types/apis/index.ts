@@ -1,6 +1,0 @@
-export type * from './ai'
-export type * from './auth'
-export type * from './files'
-export type * from './knowledge'
-export type * from './notification'
-export type * from './userinfo'

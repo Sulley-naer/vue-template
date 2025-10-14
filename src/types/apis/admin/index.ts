@@ -1,2 +1,1 @@
-export * from './Classification.ts'
-export * from './history.ts'
+export * from './common'

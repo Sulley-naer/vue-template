@@ -60,7 +60,7 @@ const RevealMotion = defineComponent<RevealProps>({
         { threshold: 0.15 },
       )
       if (el.value)
-io.observe(el.value)
+        io.observe(el.value)
     })
 
     onBeforeUnmount(() => io?.disconnect())
@@ -272,15 +272,15 @@ async function loadTrainingMetrics() {
       metrics.value = response.data.metrics
       updateTrainingMetricsChart()
     }
- else {
+    else {
       metricsError.value = response.msg || '加载训练指标失败'
     }
   }
- catch (err) {
+  catch (err) {
     console.error('加载训练指标失败:', err)
     metricsError.value = '加载训练指标时发生错误'
   }
- finally {
+  finally {
     metricsLoading.value = false
   }
 }
@@ -296,15 +296,15 @@ async function loadBestResult() {
       bestResult.value = response
       updateBestResultChart()
     }
- else {
+    else {
       bestResultError.value = response.msg || '加载最佳结果失败'
     }
   }
- catch (err) {
+  catch (err) {
     console.error('加载最佳结果失败:', err)
     bestResultError.value = '加载最佳结果时发生错误'
   }
- finally {
+  finally {
     bestResultLoading.value = false
   }
 }
@@ -312,7 +312,7 @@ async function loadBestResult() {
 // 更新训练指标图表
 function updateTrainingMetricsChart() {
   if (metrics.value.length === 0)
-return
+    return
 
   // 更新x轴数据
   trainingMetricsChartOptions.value.xAxis.data = metrics.value.map(m => m.epoch)
@@ -329,7 +329,7 @@ return
 // 更新最佳结果图表
 function updateBestResultChart() {
   if (!bestResult.value?.data?.best_result)
-return
+    return
 
   const bestMetric = bestResult.value.data.best_result
   bestResultChartOptions.value.series[0].data = [
@@ -375,8 +375,8 @@ onMounted(async () => {
           <div class="card bg-base-100 shadow-sm rounded-2xl">
             <div class="card-body">
               <h2 class="card-title text-2xl mb-4">
-公司简介
-</h2>
+                公司简介
+              </h2>
               <div class="prose max-w-none">
                 <p class="text-base opacity-80">
                   我们是一家专注于人工智能和计算机视觉技术的创新公司。致力于为用户提供最先进的目标检测解决方案，
@@ -398,8 +398,8 @@ onMounted(async () => {
       <div class="max-w-6xl mx-auto px-4">
         <RevealMotion :delay="0">
           <h2 class="text-3xl font-bold text-center mb-12">
-技术优势
-</h2>
+            技术优势
+          </h2>
         </RevealMotion>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -414,12 +414,12 @@ onMounted(async () => {
                     </svg>
                   </div>
                   <h3 class="card-title text-lg m-0">
-{{ feature.title }}
-</h3>
+                    {{ feature.title }}
+                  </h3>
                 </div>
                 <p class="opacity-70">
-{{ feature.description }}
-</p>
+                  {{ feature.description }}
+                </p>
               </div>
             </div>
           </RevealMotion>
@@ -432,8 +432,8 @@ onMounted(async () => {
       <div class="max-w-6xl mx-auto px-4">
         <RevealMotion :delay="0">
           <h2 class="text-3xl font-bold text-center mb-12">
-模型训练指标
-</h2>
+            模型训练指标
+          </h2>
         </RevealMotion>
 
         <!-- 加载状态 -->
@@ -467,8 +467,8 @@ onMounted(async () => {
       <div class="max-w-6xl mx-auto px-4">
         <RevealMotion :delay="0">
           <h2 class="text-3xl font-bold text-center mb-12">
-最佳结果指标
-</h2>
+            最佳结果指标
+          </h2>
         </RevealMotion>
 
         <!-- 加载状态 -->
@@ -495,15 +495,15 @@ onMounted(async () => {
             <div class="card bg-base-100 shadow-sm rounded-2xl mb-8">
               <div class="card-body">
                 <h3 class="card-title text-xl mb-4">
-最终模型效果
-</h3>
+                  最终模型效果
+                </h3>
                 <div class="h-80">
                   <VChart class="w-full h-full" :option="bestResultChartOptions" autoresize />
                 </div>
               </div>
             </div>
           </RevealMotion>
-</div>
+        </div>
       </div>
     </section>
   </div>

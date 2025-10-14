@@ -10,31 +10,11 @@ export const defaultMenuItems: MenuItem[] = [
     hide: false,
   },
   {
-    id: 'testing',
-    label: '检测',
-    href: '/testing',
-    icon: null,
-    hide: false,
-  },
-  {
-    id: 'testing',
-    label: '实时检测',
-    href: '/detection',
-    icon: null,
-    hide: false,
-  },
-  {
     id: 'history',
     label: '历史',
     href: '/history',
     icon: null,
     hide: false,
-  },
-  {
-    id: 'knowledge',
-    label: '知识库',
-    href: '/knowledge',
-    icon: null,
   },
   {
     id: 'about',
@@ -46,7 +26,7 @@ export const defaultMenuItems: MenuItem[] = [
     id: 'templates',
     label: 'menu.templates',
     href: '/templates',
-    hide: true,
+    hide: false,
     children: [
       {
         id: 'dashboard',
@@ -97,62 +77,5 @@ export const adminMenuItems: AdminHeader[] = [
     title: '仪表板',
     icon: 'Odometer',
     path: '/admin/dashboard',
-  },
-  {
-    id: '2',
-    title: '系统监控',
-    icon: 'Cpu',
-    path: '/admin/SystemMonitoring',
-  },
-  {
-    id: '3',
-    title: '用户管理',
-    icon: 'User',
-    path: '/admin/userManage',
-    // children: [
-    //   { id: '2-1', title: '用户列表', icon: 'UserFilled', path: '/admin/userManage' },
-    // ]
-  },
-  {
-    id: '4',
-    title: '通知管理',
-    icon: 'Bell',
-    path: '/admin/notice',
-  },
-  {
-    id: '5',
-    title: '知识管理',
-    icon: 'Compass',
-    path: '/admin/knowledge',
-  },
-  {
-    id: '10',
-    title: '操作日志',
-    icon: 'CollectionTag',
-    path: '/admin/log',
-  },
-  {
-    id: '12',
-    title: '文件管理',
-    icon: 'files',
-    path: '/admin/files',
-  },
-  {
-    id: '11',
-    title: '检测分类',
-    icon: 'Menu',
-    path: '/admin/Classification',
-  },
-  {
-    id: '13',
-    title: '检测历史',
-    icon: 'Management',
-    path: '/admin/history',
-  },
-  {
-    id: '12',
-    title: '系统配置',
-    icon: 'Tools',
-    path: '/admin/systemConfig',
   },
 ]
