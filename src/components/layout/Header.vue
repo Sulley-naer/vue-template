@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, onMounted, onUnmounted, provide, ref } from 'vue'
+import { computed, onMounted, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { getNotificationList } from '@/api/user/notification'
-import NotificationsPanel from '@/components/common/NotificationsPanel.vue'
 import serverConfig from '@/configs'
 import { defaultMenuItems } from '@/configs/menuItems'
 import router from '@/router'
@@ -27,66 +25,9 @@ const avatar = getUserAvatar
 
 // 新增：消息抽屉开关与子组件引用
 const showNotify = ref(false)
-const notifyRef = ref()
-const drawerScrollRef = ref<HTMLElement | null>(null)
 
 // 未读消息数量
 const unreadCount = ref(0)
-let pollTimer: number | null = null
-
-async function handleBeforeClose(done: () => void) {
-  try {
-    await notifyRef.value?.markVisibleUnreadAsRead?.(drawerScrollRef.value as HTMLElement | undefined)
-    // 关闭抽屉后刷新未读数量
-    await fetchUnreadCount()
-  }
-  catch (e) {
-    console.error('auto mark visible unread failed:', e)
-  }
-  finally {
-    done()
-  }
-}
-
-async function handleOpen() {
-  // 打开时刷新列表，确保展示最新消息
-  try {
-    await nextTick()
-    await notifyRef.value?.refreshList?.()
-    // 刷新未读数量
-    await fetchUnreadCount()
-  }
-  catch (e) {
-    console.error('refresh notifications on open failed:', e)
-  }
-}
-
-// 获取未读消息数量
-async function fetchUnreadCount() {
-  try {
-    const response = await getNotificationList({ page: 1, page_size: 1, is_read: false })
-    if (response.code === 200) {
-      unreadCount.value = response.data.unread_count || 0
-    }
-  }
-  catch (error) {
-    console.error('获取未读消息数量失败:', error)
-  }
-}
-
-// 开始轮询未读消息数量
-function startPolling() {
-  fetchUnreadCount()
-  pollTimer = setInterval(fetchUnreadCount, 30000) // 每30秒轮询一次
-}
-
-// 停止轮询
-function stopPolling() {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = null
-  }
-}
 
 // 用户头像下拉菜单项
 const userMenuItems = ref([
@@ -152,12 +93,8 @@ provide('toggleSubmenu', toggleSubmenu)
 onMounted(() => {
   // 如果用户已登录，开始轮询未读消息数量
   if (userInfo.value?.username) {
-    startPolling()
+    return null
   }
-})
-
-onUnmounted(() => {
-  stopPolling()
 })
 </script>
 
@@ -220,16 +157,6 @@ onUnmounted(() => {
       </div>
     </div>
   </div>
-
-  <!-- 右侧消息抽屉：点击遮罩自动关闭，在关闭前自动标记视口内未读为已读 -->
-  <el-drawer
-    v-model="showNotify" :with-header="false" direction="rtl" size="420px" :append-to-body="true"
-    :before-close="handleBeforeClose" :close-on-click-modal="true" @open="handleOpen"
-  >
-    <div ref="drawerScrollRef" class="drawer-body-scroll">
-      <NotificationsPanel ref="notifyRef" :in-drawer="true" />
-    </div>
-  </el-drawer>
 </template>
 
 <style lang='stylus' scoped></style>

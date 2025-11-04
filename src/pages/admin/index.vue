@@ -49,46 +49,18 @@ const cardVariants = {
   },
   transition: { duration: 0.4, ease: ['easeOut'] },
 }
-
-const statsCardVariants = {
-  initial: { opacity: 0, y: 40, scale: 0.9 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  whileHover: {
-    scale: 1.05,
-    y: -8,
-    transition: { duration: 0.3, ease: ['easeOut'] },
-  },
-  transition: { duration: 0.5, ease: ['easeOut'] },
-}
-
-const iconVariants = {
-  initial: { scale: 0, rotate: -180 },
-  animate: { scale: 1, rotate: 0 },
-  whileHover: {
-    scale: 1.2,
-    rotate: 10,
-    transition: { duration: 0.2, ease: ['easeOut'] },
-  },
-  transition: { duration: 0.6, delay: 0.3, ease: ['easeOut'] },
-}
 </script>
 
 <template>
-  <Motion
-    :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition as any"
-    class="admin-layout"
-  >
+  <Motion :initial="pageVariants.initial" :animate="pageVariants.animate" :transition="pageVariants.transition as any"
+    class="admin-layout">
     <el-container class="h-screen">
       <!-- 侧边栏 -->
-      <Motion
-        :animate="isCollapse ? sidebarWidthVariants.collapsed : sidebarWidthVariants.expanded"
-        :transition="sidebarWidthVariants.transition as any" class="el-aside-wrapper"
-      >
+      <Motion :animate="isCollapse ? sidebarWidthVariants.collapsed : sidebarWidthVariants.expanded"
+        :transition="sidebarWidthVariants.transition as any" class="el-aside-wrapper">
         <el-aside class="el-aside h-full">
-          <Motion
-            :initial="sidebarVariants.initial" :animate="sidebarVariants.animate"
-            :transition="sidebarVariants.transition as any"
-          >
+          <Motion :initial="sidebarVariants.initial" :animate="sidebarVariants.animate"
+            :transition="sidebarVariants.transition as any">
             <AdminNavbar :is-collapse="isCollapse" />
           </Motion>
         </el-aside>
@@ -97,14 +69,10 @@ const iconVariants = {
       <!-- 主内容区域 -->
       <el-container class="main-content-transition">
         <!-- 头部 -->
-        <el-header
-          class="el-header border-b border-gray-200"
-          style="overflow: visible; position: relative; z-index: 50;height: max-content;"
-        >
-          <Motion
-            :initial="headerVariants.initial" :animate="headerVariants.animate"
-            :transition="headerVariants.transition as any" class="h-full"
-          >
+        <el-header class="el-header border-b border-gray-200"
+          style="overflow: visible; position: relative; z-index: 50;height: max-content;">
+          <Motion :initial="headerVariants.initial" :animate="headerVariants.animate"
+            :transition="headerVariants.transition as any" class="h-full">
             <AdminHeader :is-collapse="isCollapse" @toggle-sidebar="toggleSidebar" />
           </Motion>
         </el-header>
@@ -114,10 +82,8 @@ const iconVariants = {
           <div class="flex-1 p-6 min-h-0 ">
             <!-- 子路由内容 -->
             <Suspense>
-              <Motion
-                :initial="cardVariants.initial" :animate="cardVariants.animate"
-                :transition="{ ...cardVariants.transition, delay: 0.2 } as any"
-              >
+              <Motion :initial="cardVariants.initial" :animate="cardVariants.animate"
+                :transition="{ ...cardVariants.transition, delay: 0.2 } as any">
                 <router-view />
               </Motion>
             </Suspense>

@@ -10,12 +10,6 @@ export const defaultMenuItems: MenuItem[] = [
     hide: false,
   },
   {
-    id: 'knowledge',
-    label: '知识库',
-    href: '/knowledge',
-    icon: null,
-  },
-  {
     id: 'about',
     label: '关于',
     href: '/about',
