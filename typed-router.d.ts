@@ -22,19 +22,12 @@ declare module 'vue-router/auto-routes' {
     '/404/': RouteRecordInfo<'/404/', '/404', Record<never, never>, Record<never, never>>,
     '/about/': RouteRecordInfo<'/about/', '/about', Record<never, never>, Record<never, never>>,
     '/admin/': RouteRecordInfo<'/admin/', '/admin', Record<never, never>, Record<never, never>>,
-    '/admin/ai/': RouteRecordInfo<'/admin/ai/', '/admin/ai', Record<never, never>, Record<never, never>>,
-    '/admin/Classification/': RouteRecordInfo<'/admin/Classification/', '/admin/Classification', Record<never, never>, Record<never, never>>,
-    '/admin/Content/': RouteRecordInfo<'/admin/Content/', '/admin/Content', Record<never, never>, Record<never, never>>,
     '/admin/dashboard/': RouteRecordInfo<'/admin/dashboard/', '/admin/dashboard', Record<never, never>, Record<never, never>>,
     '/admin/files/': RouteRecordInfo<'/admin/files/', '/admin/files', Record<never, never>, Record<never, never>>,
-    '/admin/history/': RouteRecordInfo<'/admin/history/', '/admin/history', Record<never, never>, Record<never, never>>,
-    '/admin/knowledge/': RouteRecordInfo<'/admin/knowledge/', '/admin/knowledge', Record<never, never>, Record<never, never>>,
     '/admin/log/': RouteRecordInfo<'/admin/log/', '/admin/log', Record<never, never>, Record<never, never>>,
-    '/admin/notice/': RouteRecordInfo<'/admin/notice/', '/admin/notice', Record<never, never>, Record<never, never>>,
     '/admin/profile/': RouteRecordInfo<'/admin/profile/', '/admin/profile', Record<never, never>, Record<never, never>>,
     '/admin/settings/': RouteRecordInfo<'/admin/settings/', '/admin/settings', Record<never, never>, Record<never, never>>,
     '/admin/systemConfig/': RouteRecordInfo<'/admin/systemConfig/', '/admin/systemConfig', Record<never, never>, Record<never, never>>,
-    '/admin/SystemMonitoring/': RouteRecordInfo<'/admin/SystemMonitoring/', '/admin/SystemMonitoring', Record<never, never>, Record<never, never>>,
     '/admin/userManage/': RouteRecordInfo<'/admin/userManage/', '/admin/userManage', Record<never, never>, Record<never, never>>,
     '/auth/login/': RouteRecordInfo<'/auth/login/', '/auth/login', Record<never, never>, Record<never, never>>,
     '/auth/Register/': RouteRecordInfo<'/auth/Register/', '/auth/Register', Record<never, never>, Record<never, never>>,
@@ -44,12 +37,7 @@ declare module 'vue-router/auto-routes' {
     '/templates/knowledge': RouteRecordInfo<'/templates/knowledge', '/templates/knowledge', Record<never, never>, Record<never, never>>,
     '/templates/stats': RouteRecordInfo<'/templates/stats', '/templates/stats', Record<never, never>, Record<never, never>>,
     '/templates/websocket': RouteRecordInfo<'/templates/websocket', '/templates/websocket', Record<never, never>, Record<never, never>>,
-    '/user/detection/': RouteRecordInfo<'/user/detection/', '/user/detection', Record<never, never>, Record<never, never>>,
-    '/user/history/': RouteRecordInfo<'/user/history/', '/user/history', Record<never, never>, Record<never, never>>,
-    '/user/knowledge/': RouteRecordInfo<'/user/knowledge/', '/user/knowledge', Record<never, never>, Record<never, never>>,
     '/user/notifications/': RouteRecordInfo<'/user/notifications/', '/user/notifications', Record<never, never>, Record<never, never>>,
-    '/user/system_film/': RouteRecordInfo<'/user/system_film/', '/user/system_film', Record<never, never>, Record<never, never>>,
-    '/user/Testing/': RouteRecordInfo<'/user/Testing/', '/user/Testing', Record<never, never>, Record<never, never>>,
     '/userInfo/': RouteRecordInfo<'/userInfo/', '/userInfo', Record<never, never>, Record<never, never>>,
   }
 
@@ -80,18 +68,6 @@ declare module 'vue-router/auto-routes' {
       routes: '/admin/'
       views: never
     }
-    'src/pages/admin/ai/index.vue': {
-      routes: '/admin/ai/'
-      views: never
-    }
-    'src/pages/admin/Classification/index.vue': {
-      routes: '/admin/Classification/'
-      views: never
-    }
-    'src/pages/admin/Content/index.vue': {
-      routes: '/admin/Content/'
-      views: never
-    }
     'src/pages/admin/dashboard/index.vue': {
       routes: '/admin/dashboard/'
       views: never
@@ -100,20 +76,8 @@ declare module 'vue-router/auto-routes' {
       routes: '/admin/files/'
       views: never
     }
-    'src/pages/admin/history/index.vue': {
-      routes: '/admin/history/'
-      views: never
-    }
-    'src/pages/admin/knowledge/index.vue': {
-      routes: '/admin/knowledge/'
-      views: never
-    }
     'src/pages/admin/log/index.vue': {
       routes: '/admin/log/'
-      views: never
-    }
-    'src/pages/admin/notice/index.vue': {
-      routes: '/admin/notice/'
       views: never
     }
     'src/pages/admin/profile/index.vue': {
@@ -126,10 +90,6 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/admin/systemConfig/index.vue': {
       routes: '/admin/systemConfig/'
-      views: never
-    }
-    'src/pages/admin/SystemMonitoring/index.vue': {
-      routes: '/admin/SystemMonitoring/'
       views: never
     }
     'src/pages/admin/userManage/index.vue': {
@@ -168,28 +128,8 @@ declare module 'vue-router/auto-routes' {
       routes: '/templates/websocket'
       views: never
     }
-    'src/pages/user/detection/index.vue': {
-      routes: '/user/detection/'
-      views: never
-    }
-    'src/pages/user/history/index.vue': {
-      routes: '/user/history/'
-      views: never
-    }
-    'src/pages/user/knowledge/index.vue': {
-      routes: '/user/knowledge/'
-      views: never
-    }
     'src/pages/user/notifications/index.vue': {
       routes: '/user/notifications/'
-      views: never
-    }
-    'src/pages/user/system_film/index.vue': {
-      routes: '/user/system_film/'
-      views: never
-    }
-    'src/pages/user/Testing/index.vue': {
-      routes: '/user/Testing/'
       views: never
     }
     'src/pages/userInfo/index.vue': {
