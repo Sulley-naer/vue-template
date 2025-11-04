@@ -89,6 +89,6 @@ export const adminMenuItems: AdminHeader[] = [
     id: '12',
     title: '系统配置',
     icon: 'Tools',
-    path: '/admin/systemConfig',
+    path: '/admin/settings',
   },
 ]
