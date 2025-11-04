@@ -1,9 +1,16 @@
 <!-- 关闭这个页面 Motion 组件的所有ts检测 -->
 <script setup lang="ts">
 import { Motion } from 'motion-v'
-import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { onMounted, ref } from 'vue'
 import AdminHeader from '@/components/pages/admin/header.vue'
 import AdminNavbar from '@/components/pages/admin/navbar.vue'
+import router from '@/router'
+import { useUserStore } from '@/stores/auth/user'
+
+const store = useUserStore()
+
+const { userInfo } = storeToRefs(store)
 
 // 侧边栏折叠状态
 const isCollapse = ref(false)
@@ -12,6 +19,13 @@ const isCollapse = ref(false)
 function toggleSidebar() {
   isCollapse.value = !isCollapse.value
 }
+
+onMounted(() => {
+  // 登录拦截
+  if (!userInfo.value) {
+    router.push('/auth/login')
+  }
+})
 
 // 动画配置
 const pageVariants = {

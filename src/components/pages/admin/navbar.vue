@@ -9,10 +9,6 @@ import { useUserStore } from '@/stores/auth/user'
 
 defineProps<Props>()
 
-const store = useUserStore()
-
-const { userInfo } = storeToRefs(store)
-
 interface Props {
   isCollapse: boolean
 }
@@ -43,13 +39,6 @@ function handleMenuClick(path: string) {
     router.push(fullPath)
   }
 }
-
-onMounted(() => {
-  // 登录拦截
-  if (!userInfo.value) {
-    router.push('/auth/login')
-  }
-})
 </script>
 
 <template>
@@ -70,18 +59,14 @@ onMounted(() => {
 
     <!-- 菜单 -->
     <div class="menu-container flex-1 overflow-y-auto mt-5">
-      <el-menu
-        :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="isCollapse"
+      <el-menu :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="isCollapse"
         :unique-opened="true" background-color="#ffffff" text-color="#64748b" active-text-color="#3b82f6"
-        class="border-none"
-      >
+        class="border-none">
         <template v-for="item in menuItems" :key="item.id">
           <template v-if="!item.hide">
             <!-- 无子菜单 -->
-            <el-menu-item
-              v-if="!item.children || item.children.length === 0" :index="item.path"
-              @click="handleMenuClick(item.path)"
-            >
+            <el-menu-item v-if="!item.children || item.children.length === 0" :index="item.path"
+              @click="handleMenuClick(item.path)">
               <el-icon>
                 <component :is="item.icon" />
               </el-icon>
@@ -99,10 +84,8 @@ onMounted(() => {
                 <span>{{ item.title }}</span>
               </template>
 
-              <el-menu-item
-                v-for="child in item.children" v-show="!child.hide" :key="child.id" :index="child.path"
-                @click="handleMenuClick(child.path)"
-              >
+              <el-menu-item v-for="child in item.children" v-show="!child.hide" :key="child.id" :index="child.path"
+                @click="handleMenuClick(child.path)">
                 <el-icon v-if="child.icon" style="margin-right: 0;">
                   <component :is="child.icon" />
                 </el-icon>
