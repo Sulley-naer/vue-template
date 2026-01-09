@@ -66,7 +66,7 @@ serviceAxios.interceptors.response.use(
   (res) => {
     // 隐藏请求加载动画
     const requestLoadingStore = useRequestLoadingStore()
-    requestLoadingStore.hideLoading()
+    requestLoadingStore.showLoading()
 
     const data = res.data
     // 处理自己的业务逻辑，比如判断 token 是否过期等等
@@ -79,13 +79,14 @@ serviceAxios.interceptors.response.use(
       throw new Error('服务器处理异常')
     }
 
+    requestLoadingStore.hideLoading()
+
     return data
   },
   (error) => {
     // 隐藏请求加载动画
     const requestLoadingStore = useRequestLoadingStore()
-    requestLoadingStore.hideLoading()
-
+    requestLoadingStore.showLoading()
     let message = ''
     if (error && error.response) {
       switch (error.response.status) {
@@ -134,6 +135,7 @@ serviceAxios.interceptors.response.use(
           break
       }
     }
+    requestLoadingStore.hideLoading()
     return Promise.reject(message)
   },
 )
