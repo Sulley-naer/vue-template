@@ -3,7 +3,7 @@ import type { CaptchaResponse, LoginFormRules, LoginReq, LoginResNoToken } from 
 import { Lock, Picture, User } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { onMounted, ref } from 'vue'
-import { getCaptCha, getCurrentUserInfo, login } from '@/api/user'
+
 import router from '@/router'
 import { useUserStore } from '@/stores/auth/user'
 // import throttle from 'lodash/throttle'; // 移除节流机制
@@ -48,16 +48,7 @@ async function refreshCaptcha(): Promise<void> {
   captchaLoading.value = true // 设置加载状态
   try {
     // 这里应该调用后端API获取验证码图片
-    const response: CaptchaResponse = await getCaptCha()
-    console.log(response)
-
-    if (response.code === 200 && response.data) {
-      captchaImage.value = import.meta.env.VITE_SERVER_PATH + response.data.captcha_url
-      loginForm.value.captcha_id = response.data.captcha_id
-    }
-    else {
-      throw new Error(response.msg)
-    }
+    throw new Error('模拟错误，使用本地验证码图片') // 模拟错误，使用本地验证码图片
   }
   catch (error) {
     console.error('获取验证码失败:', error)
@@ -88,35 +79,8 @@ async function handleLogin(): Promise<void> {
     await loginFormRef.value.validate()
     loading.value = true
 
-    // 调用登录API
-    const response: LoginResNoToken = await login(loginForm.value)
-    if (response.code === 200 && response.data) {
-      // 登录成功后获取用户详细信息
-      const userInfoResponse = await getCurrentUserInfo()
-      if (userInfoResponse.code === 200 && userInfoResponse.data) {
-        // 保存基本登录信息到store
-        store.setUserInfo(response.data)
-
-        // 根据用户的is_staff和is_superuser字段判断角色
-        const { is_staff, is_superuser } = userInfoResponse.data
-        if (is_staff || is_superuser) {
-          // 管理员跳转到管理端
-          router.push('/admin/dashboard')
-        }
-        else {
-          // 普通用户跳转到用户端首页（统计分析页面）
-          router.push('/user/stats/')
-        }
-      }
-      else {
-        ElMessage.error('获取用户信息失败')
-        throw new Error('获取用户信息失败')
-      }
-    }
-    else {
-      ElMessage.error(response.msg || '登录失败！')
-      throw new Error(response.msg || '登录失败')
-    }
+    // 调用登录API 存储信息
+    // store.setUserInfo(response.data)
   }
   catch (error) {
     if (error !== false) { // 不是表单验证错误
@@ -201,10 +165,8 @@ onMounted(() => {
           </div>
 
           <!-- 登录表单 -->
-          <el-form
-            ref="loginFormRef" :model="loginForm" :rules="rules" label-position="top" size="large"
-            class="login-form" @submit.prevent="handleLogin"
-          >
+          <el-form ref="loginFormRef" :model="loginForm" :rules="rules" label-position="top" size="large"
+            class="login-form" @submit.prevent="handleLogin">
             <!-- 用户名 -->
             <el-form-item label="用户名" prop="username">
               <el-input v-model="loginForm.username" placeholder="请输入用户名" prefix-icon="User" clearable />
@@ -212,26 +174,19 @@ onMounted(() => {
 
             <!-- 密码 -->
             <el-form-item label="密码" prop="password">
-              <el-input
-                v-model="loginForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock"
-                show-password clearable
-              />
+              <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock"
+                show-password clearable />
             </el-form-item>
 
             <!-- 验证码 -->
             <el-form-item label="验证码" prop="captcha_text">
               <div class="captcha-container">
-                <el-input
-                  v-model="loginForm.captcha_text" placeholder="请输入验证码" prefix-icon="Picture" maxlength="4"
-                  clearable class="captcha-input"
-                />
+                <el-input v-model="loginForm.captcha_text" placeholder="请输入验证码" prefix-icon="Picture" maxlength="4"
+                  clearable class="captcha-input" />
                 <div class="captcha-image-wrapper">
-                  <img
-                    v-if="captchaImage" :src="captchaImage" alt="验证码" class="captcha-image"
-                    :class="{ 'captcha-loading': captchaLoading }"
-                    :title="captchaLoading ? '正在刷新...' : '点击刷新验证码'"
-                    @click="refreshCaptcha"
-                  >
+                  <img v-if="captchaImage" :src="captchaImage" alt="验证码" class="captcha-image"
+                    :class="{ 'captcha-loading': captchaLoading }" :title="captchaLoading ? '正在刷新...' : '点击刷新验证码'"
+                    @click="refreshCaptcha">
                   <div v-else class="captcha-placeholder" @click="refreshCaptcha">
                     <el-icon>
                       <Picture />

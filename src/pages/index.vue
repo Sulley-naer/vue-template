@@ -7,6 +7,9 @@ import { Motion } from 'motion-v'
  * - 初始：opacity 0 + y 16；进入：opacity 1 + y 0
  */
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
+import serverConfig from '@/configs'
+
+const titleText = import.meta.env.VITE_APP_TITLE || serverConfig.VITE_APP_TITLE || 'HZSYSTEM'
 
 const footerText = import.meta.env.VITE_APP_FOOTER || '版权所有 © 2025 HZSYSTEM'
 
@@ -85,7 +88,7 @@ const features = [
       <div class="text-center space-y-6 mb-8">
         <RevealMotion :delay="0">
           <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">
-            赫兹系统
+            {{ titleText }}
           </h1>
         </RevealMotion>
 

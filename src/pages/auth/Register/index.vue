@@ -5,11 +5,10 @@ import { Check, Refresh, RefreshLeft, UserFilled } from '@element-plus/icons-vue
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getCaptCha, register } from '@/api/user'
+
 import serverConfig from '@/configs'
 
 const router = useRouter()
-
 // 表单数据
 const registerForm = ref<RegisterForm>({
   username: '',
@@ -63,16 +62,7 @@ const rules = {
 // 刷新验证码
 async function refreshCaptcha(): Promise<void> {
   try {
-    const response: CaptchaResponse = await getCaptCha()
-    console.log(response)
-
-    if (response.code === 200 && response.data) {
-      captchaImage.value = import.meta.env.VITE_SERVER_PATH + response.data.captcha_url
-      registerForm.value.captcha_id = response.data.captcha_id
-    }
-    else {
-      throw new Error(response.msg)
-    }
+    throw new Error('模拟错误，使用本地验证码图片') // 模拟错误，使用本地验证码图片
   }
   catch (error) {
     console.error('获取验证码失败:', error)
@@ -109,22 +99,8 @@ async function handleSubmit() {
       captcha_id: registerForm.value.captcha_id,
       captcha_text: registerForm.value.captcha_text,
     }
-
-    const response: RegisterResponse = await register(requestData)
-    if (response.code === 200) {
-      ElMessage.success('注册成功！')
-      await ElMessageBox.alert('注册成功，即将跳转到登录页面', '提示', {
-        confirmButtonText: '确定',
-        type: 'success',
-      })
-      router.push('/auth/login')
-    }
-    else {
-      ElMessage.error(response.msg || '注册失败')
-      // 刷新验证码
-      await refreshCaptcha()
-      registerForm.value.captcha_text = ''
-    }
+    // 调用注册API
+    // store.setUserInfo(response.data)
   }
   catch (error: any) {
     console.error('注册失败:', error)
@@ -215,10 +191,8 @@ onMounted(() => {
           </div>
 
           <!-- 注册表单 -->
-          <el-form
-            ref="formRef" :model="registerForm" :rules="rules" label-position="top" size="large"
-            class="register-form" @submit.prevent="handleSubmit"
-          >
+          <el-form ref="formRef" :model="registerForm" :rules="rules" label-position="top" size="large"
+            class="register-form" @submit.prevent="handleSubmit">
             <!-- 用户名和邮箱并排 -->
             <div class="form-row">
               <el-form-item label="用户名" prop="username" class="form-item-half">
@@ -226,42 +200,32 @@ onMounted(() => {
               </el-form-item>
 
               <el-form-item label="邮箱地址" prop="email" class="form-item-half">
-                <el-input
-                  v-model="registerForm.email" type="email" placeholder="请输入邮箱地址" prefix-icon="Message"
-                  clearable
-                />
+                <el-input v-model="registerForm.email" type="email" placeholder="请输入邮箱地址" prefix-icon="Message"
+                  clearable />
               </el-form-item>
             </div>
 
             <!-- 密码和确认密码并排 -->
             <div class="form-row">
               <el-form-item label="密码" prop="password" class="form-item-half">
-                <el-input
-                  v-model="registerForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock"
-                  show-password clearable
-                />
+                <el-input v-model="registerForm.password" type="password" placeholder="请输入密码" prefix-icon="Lock"
+                  show-password clearable />
               </el-form-item>
 
               <el-form-item label="确认密码" prop="confirmPassword" class="form-item-half">
-                <el-input
-                  v-model="registerForm.confirmPassword" type="password" placeholder="请再次输入密码"
-                  prefix-icon="Lock" show-password clearable
-                />
+                <el-input v-model="registerForm.confirmPassword" type="password" placeholder="请再次输入密码"
+                  prefix-icon="Lock" show-password clearable />
               </el-form-item>
             </div>
 
             <!-- 验证码 -->
             <el-form-item label="验证码" prop="captcha_text">
               <div class="captcha-container">
-                <el-input
-                  v-model="registerForm.captcha_text" placeholder="请输入验证码" prefix-icon="Picture" maxlength="4"
-                  clearable class="captcha-input"
-                />
+                <el-input v-model="registerForm.captcha_text" placeholder="请输入验证码" prefix-icon="Picture" maxlength="4"
+                  clearable class="captcha-input" />
                 <div class="captcha-image-wrapper">
-                  <img
-                    v-if="captchaImage" :src="captchaImage" alt="验证码" class="captcha-image" title="点击刷新验证码"
-                    @click="refreshCaptcha"
-                  >
+                  <img v-if="captchaImage" :src="captchaImage" alt="验证码" class="captcha-image" title="点击刷新验证码"
+                    @click="refreshCaptcha">
                   <div v-else class="captcha-placeholder" @click="refreshCaptcha">
                     <el-icon>
                       <Refresh />

@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { onMounted, ref } from 'vue'
 import AdminHeader from '@/components/pages/admin/header.vue'
 import AdminNavbar from '@/components/pages/admin/navbar.vue'
+import serverConfig from '@/configs'
 import router from '@/router'
 import { useUserStore } from '@/stores/auth/user'
 
@@ -22,7 +23,7 @@ function toggleSidebar() {
 
 onMounted(() => {
   // 登录拦截
-  if (!userInfo.value) {
+  if (serverConfig.BackgroundCheck && !userInfo.value) {
     router.push('/auth/login')
   }
 })

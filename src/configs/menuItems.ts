@@ -19,7 +19,7 @@ export const defaultMenuItems: MenuItem[] = [
     id: 'templates',
     label: 'menu.templates',
     href: '/templates',
-    hide: true,
+    hide: false,
     children: [
       {
         id: 'dashboard',

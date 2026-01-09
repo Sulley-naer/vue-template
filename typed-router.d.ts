@@ -23,10 +23,6 @@ declare module 'vue-router/auto-routes' {
     '/about/': RouteRecordInfo<'/about/', '/about', Record<never, never>, Record<never, never>>,
     '/admin/': RouteRecordInfo<'/admin/', '/admin', Record<never, never>, Record<never, never>>,
     '/admin/dashboard/': RouteRecordInfo<'/admin/dashboard/', '/admin/dashboard', Record<never, never>, Record<never, never>>,
-    '/admin/files/': RouteRecordInfo<'/admin/files/', '/admin/files', Record<never, never>, Record<never, never>>,
-    '/admin/log/': RouteRecordInfo<'/admin/log/', '/admin/log', Record<never, never>, Record<never, never>>,
-    '/admin/settings/': RouteRecordInfo<'/admin/settings/', '/admin/settings', Record<never, never>, Record<never, never>>,
-    '/admin/userManage/': RouteRecordInfo<'/admin/userManage/', '/admin/userManage', Record<never, never>, Record<never, never>>,
     '/auth/login/': RouteRecordInfo<'/auth/login/', '/auth/login', Record<never, never>, Record<never, never>>,
     '/auth/Register/': RouteRecordInfo<'/auth/Register/', '/auth/Register', Record<never, never>, Record<never, never>>,
     '/templates/': RouteRecordInfo<'/templates/', '/templates', Record<never, never>, Record<never, never>>,
@@ -68,22 +64,6 @@ declare module 'vue-router/auto-routes' {
     }
     'src/pages/admin/dashboard/index.vue': {
       routes: '/admin/dashboard/'
-      views: never
-    }
-    'src/pages/admin/files/index.vue': {
-      routes: '/admin/files/'
-      views: never
-    }
-    'src/pages/admin/log/index.vue': {
-      routes: '/admin/log/'
-      views: never
-    }
-    'src/pages/admin/settings/index.vue': {
-      routes: '/admin/settings/'
-      views: never
-    }
-    'src/pages/admin/userManage/index.vue': {
-      routes: '/admin/userManage/'
       views: never
     }
     'src/pages/auth/login/index.vue': {
