@@ -7,7 +7,7 @@ const FileUploadUrl: string = (import.meta.env.VITE_FILE_UPLOAD_URL as string)
   : `${window.location.protocol}//${window.location.host}/api${import.meta.env.VITE_FILE_UPLOAD_URL}`
 
 const serverConfig = {
-  BackgroundCheck: false, // 后台登录拦截
+  BackgroundCheck: import.meta.env.VITE_OPEN_ADMIN === 'true' || false, // 后台页面是否开启用户权限校验 默认关闭
 
   baseURL: import.meta.env.MODE === 'development' ? '/api' : (import.meta.env.VITE_SERVER_PATH || '/api'),
 
